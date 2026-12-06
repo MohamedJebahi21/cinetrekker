@@ -10,6 +10,27 @@ const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const EXCLUDED_PARAMS = new Set(["endpoint", "maturity_level"]);
 const logger = createServerLogger("tmdb-proxy");
 
+// Liste blanche des chemins TMDB réellement utilisés par l'application.
+// Tout autre chemin est refusé : le proxy ne doit pas relayer l'API TMDB
+// complète avec la clé du serveur (comptes, listes, authentification, etc.).
+const ALLOWED_ENDPOINT_PATTERNS = [
+  /^\/trending\/(?:all|movie|tv|person)\/(?:day|week)$/,
+  /^\/search\/(?:multi|movie|tv|person)$/,
+  /^\/discover\/(?:movie|tv)$/,
+  /^\/genre\/(?:movie|tv)\/list$/,
+  /^\/movie\/(?:popular|top_rated|upcoming|now_playing)$/,
+  /^\/tv\/(?:popular|top_rated|on_the_air|airing_today)$/,
+  /^\/person\/popular$/,
+  /^\/(?:movie|tv|person)\/\d+$/,
+  /^\/(?:movie|tv)\/\d+\/(?:videos|similar|recommendations|watch\/providers|credits|release_dates|content_ratings|external_ids|images|keywords|reviews)$/,
+  /^\/tv\/\d+\/season\/\d+$/,
+  /^\/person\/\d+\/(?:combined_credits|movie_credits|tv_credits|images|external_ids)$/,
+];
+
+export function is_allowed_tmdb_endpoint(endpoint) {
+  return ALLOWED_ENDPOINT_PATTERNS.some((pattern) => pattern.test(endpoint));
+}
+
 function getCacheControlHeader(endpoint) {
   if (endpoint.startsWith("/trending")) {
     return "public, s-maxage=300, stale-while-revalidate=600";
@@ -184,6 +205,10 @@ export default async function handler(req, res) {
     !/^\/[a-zA-Z0-9/_-]+$/.test(endpoint)
   ) {
     return json(res, 400, { error: "Invalid endpoint" });
+  }
+
+  if (!is_allowed_tmdb_endpoint(endpoint)) {
+    return json(res, 404, { error: "Unsupported endpoint" });
   }
 
   const tmdbParams = new URLSearchParams();
