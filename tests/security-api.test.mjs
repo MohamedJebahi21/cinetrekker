@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import followHandler from "../api/follow.ts";
 import feedbackHandler from "../api/feedback.js";
 import notificationsHandler from "../api/notifications.js";
-import tmdbProxyHandler from "../api/tmdb-proxy.js";
+import tmdbProxyHandler, { is_allowed_tmdb_endpoint } from "../api/tmdb-proxy.js";
 import cronHandler, { __testables as cronTestables } from "../api/jobs/check-followed-updates.js";
 import healthHandler, {
   resetDatabaseProbeForTests,
@@ -840,5 +840,44 @@ test("feedback endpoint handles stringified JSON and malformed JSON bodies consi
     assert.equal(malformedRes.statusCode, 400);
   } finally {
     global.fetch = originalFetch;
+  }
+});
+
+// Le proxy TMDB n'accepte que les chemins utilisés par l'application.
+test("tmdb proxy only relays allowlisted catalog endpoints", async () => {
+  const allowed = [
+    "/trending/all/week", "/trending/movie/day", "/search/multi", "/search/person",
+    "/discover/movie", "/discover/tv", "/genre/tv/list", "/movie/popular",
+    "/movie/now_playing", "/tv/airing_today", "/person/popular", "/movie/550",
+    "/tv/1399", "/person/287", "/movie/550/videos", "/tv/1399/watch/providers",
+    "/movie/550/recommendations", "/tv/1399/similar", "/tv/1399/season/3",
+  ];
+  for (const endpoint of allowed) {
+    assert.equal(is_allowed_tmdb_endpoint(endpoint), true, endpoint);
+  }
+
+  const blocked = [
+    "/account", "/authentication/token/new", "/list/1", "/movie/550/account_states",
+    "/movie/latest", "/tv/1399/season/1/episode/1/rating", "/configuration", "/find/tt0137523",
+  ];
+  for (const endpoint of blocked) {
+    assert.equal(is_allowed_tmdb_endpoint(endpoint), false, endpoint);
+  }
+
+  const previousTmdbKey = process.env.TMDB_API_KEY;
+  process.env.TMDB_API_KEY = "test-key";
+  try {
+    const req = createMockReq({
+      method: "GET",
+      headers: { origin: "https://cinetrekker.vercel.app" },
+      query: { endpoint: "/account" },
+      url: "/api/tmdb-proxy",
+    });
+    const res = createMockRes();
+    await tmdbProxyHandler(req, res);
+    assert.equal(res.statusCode, 404);
+  } finally {
+    if (previousTmdbKey === undefined) delete process.env.TMDB_API_KEY;
+    else process.env.TMDB_API_KEY = previousTmdbKey;
   }
 });

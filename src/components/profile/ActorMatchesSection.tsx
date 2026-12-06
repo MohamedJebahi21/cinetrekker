@@ -14,6 +14,7 @@ import { profileService } from "@/services/profile";
 import { useAuth } from "@/contexts/AuthContext";
 import { logger } from "@/lib/logger";
 import { Image } from "@/components/ui/Image";
+import type { PersonSearchResult } from "@/types/media";
 import {
   Tooltip,
   TooltipContent,
@@ -32,6 +33,8 @@ type ActorMatchesSectionProps = {
 
 const LOCAL_CACHE_KEY = "cinetrekker_actor_matches_v2";
 const MIN_ACTOR_MATCHES = 6;
+// Nombre maximal de fiches détaillées demandées à TMDB lors d'un recalcul.
+const MAX_ACTOR_CANDIDATES = 40;
 
 interface CachedMatches {
   data: PersonDetails[];
@@ -149,6 +152,21 @@ function calculateMatchScore(
 
   // Keep output in a human-friendly 0-100 range.
   return Math.round(weighted * 100);
+}
+
+// Garde en priorité les personnes connues pour leur jeu d'acteur : les
+// réalisateurs ou scénaristes de la liste populaire ne sont jamais des
+// « correspondances d'acteurs » utiles. Si le filtre en laisse trop peu,
+// on revient à la liste complète pour toujours afficher assez de résultats.
+function select_actor_candidates(
+  people: PersonSearchResult[],
+): PersonSearchResult[] {
+  const actors = people.filter(
+    (person) =>
+      !person.known_for_department || person.known_for_department === "Acting",
+  );
+  const candidates = actors.length >= MIN_ACTOR_MATCHES * 2 ? actors : people;
+  return candidates.slice(0, MAX_ACTOR_CANDIDATES);
 }
 
 function selectBestMatches(
@@ -295,13 +313,16 @@ export default function ActorMatchesSection({
 
       // 4. Recalculation (Speed Boosted)
       logger.debug("ActorMatches: Recalculating matches...");
+      // Allègement : 2 pages au lieu de 3, et seuls les acteurs sont détaillés.
+      // On passe de 63 requêtes à 42 au maximum (souvent moins après filtrage).
       const pages = await Promise.all([
         getPopularPeople(1, language),
         getPopularPeople(2, language),
-        getPopularPeople(3, language),
       ]);
 
-      const people = pages.flatMap((page) => page.results).slice(0, 60);
+      const people = select_actor_candidates(
+        pages.flatMap((page) => page.results),
+      );
       const details: (PersonDetails | null)[] = [];
       const chunkSize = 20;
 

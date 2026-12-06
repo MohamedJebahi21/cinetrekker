@@ -517,6 +517,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      delete_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       mark_tv_episode_watched: {
         Args: {
           p_show_id: number;

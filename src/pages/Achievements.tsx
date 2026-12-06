@@ -1031,6 +1031,7 @@ Track your cinematic journey on CineTrekker!`;
                             <Button
                               variant="ghost"
                               size="icon"
+                              aria-label={t("common.share", "Share")}
                               onClick={() => setSharingAchievement(item)}
                               className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/45"
                             >
