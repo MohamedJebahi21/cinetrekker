@@ -697,26 +697,49 @@ export default function Settings() {
     localStorage.setItem(user?.id ? `${STORAGE_KEYS.hidden}_${user.id}` : STORAGE_KEYS.hidden, JSON.stringify([]));
   }, [profileKey, user?.id]);
 
+  // Ancien flux, conservé en secours tant que la migration
+  // `delete_my_account` n'est pas appliquée sur la base de production.
+  const delete_account_rows_from_client = async (userId: string) => {
+    const results = await Promise.all([
+      supabase.from("user_watchlist").delete().eq("user_id", userId),
+      supabase.from("user_watched").delete().eq("user_id", userId),
+      supabase.from("followed_shows").delete().eq("user_id", userId),
+      supabase.from("watched_episodes").delete().eq("user_id", userId),
+      supabase.from("movie_followers").delete().eq("user_id", userId),
+      supabase.from("notifications").delete().eq("user_id", userId),
+      supabase.from("collections").delete().eq("user_id", userId),
+      supabase.from("push_subscriptions").delete().eq("user_id", userId),
+      supabase.from("profiles").delete().eq("user_id", userId),
+    ]);
+    const err = results.find((r) => r.error)?.error;
+    if (err) throw err;
+  };
+
   const deleteAccountData = async () => {
     setIsDeleting(true);
     try {
       clearLocalAccountData();
       if (user?.id) {
-        const results = await Promise.all([
-          supabase.from("user_watchlist").delete().eq("user_id", user.id),
-          supabase.from("user_watched").delete().eq("user_id", user.id),
-          supabase.from("followed_shows").delete().eq("user_id", user.id),
-          supabase.from("watched_episodes").delete().eq("user_id", user.id),
-          supabase.from("movie_followers").delete().eq("user_id", user.id),
-          supabase.from("notifications").delete().eq("user_id", user.id),
-          supabase.from("collections").delete().eq("user_id", user.id),
-          supabase.from("push_subscriptions").delete().eq("user_id", user.id),
-          supabase.from("profiles").delete().eq("user_id", user.id),
-        ]);
-        const err = results.find((r) => r.error)?.error;
-        if (err) throw err;
+        // L'avatar passe par l'API Storage, avant la suppression du compte
+        // (après, la session ne serait plus valide).
         await supabase.storage.from("avatars").remove([`${user.id}/avatar.jpg`]);
-        await signOut();
+
+        // Suppression complète et atomique côté serveur : données sociales,
+        // données personnelles et compte d'authentification.
+        const { error: rpcError } = await supabase.rpc("delete_my_account");
+        if (rpcError) {
+          // PGRST202 : la fonction n'existe pas encore (migration non appliquée).
+          if (rpcError.code !== "PGRST202") throw rpcError;
+          await delete_account_rows_from_client(user.id);
+        }
+
+        // Le compte peut déjà être supprimé : la déconnexion distante peut
+        // échouer, mais la session locale est effacée dans tous les cas.
+        try {
+          await signOut();
+        } catch (signOutError) {
+          logger.warn("Sign-out after account deletion failed", signOutError);
+        }
       }
       toast({
         title: text("settings.accountDeletedTitle", "Account data deleted"),
