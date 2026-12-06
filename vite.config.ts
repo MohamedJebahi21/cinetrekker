@@ -352,6 +352,8 @@ export default defineConfig(({ mode }) => {
               /node_modules[\\/]react(?:[\\/]|$)/.test(id) ||
               /node_modules[\\/]react-dom(?:[\\/]|$)/.test(id) ||
               /node_modules[\\/]react-router-dom(?:[\\/]|$)/.test(id) ||
+              // React Router v7 place le routeur dans le paquet « react-router » (react-router-dom n'est qu'un ré-export).
+              /node_modules[\\/]react-router(?:[\\/]|$)/.test(id) ||
               /node_modules[\\/]\.vite[\\/]deps[\\/]react(?:[-.]|$)/.test(id) ||
               /node_modules[\\/]\.vite[\\/]deps[\\/]react-dom(?:[-.]|$)/.test(id) ||
               /node_modules[\\/]\.vite[\\/]deps[\\/]react-router-dom(?:[-.]|$)/.test(id)
@@ -363,15 +365,13 @@ export default defineConfig(({ mode }) => {
               return "vendor-query";
             }
 
+            // Les primitives Radix, cmdk, embla, react-hook-form et sonner ne sont plus
+            // regroupées de force : Rollup les répartit selon les pages qui les importent,
+            // ce qui évite de précharger au démarrage des composants propres aux pages différées.
             if (
-              id.includes("node_modules/@radix-ui/") ||
-              id.includes("node_modules/react-hook-form/") ||
-              id.includes("node_modules/cmdk/") ||
-              id.includes("node_modules/sonner/") ||
               id.includes("node_modules/class-variance-authority/") ||
               id.includes("node_modules/clsx/") ||
               id.includes("node_modules/tailwind-merge/") ||
-              id.includes("node_modules/embla-carousel") ||
               id.includes("node_modules/dompurify") ||
               id.includes("node_modules/isomorphic-dompurify")
             ) {
