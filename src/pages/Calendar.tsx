@@ -1223,6 +1223,8 @@ export default function Calendar() {
                                   <img
                                     src={getBackdropUrl(item.backdropPath, 'w300') ?? undefined}
                                     alt=""
+                                    loading="lazy"
+                                    decoding="async"
                                     className="h-full w-full object-cover"
                                   />
                                 </div>
@@ -1349,7 +1351,7 @@ export default function Calendar() {
                 className="flex items-center gap-3 rounded-xl border border-border/50 bg-muted/20 p-2 hover:bg-muted/40 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="relative aspect-[2/3] w-10 overflow-hidden rounded-lg border border-border/40">
-                  <img src={getImageUrl(item.posterPath, 'w92')} alt="" className="h-full w-full object-cover" />
+                  <img src={getImageUrl(item.posterPath, 'w92')} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <h4 className="truncate text-sm font-bold text-foreground">{item.title}</h4>

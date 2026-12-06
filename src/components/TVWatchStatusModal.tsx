@@ -57,16 +57,21 @@ export function TVWatchStatusModal({
     queryFn: async () => {
       if (!showDetails) return [];
       
-      const seasons = [];
-      for (let i = 1; i <= (showDetails.number_of_seasons ?? 1); i++) {
-        try {
-          const seasonDetails = await getTVSeasonDetails(showId, i, language);
-          seasons.push(seasonDetails);
-        } catch {
-          // Season might not exist
-        }
-      }
-      return seasons;
+      // Les saisons sont chargées en parallèle au lieu d'une requête après l'autre.
+      // allSettled conserve le comportement d'origine : une saison absente est ignorée
+      // sans faire échouer les autres, et l'ordre des saisons est préservé.
+      const seasonNumbers = Array.from(
+        { length: showDetails.number_of_seasons ?? 1 },
+        (_, index) => index + 1,
+      );
+      const results = await Promise.allSettled(
+        seasonNumbers.map((seasonNumber) =>
+          getTVSeasonDetails(showId, seasonNumber, language),
+        ),
+      );
+      return results.flatMap((result) =>
+        result.status === 'fulfilled' ? [result.value] : [],
+      );
     },
     enabled: open && mode === 'select' && !!showDetails,
   });

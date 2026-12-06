@@ -311,7 +311,8 @@ export default function Following() {
             >
               <img
                 src={backdropUrl}
-                alt="Backdrop cover"
+                alt=""
+                aria-hidden="true"
                 className="h-full w-full object-cover filter blur-[24px]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />

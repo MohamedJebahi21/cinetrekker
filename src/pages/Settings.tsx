@@ -407,11 +407,18 @@ export default function Settings() {
           .catch((e) => { if (isMounted) logger.error("Error loading settings", e); });
 
         if (isMounted) {
-          subscription = await profileService.subscribeToProfile(user.id, (p) => {
+          const nextSubscription = await profileService.subscribeToProfile(user.id, (p) => {
             if (!isMounted) return;
             setIsPublicProfile(p.is_public ?? false);
             apply({ showWatchlist: p.show_watchlist, showStats: p.show_stats, allowRecommendations: p.allow_recommendations });
           });
+          // Si la page a été quittée pendant l'abonnement, on le ferme aussitôt
+          // pour éviter un canal temps réel orphelin (fuite mémoire et réseau).
+          if (isMounted) {
+            subscription = nextSubscription;
+          } else {
+            void nextSubscription.unsubscribe();
+          }
         }
       } catch (e) {
         logger.error("Error loading settings", e);

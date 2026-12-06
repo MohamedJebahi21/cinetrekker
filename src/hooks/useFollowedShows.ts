@@ -85,9 +85,12 @@ async function cancelWatchedProgressQueries(
   queryClient: QueryClient,
   userId: string | undefined,
 ) {
-  await queryClient.cancelQueries({ queryKey: watchedEpisodesQueryKey(userId) });
-  await queryClient.cancelQueries({ queryKey: CONTINUE_WATCHING_VM_QUERY_KEY });
-  await queryClient.cancelQueries({ queryKey: CW_CARD_ENRICH_QUERY_KEY });
+  // Annulation en parallèle : les trois requêtes sont indépendantes.
+  await Promise.all([
+    queryClient.cancelQueries({ queryKey: watchedEpisodesQueryKey(userId) }),
+    queryClient.cancelQueries({ queryKey: CONTINUE_WATCHING_VM_QUERY_KEY }),
+    queryClient.cancelQueries({ queryKey: CW_CARD_ENRICH_QUERY_KEY }),
+  ]);
 }
 
 function buildOptimisticEpisode(

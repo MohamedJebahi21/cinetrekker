@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { profileService } from "@/services/profile";
@@ -20,6 +20,16 @@ import {
 import { createLogger } from "@/lib/logger";
 
 const logger = createLogger("content-policy");
+
+// Invalide en parallèle les requêtes qui dépendent de la politique de contenu.
+// Remplace trois appels séquentiels : le résultat final est identique, en un seul aller-retour.
+async function invalidate_policy_dependent_queries(queryClient: QueryClient) {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["recommendations"] }),
+    queryClient.invalidateQueries({ queryKey: ["search"] }),
+    queryClient.invalidateQueries({ queryKey: ["details"] }),
+  ]);
+}
 
 type ContentPolicyState = {
   ageVerified: boolean;
@@ -351,9 +361,7 @@ export function ContentPolicyProvider({
 
           try {
             await persistRemote(persistedPolicy, true);
-            await queryClient.invalidateQueries({ queryKey: ["recommendations"] });
-            await queryClient.invalidateQueries({ queryKey: ["search"] });
-            await queryClient.invalidateQueries({ queryKey: ["details"] });
+            await invalidate_policy_dependent_queries(queryClient);
           } catch (syncError) {
             logger.error(
               "Error syncing persisted age verification",
@@ -407,9 +415,7 @@ export function ContentPolicyProvider({
 
       try {
         await persistRemote(next, false);
-        await queryClient.invalidateQueries({ queryKey: ["recommendations"] });
-        await queryClient.invalidateQueries({ queryKey: ["search"] });
-        await queryClient.invalidateQueries({ queryKey: ["details"] });
+        await invalidate_policy_dependent_queries(queryClient);
         return { syncedRemotely: true };
       } catch (error) {
         logger.error("Error saving maturity preference", error);
@@ -438,9 +444,7 @@ export function ContentPolicyProvider({
 
       try {
         await persistRemote(next, true);
-        await queryClient.invalidateQueries({ queryKey: ["recommendations"] });
-        await queryClient.invalidateQueries({ queryKey: ["search"] });
-        await queryClient.invalidateQueries({ queryKey: ["details"] });
+        await invalidate_policy_dependent_queries(queryClient);
       } catch (error) {
         logger.error("Error saving age verification", error);
         toast({
