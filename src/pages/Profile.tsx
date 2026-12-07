@@ -1427,7 +1427,8 @@ export default function Profile() {
       window.removeEventListener("resize", handleResize);
       resizeObserver.disconnect();
     };
-  }, [favoriteMovies.length, syncFavoriteMoviesCarousel]);
+    // Le carrousel n'est monté que sur l'onglet Favoris : on se réabonne quand l'onglet change.
+  }, [activeProfileTab, favoriteMovies.length, syncFavoriteMoviesCarousel]);
 
   useEffect(() => {
     syncFavoriteSeriesCarousel();
@@ -1449,7 +1450,8 @@ export default function Profile() {
       window.removeEventListener("resize", handleResize);
       resizeObserver.disconnect();
     };
-  }, [favoriteSeries.length, syncFavoriteSeriesCarousel]);
+    // Même logique pour le carrousel des séries.
+  }, [activeProfileTab, favoriteSeries.length, syncFavoriteSeriesCarousel]);
 
   const favoriteSearchTerm = favoriteSearchQuery.trim();
 
