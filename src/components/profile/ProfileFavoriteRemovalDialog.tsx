@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { PendingFavoriteRemoval } from "@/pages/Profile";
+import type { PendingFavoriteRemoval } from "@/components/profile/profileTypes";
 
 interface ProfileFavoriteRemovalDialogProps {
   /** Controls dialog open state and provides the title for description interpolation. */

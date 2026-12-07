@@ -130,10 +130,15 @@ test("Profile page recent activity resolves media previews and avoids raw mediaI
   assert.match(profileSource, /const sortedWatchedEntries = useMemo\(\s*\(\) =>\s*\[\.\.\.uniqueWatchedEntries\]\.sort/);
   assert.match(profileSource, /const capped = sortedWatchedEntries\.slice\(0, 120\);/);
 
+  // La section Activité récente vit désormais dans son propre composant.
+  const recentActivitySource = fs.readFileSync("src/components/profile/ProfileRecentActivity.tsx", "utf-8");
+  assert.match(profileSource, /<ProfileRecentActivity/);
+  assert.match(profileSource, /previewMap=\{previewMap\}/);
+
   // Verifies that Recent Activity uses mediaTitle from preview/insight and does not fall back to raw #mediaId
-  assert.doesNotMatch(profileSource, /insight\?\.title \|\| `#\$\{item\.mediaId\}`/);
-  assert.match(profileSource, /const mediaTitle = preview\?\.title \|\| insight\?\.title;/);
-  assert.match(profileSource, /if \(isLoadingMedia\) \{/);
+  assert.doesNotMatch(recentActivitySource, /insight\?\.title \|\| `#\$\{item\.mediaId\}`/);
+  assert.match(recentActivitySource, /const mediaTitle = preview\?\.title \|\| insight\?\.title;/);
+  assert.match(recentActivitySource, /if \(isLoadingMedia\) \{/);
 });
 
 test("Watchlist page and filters use restrained dark styling and keep existing actions", () => {
