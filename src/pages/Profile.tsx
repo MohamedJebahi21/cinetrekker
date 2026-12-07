@@ -15,23 +15,14 @@ import {
   User,
   Film,
   Check,
-  Plus,
   Trophy,
-  Share2,
-  CheckCircle2,
   BarChart3,
-  CalendarDays,
-  Camera,
   Sparkles,
   Star,
-  Clock,
   TrendingUp,
   Eye,
   EyeOff,
-  X,
   Award,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUserLists } from "@/contexts/UserListsContext";
@@ -39,21 +30,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { profileService, type UserProfile } from "@/services/profile";
 import { profileUpdateRateLimiter } from "@/lib/reviewRateLimiter";
 import { supabase } from "@/integrations/supabase/client";
-import { cn } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/Image";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
-import { PaginationDotButton, PaginationDots } from "@/components/ui/pagination-dots";
 import SEO from "@/components/SEO";
 import { StickySaveBar } from "@/components/StickySaveBar";
 import { ProfileIdentityHero } from "@/components/profile/ProfileIdentityHero";
@@ -62,13 +44,27 @@ import { ProfileTasteBreakdown } from "@/components/profile/ProfileTasteBreakdow
 import { ProfileOverviewStats } from "@/components/profile/ProfileOverviewStats";
 import { ProfileFavoriteRemovalDialog } from "@/components/profile/ProfileFavoriteRemovalDialog";
 import { ProfileFavoritesPickerDialog } from "@/components/profile/ProfileFavoritesPickerDialog";
+import { ProfileDetailsSection } from "@/components/profile/ProfileDetailsSection";
+import { ProfileTopPicks } from "@/components/profile/ProfileTopPicks";
+import { ProfileRecentActivity } from "@/components/profile/ProfileRecentActivity";
+import { ProfileFavoritesCarousel } from "@/components/profile/ProfileFavoritesCarousel";
+import {
+  DEFAULT_CAROUSEL_STATE,
+  getCarouselState,
+  type CarouselState,
+} from "@/components/profile/profileCarousel";
+import type {
+  PendingFavoriteRemoval,
+  PinnedFavoriteRef,
+  ProfileMediaPreview,
+} from "@/components/profile/profileTypes";
+import { useCountUp } from "@/hooks/useCountUp";
 import { humanizeUiText } from "@/lib/humanize-ui-text";
 import { useTheme } from "@/contexts/ThemeContext";
 import { usePinnedFavorites } from "@/hooks/usePinnedFavorites";
 import { normalizePinnedFavoriteKeys } from "@/utils/pinnedFavorites";
 import { absoluteSiteUrl } from "@/lib/siteUrl";
 import {
-  getImageUrl,
   getBackdropUrl,
   getMovieDetails,
   getTVDetails,
@@ -103,108 +99,6 @@ type LocalProfileDraft = {
   bio: string;
   favoriteGenres: number[];
 };
-
-type ProfileMediaPreview = {
-  mediaId: number;
-  mediaType: "movie" | "tv";
-  title: string;
-  posterPath: string | null;
-  backdropPath: string | null;
-  runtimeMinutes: number;
-  genreIds: number[];
-};
-
-type PinnedFavoriteRef = {
-  mediaId: number;
-  mediaType: "movie" | "tv";
-};
-
-export type PendingFavoriteRemoval = PinnedFavoriteRef & {
-  title: string;
-};
-
-type CarouselState = {
-  canScrollLeft: boolean;
-  canScrollRight: boolean;
-  activePage: number;
-  pageCount: number;
-};
-
-const DEFAULT_CAROUSEL_STATE: CarouselState = {
-  canScrollLeft: false,
-  canScrollRight: true,
-  activePage: 0,
-  pageCount: 1,
-};
-
-function getCarouselState(
-  container: HTMLDivElement | null,
-): CarouselState {
-  if (!container) {
-    return DEFAULT_CAROUSEL_STATE;
-  }
-
-  const cards = Array.from(container.children) as HTMLElement[];
-  const hasScroll = container.scrollWidth > container.clientWidth;
-  const pageCount = hasScroll
-    ? Math.max(1, Math.ceil(container.scrollWidth / container.clientWidth))
-    : 1;
-  let nearestIndex = 0;
-  let nearestDistance = Number.POSITIVE_INFINITY;
-
-  cards.forEach((card, index) => {
-    const distance = Math.abs(card.offsetLeft - container.scrollLeft);
-    if (distance < nearestDistance) {
-      nearestDistance = distance;
-      nearestIndex = index;
-    }
-  });
-
-  const activePage = hasScroll && cards.length > 1
-    ? Math.min(
-        pageCount - 1,
-        Math.round((nearestIndex / (cards.length - 1)) * (pageCount - 1)),
-      )
-    : 0;
-
-  return {
-    canScrollLeft: hasScroll && container.scrollLeft > 10,
-    canScrollRight:
-      hasScroll &&
-      container.scrollLeft < container.scrollWidth - container.clientWidth - 10,
-    activePage,
-    pageCount,
-  };
-}
-
-function useCountUp(target: number, durationMs: number, reduceMotion: boolean) {
-  const [value, setValue] = useState(reduceMotion ? target : 0);
-
-  useEffect(() => {
-    if (reduceMotion) {
-      setValue(target);
-      return;
-    }
-
-    let animationFrame = 0;
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const progress = Math.min(1, elapsed / durationMs);
-      setValue(Math.round(target * progress));
-
-      if (progress < 1) {
-        animationFrame = window.requestAnimationFrame(tick);
-      }
-    };
-
-    animationFrame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(animationFrame);
-  }, [durationMs, reduceMotion, target]);
-
-  return value;
-}
 
 export default function Profile() {
   const { t, i18n } = useTranslation();
@@ -2023,192 +1917,24 @@ export default function Profile() {
               <div className="space-y-8">
                 <div className="space-y-8">
                   {activeProfileTab === "edit" ? (
-                  <motion.section
-                    variants={itemVariants}
-                    id="profile-details"
-                    className="mb-2"
-                  >
-                    <div className="mb-4 flex items-center justify-between">
-                      <h2 className="flex items-center gap-2 text-xl font-semibold">
-                        <User className="h-5 w-5 text-muted-foreground" />
-                        {text("profile.profileDetails", "Profile Details")}
-                      </h2>
-                    </div>
-
-                    <Card className="ct-panel">
-                      <CardContent className="space-y-6 pt-6">
-                        {!isEditMode ? (
-                          <div className="space-y-5">
-                            {/* Name + Age row */}
-                            <div className="flex flex-wrap gap-4">
-                              <div className="min-w-[120px] flex-1 rounded-xl border border-border/50 bg-background/50 px-4 py-3">
-                                <p className="mb-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                  {text("profile.displayName", "Display Name")}
-                                </p>
-                                <p className="text-base font-semibold text-foreground">
-                                  {displayName || <span className="italic text-muted-foreground">{text("profile.notSet", "Not set")}</span>}
-                                </p>
-                              </div>
-                              {userAge !== null && (
-                                <div className="min-w-[80px] rounded-xl border border-border/50 bg-background/50 px-4 py-3">
-                                  <p className="mb-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                                    {text("profile.age", "Age")}
-                                  </p>
-                                  <p className="text-base font-semibold text-foreground">{userAge}</p>
-                                </div>
-                              )}
-                            </div>
-                            {/* Bio */}
-                            {bio ? (
-                              <blockquote className="relative rounded-xl border border-border bg-muted/30 px-5 py-4">
-                                <p className="text-sm leading-relaxed text-foreground/90">{bio}</p>
-                              </blockquote>
-                            ) : (
-                              <div className="rounded-lg border border-dashed border-border px-5 py-4 text-center">
-                                <p className="text-sm text-muted-foreground italic">
-                                  {text("profile.noBioYet", "No bio yet. Tell people about your cinematic journey.")}
-                                </p>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  className="mt-3 text-xs"
-                                  onClick={() => setIsEditMode(true)}
-                                >
-                                  {text("profile.addBio", "Add a bio")}
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <>
-                            {/* Profile Completion Indicator */}
-                            {profileCompletion < 100 && (
-                              <div className="rounded-lg border border-border bg-muted/30 px-4 py-3">
-                                <div className="flex items-center justify-between text-xs mb-2">
-                                  <span className="font-semibold text-foreground">
-                                    {text("profile.profileCompletion", "Profile Completion")}
-                                  </span>
-                                  <span className="text-muted-foreground font-medium">{Math.round(profileCompletion)}%</span>
-                                </div>
-                                <Progress
-                                  value={profileCompletion}
-                                  className="h-1.5"
-                                />
-                                <p className="mt-1.5 text-[10px] text-muted-foreground">
-                                  {text("profile.addPhotoNameBio", "Add a photo, name, age, bio, and select genre preferences to complete your profile.")}
-                                </p>
-                              </div>
-                            )}
-
-                            <div className="grid gap-5 sm:grid-cols-2">
-                              <div className="space-y-1.5">
-                                <Label
-                                  htmlFor="displayName"
-                                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                                >
-                                  <User className="h-3.5 w-3.5" />
-                                  {text("profile.displayName", "Display Name")}
-                                </Label>
-                                <Input
-                                  id="displayName"
-                                  type="text"
-                                  value={displayName}
-                                  onChange={(e) =>
-                                    setDisplayName(e.target.value)
-                                  }
-                                  placeholder={text(
-                                    "profile.displayNamePlaceholder",
-                                    "How should we call you?",
-                                  )}
-                                  maxLength={50}
-                                  className="h-11 border-border bg-background px-4 text-sm"
-                                />
-                                <p className="text-[10px] text-muted-foreground">{displayName.length}/50</p>
-                              </div>
-                              <div className="space-y-1.5">
-                                <Label
-                                  htmlFor="ageInput"
-                                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground"
-                                >
-                                  <CalendarDays className="h-3.5 w-3.5" />
-                                  {text("profile.currentAge", "Current age")}
-                                </Label>
-                                <Input
-                                  id="ageInput"
-                                  type="number"
-                                  min={13}
-                                  max={120}
-                                  step={1}
-                                  inputMode="numeric"
-                                  value={ageInput}
-                                  onChange={handleAgeInputChange}
-                                  placeholder={t("profile.agePlaceholder", "22")}
-                                  className={cn(
-                                    "h-11 border-border bg-background px-4 text-sm",
-                                    dobError && "border-destructive",
-                                  )}
-                                />
-                                {dobError ? (
-                                  <p className="text-xs text-destructive">
-                                    {dobError}
-                                  </p>
-                                ) : null}
-                              </div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <Label htmlFor="bio" className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                                {text("profile.bio", "Bio")}
-                              </Label>
-                              <textarea
-                                id="bio"
-                                value={bio}
-                                onChange={(e) => setBio(e.target.value)}
-                                placeholder={text(
-                                  "profile.bioPlaceholder",
-                                  "Tell us about your cinematic journey...",
-                                )}
-                                className="min-h-[110px] w-full resize-y rounded-lg border border-border bg-background p-4 text-base md:text-sm"
-                                maxLength={500}
-                              />
-                              <p className="text-[10px] text-muted-foreground">
-                                <span className={cn(bio.length > 450 && "text-destructive font-semibold")}>{bio.length}</span>/500{" "}
-                                {text("profile.characters", "characters")}
-                              </p>
-                            </div>
-
-                            <div className="flex gap-3">
-                              <Button
-                                type="button"
-                                onClick={handleSaveProfile}
-                                disabled={isSaving}
-                                className="flex-1 rounded-xl sm:flex-none"
-                              >
-                                {isSaving ? (
-                                  <span className="flex items-center gap-2">
-                                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                    {text("profile.saving", "Saving…")}
-                                  </span>
-                                ) : (
-                                  t("settings.saveChanges", "Save Changes")
-                                )}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                onClick={handleCancelChanges}
-                                disabled={isSaving}
-                                className="rounded-xl"
-                              >
-                                {t("common.cancel", "Cancel")}
-                              </Button>
-                            </div>
-                          </>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </motion.section>
+                  <ProfileDetailsSection
+                    text={text}
+                    itemVariants={itemVariants}
+                    isEditMode={isEditMode}
+                    onStartEditing={() => setIsEditMode(true)}
+                    displayName={displayName}
+                    onDisplayNameChange={setDisplayName}
+                    userAge={userAge}
+                    ageInput={ageInput}
+                    onAgeInputChange={handleAgeInputChange}
+                    dobError={dobError}
+                    bio={bio}
+                    onBioChange={setBio}
+                    profileCompletion={profileCompletion}
+                    isSaving={isSaving}
+                    onSave={handleSaveProfile}
+                    onCancel={handleCancelChanges}
+                  />
                   ) : null}
 
                   {shouldShowProfileSection("overview") ? (
@@ -2234,165 +1960,24 @@ export default function Profile() {
                   ) : null}
 
                   {shouldShowProfileSection("overview") && topPicks.length > 0 ? (
-                  <motion.section variants={itemVariants} id="profile-top-picks" className="space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <h2 className="flex items-center gap-2 text-base font-semibold">
-                          <Star className="h-4 w-4 text-primary" />
-                          {text("profile.topPicks", "Top picks")}
-                        </h2>
-                        <p className="text-xs text-muted-foreground">
-                          {text("profile.topPicksSubtitle", "A quick read on the titles that define your taste.")}
-                        </p>
-                      </div>
-                      <Button asChild size="sm" variant="outline" className="shrink-0 text-xs">
-                        <button type="button" onClick={() => setActiveProfileTab("favorites")}>
-                          {text("profile.viewFavorites", "Favorites")}
-                        </button>
-                      </Button>
-                    </div>
-                    <div className="profile-top-picks-grid grid grid-cols-4 gap-2 sm:gap-3">
-                      {topPicks.map(({ item, preview }) => (
-                        <Link
-                          key={`top-pick-${item.mediaType}-${item.mediaId}`}
-                          to={`/${item.mediaType === "movie" ? "movie" : "tv"}/${item.mediaId}`}
-                          className="group min-w-0"
-                        >
-                          <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border bg-card transition-colors group-hover:border-primary/60">
-                            <Image
-                              src={getImageUrl(preview.posterPath, "w342")}
-                              srcSet={`${getImageUrl(preview.posterPath, "w154")} 154w, ${getImageUrl(preview.posterPath, "w342")} 342w`}
-                              sizes="(max-width: 640px) 22vw, 132px"
-                              alt={preview.title}
-                              width={342}
-                              height={513}
-                              loading="lazy"
-                              className="h-full w-full object-cover"
-                              showSkeleton
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                            <p className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[10px] font-semibold leading-tight text-white sm:text-xs">
-                              {preview.title}
-                            </p>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.section>
+                  <ProfileTopPicks
+                    text={text}
+                    itemVariants={itemVariants}
+                    topPicks={topPicks}
+                    onOpenFavoritesTab={() => setActiveProfileTab("favorites")}
+                  />
                   ) : null}
 
                   {shouldShowProfileSection("overview") && recentlyWatched.length > 0 ? (
-                  <motion.section variants={itemVariants} id="recently-watched" className="profile-activity-section space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h2 className="flex items-center gap-2 text-base font-semibold">
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                          {text("profile.recentActivity", "Recent activity")}
-                        </h2>
-                        <p className="text-xs text-muted-foreground">
-                          {watchedThisMonth > 0
-                            ? `${watchedThisMonth} ${text(
-                                "profile.activityThisMonth",
-                                watchedThisMonth === 1 ? "title logged this month" : "titles logged this month",
-                              )}`
-                            : text("profile.recentlyWatchedSubtitle", "Your latest additions to the watch log.")}
-                        </p>
-                      </div>
-                      <Button asChild size="sm" variant="outline" className="shrink-0 text-xs">
-                        <Link to="/watched">{text("profile.viewAll", "View all")}</Link>
-                      </Button>
-                    </div>
-                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                      {recentlyWatched.slice(0, 6).map((item) => {
-                        const itemKey = `${item.mediaType}-${item.mediaId}`;
-                        const preview = previewMap[itemKey];
-                        const insight = watchedInsights.find((wi) => wi.key === itemKey);
-                        const mediaTitle = preview?.title || insight?.title;
-                        const posterPath = preview?.posterPath ?? insight?.posterPath;
-                        const isLoadingMedia = isLoadingPreviews && !mediaTitle;
-                        const daysAgo = Math.floor(
-                          (Date.now() - new Date(item.watchedAt || item.addedAt || 0).getTime()) /
-                            (24 * 60 * 60 * 1000),
-                        );
-                        const timeLabel =
-                          daysAgo === 0
-                            ? text("common.today", "Today")
-                            : daysAgo === 1
-                            ? text("common.yesterday", "Yesterday")
-                            : t("profile.daysAgo", "{{n}}d ago", { n: daysAgo });
-                        const activityLabel =
-                          item.status === "watching"
-                            ? text("profile.startedWatching", "Started watching")
-                            : item.status === "dropped"
-                            ? text("profile.pausedWatching", "Paused watching")
-                            : text("profile.loggedWatch", "Logged a watch");
-
-                        if (isLoadingMedia) {
-                          return (
-                            <div
-                              key={itemKey}
-                              className="flex min-h-[124px] gap-3 rounded-xl border border-border bg-card p-3"
-                              aria-busy="true"
-                            >
-                              <Skeleton className="h-[98px] w-[66px] shrink-0 rounded-md" />
-                              <div className="min-w-0 flex-1 py-0.5 space-y-2">
-                                <Skeleton className="h-4 w-3/4 rounded" />
-                                <Skeleton className="h-3 w-1/2 rounded" />
-                                <Skeleton className="mt-4 h-2.5 w-1/3 rounded" />
-                              </div>
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <Link
-                            key={itemKey}
-                            to={`/${item.mediaType === "movie" ? "movie" : "tv"}/${item.mediaId}`}
-                            className="group flex min-h-[124px] gap-3 rounded-xl border border-border bg-card p-3 transition-colors duration-150 hover:bg-accent/35"
-                          >
-                            <div className="relative h-[98px] w-[66px] shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-                              {posterPath ? (
-                                <Image
-                                  src={getImageUrl(posterPath, "w185")}
-                                  alt={mediaTitle || ""}
-                                  width={185}
-                                  height={278}
-                                  className="h-full w-full object-cover"
-                                  loading="lazy"
-                                  showSkeleton
-                                />
-                              ) : (
-                                <div className="flex h-full w-full items-center justify-center bg-card">
-                                  <Film className="h-5 w-5 text-muted-foreground" />
-                                </div>
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1 py-0.5">
-                              <div className="flex items-start justify-between gap-2">
-                                <p className="line-clamp-2 text-sm font-semibold leading-tight text-foreground">
-                                  {mediaTitle || (item.mediaType === "movie" ? text("common.movie", "Movie") : text("profile.series", "Series"))}
-                                </p>
-                                {typeof item.rating === "number" ? (
-                                  <span className="shrink-0 rounded bg-primary/12 px-1.5 py-0.5 text-[10px] font-bold text-primary">
-                                    ★ {item.rating}
-                                  </span>
-                                ) : null}
-                              </div>
-                              <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                {activityLabel} · {item.mediaType === "movie" ? text("common.movie", "Movie") : text("profile.series", "Series")}
-                              </p>
-                              {item.note ? (
-                                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                                  {item.note}
-                                </p>
-                              ) : null}
-                              <p className="mt-2 text-[10px] text-muted-foreground">{timeLabel}</p>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </motion.section>
+                  <ProfileRecentActivity
+                    text={text}
+                    itemVariants={itemVariants}
+                    recentlyWatched={recentlyWatched}
+                    previewMap={previewMap}
+                    watchedInsights={watchedInsights}
+                    isLoadingPreviews={isLoadingPreviews}
+                    watchedThisMonth={watchedThisMonth}
+                  />
                   ) : null}
 
                   {shouldShowProfileSection("taste") ? (
@@ -2445,379 +2030,68 @@ export default function Profile() {
 
                 <div className="space-y-8">
                   {shouldShowProfileSection("favorites") ? (
-                  <motion.section variants={itemVariants} className="space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="flex items-center gap-2 text-lg font-semibold">
-                        <Film className="h-4 w-4 text-muted-foreground" />
-                        {text("profile.favoriteMovies", "Favorite Movies")}
-                      </h3>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t("profile.moviesPinned", {
-                        count: pinnedMovieCount,
-                        defaultValue: "{{count}} movie pinned",
-                        defaultValue_plural: "{{count}} movies pinned",
-                      })}
-                    </p>
-                    {favoriteMovies.length === 0 ? (
-                      <Card className="border-border bg-card">
-                        <CardContent className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">
-                              {text("profile.startEssentialsShelf", "Start your essentials shelf")}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              {text(
-                                "profile.startEssentialsShelfDesc",
-                                "Pin your first favorite films and keep building the shelf as long as you want.",
-                              )}
-                            </p>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              onClick={() => openFavoritesPicker("movie")}
-                            >
-                              {text("profile.addMovie", "Add a movie")}
-                            </Button>
-                            <Button asChild size="sm" variant="outline">
-                              <Link to="/search">{text("profile.browseFilms", "Browse films")}</Link>
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ) : null}
-
-
-                    {favoriteMovies.length > 0 ? (
-                      <div className="group/scroll relative pb-8">
-                        <button
-                          onClick={() =>
-                            scrollFavoriteCarousel(
-                              favoriteMoviesCarouselRef,
-                              "left",
-                            )
-                          }
-                          disabled={!favoriteMoviesCarouselState.canScrollLeft}
-                          type="button"
-                          className="absolute left-2 top-[40%] z-10 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 md:left-3 md:opacity-0 md:group-hover/scroll:opacity-100"
-                          aria-label={text("profile.previousFavoriteMovies", "Previous favorite movies")}
-                        >
-                          <ChevronLeft className="h-5 w-5" />
-                        </button>
-                        <button
-                          onClick={() =>
-                            scrollFavoriteCarousel(
-                              favoriteMoviesCarouselRef,
-                              "right",
-                            )
-                          }
-                          disabled={!favoriteMoviesCarouselState.canScrollRight}
-                          type="button"
-                          className="absolute right-2 top-[40%] z-10 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 md:right-3 md:opacity-0 md:group-hover/scroll:opacity-100"
-                          aria-label={text("profile.nextFavoriteMovies", "Next favorite movies")}
-                        >
-                          <ChevronRight className="h-5 w-5" />
-                        </button>
-
-                        <div
-                          ref={favoriteMoviesCarouselRef}
-                          className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pb-2 scroll-smooth overscroll-x-contain"
-                        >
-                          {favoriteMovies.map(({ item, preview }) => (
-                            <div
-                              key={`favorite-${item.mediaType}-${item.mediaId}`}
-                              className="w-[calc(50vw-1rem)] min-w-[calc(50vw-1rem)] flex-shrink-0 snap-start sm:w-[180px] sm:min-w-[180px] md:w-[200px] md:min-w-[200px] lg:w-[220px] lg:min-w-[220px] xl:w-[240px] xl:min-w-[240px]"
-                            >
-                              <motion.div
-                                layout
-                                className="group relative w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-colors duration-150"
-                              >
-                                <div className="absolute right-2 top-2 z-20 opacity-100 transition-all duration-150 md:opacity-0 md:group-hover:opacity-100">
-                                  <button
-                                    type="button"
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/95 text-foreground/75 shadow-sm transition-all hover:bg-destructive hover:text-destructive-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    onClick={() =>
-                                      requestFavoriteRemoval(
-                                        item.mediaId,
-                                        item.mediaType,
-                                        preview.title,
-                                      )
-                                    }
-                                    aria-label={t("profile.removeFromFavorites", "Remove {{title}} from favorites", { title: preview.title })}
-                                  >
-                                    <X className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-
-                                <div className="relative aspect-[2/3] overflow-hidden">
-                                  <Image
-                                    src={getImageUrl(preview.posterPath, "w342")}
-                                    srcSet={`${getImageUrl(preview.posterPath, "w154")} 154w, ${getImageUrl(preview.posterPath, "w342")} 342w, ${getImageUrl(preview.posterPath, "w500")} 500w`}
-                                    sizes="(max-width: 640px) 132px, (max-width: 768px) 180px, (max-width: 1024px) 200px, (max-width: 1280px) 220px, 240px"
-                                    alt={preview.title}
-                                    width={342}
-                                    height={513}
-                                    loading="lazy"
-                                    className="h-full w-full object-cover"
-                                    showSkeleton
-                                  />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                                </div>
-
-                                <div className="absolute inset-x-0 bottom-0 p-3">
-                                  <p className="line-clamp-2 text-xs font-semibold tracking-tight text-white">
-                                    {preview.title}
-                                  </p>
-                                </div>
-                              </motion.div>
-                            </div>
-                          ))}
-
-                          <div className="w-[calc(50vw-1rem)] min-w-[calc(50vw-1rem)] flex-shrink-0 snap-start sm:w-[180px] sm:min-w-[180px] md:w-[200px] md:min-w-[200px] lg:w-[220px] lg:min-w-[220px] xl:w-[240px] xl:min-w-[240px]">
-                            <button
-                              type="button"
-                              className="group flex aspect-[2/3] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/40 text-muted-foreground transition-colors hover:border-border-hover hover:bg-accent"
-                              onClick={() => openFavoritesPicker("movie")}
-                            >
-                              <div className="rounded-full border border-border bg-background p-3 shadow-sm group-hover:bg-accent">
-                                <Plus className="h-5 w-5" />
-                              </div>
-                              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-60 group-hover:opacity-100">
-                                {text("profile.addMovieShort", "Add Movie")}
-                              </span>
-                            </button>
-                          </div>
-                        </div>
-
-                        {favoriteMoviesCarouselState.pageCount > 1 ? (
-                          <PaginationDots>
-                            {Array.from({
-                              length: favoriteMoviesCarouselState.pageCount,
-                            }).map((_, index) => (
-                              <PaginationDotButton
-                                key={`favorite-movies-page-${index}`}
-                                onClick={() => {
-                                  const container =
-                                    favoriteMoviesCarouselRef.current;
-                                  if (!container) return;
-                                  const cards = Array.from(container.children) as HTMLElement[];
-                                  const targetChildIndex =
-                                    favoriteMoviesCarouselState.pageCount <= 1 || cards.length <= 1
-                                      ? 0
-                                      : Math.round(
-                                          (index * (cards.length - 1)) /
-                                            (favoriteMoviesCarouselState.pageCount - 1),
-                                        );
-                                  cards[targetChildIndex]?.scrollIntoView({
-                                    behavior: "smooth",
-                                    inline: "start",
-                                    block: "nearest",
-                                  });
-                                }}
-                                active={index === favoriteMoviesCarouselState.activePage}
-                                aria-label={t("profile.goToFavoriteMoviesPage", "Go to favorite movies page {{index}}", { index: index + 1 })}
-                                aria-pressed={
-                                  index ===
-                                  favoriteMoviesCarouselState.activePage
-                                }
-                              />
-                            ))}
-                          </PaginationDots>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </motion.section>
+                  <ProfileFavoritesCarousel
+                    itemVariants={itemVariants}
+                    icon={<Film className="h-4 w-4 text-muted-foreground" />}
+                    title={text("profile.favoriteMovies", "Favorite Movies")}
+                    pinnedLabel={t("profile.moviesPinned", {
+                      count: pinnedMovieCount,
+                      defaultValue: "{{count}} movie pinned",
+                      defaultValue_plural: "{{count}} movies pinned",
+                    })}
+                    emptyTitle={text("profile.startEssentialsShelf", "Start your essentials shelf")}
+                    emptyDescription={text(
+                      "profile.startEssentialsShelfDesc",
+                      "Pin your first favorite films and keep building the shelf as long as you want.",
+                    )}
+                    addLabel={text("profile.addMovie", "Add a movie")}
+                    browseLabel={text("profile.browseFilms", "Browse films")}
+                    addTileLabel={text("profile.addMovieShort", "Add Movie")}
+                    previousLabel={text("profile.previousFavoriteMovies", "Previous favorite movies")}
+                    nextLabel={text("profile.nextFavoriteMovies", "Next favorite movies")}
+                    getPageLabel={(pageNumber) => t("profile.goToFavoriteMoviesPage", "Go to favorite movies page {{index}}", { index: pageNumber })}
+                    itemKeyPrefix="favorite-"
+                    pageKeyPrefix="favorite-movies-page-"
+                    entries={favoriteMovies}
+                    carouselRef={favoriteMoviesCarouselRef}
+                    carouselState={favoriteMoviesCarouselState}
+                    onScroll={scrollFavoriteCarousel}
+                    onOpenPicker={() => openFavoritesPicker("movie")}
+                    onRequestRemoval={requestFavoriteRemoval}
+                  />
                   ) : null}
 
                   {shouldShowProfileSection("favorites") ? (
-                  <motion.section
-                    variants={itemVariants}
-                    id="favorite-series"
-                    className="space-y-3"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="flex items-center gap-2 text-lg font-semibold">
-                        <Sparkles className="h-4 w-4 text-muted-foreground" />
-                        {text("profile.favoriteSeries", "Favorite Series")}
-                      </h3>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t("profile.seriesPinned", {
-                        count: pinnedSeriesCount,
-                        defaultValue: "{{count}} series pinned",
-                      })}
-                    </p>
-                    {favoriteSeries.length === 0 ? (
-                      <Card className="border-border bg-card">
-                        <CardContent className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">
-                              {text("profile.spotlightShows", "Spotlight the shows you always recommend")}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              {text(
-                                "profile.spotlightShowsDesc",
-                                "Pin the shows you always recommend and keep the row growing over time.",
-                              )}
-                            </p>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              onClick={() => openFavoritesPicker("tv")}
-                            >
-                              {text("profile.addSeries", "Add a series")}
-                            </Button>
-                            <Button asChild size="sm" variant="outline">
-                              <Link to="/search">{text("profile.browseShows", "Browse shows")}</Link>
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ) : null}
-
-                    {favoriteSeries.length > 0 ? (
-                      <div className="group/scroll relative pb-8">
-                        <button
-                          onClick={() =>
-                            scrollFavoriteCarousel(
-                              favoriteSeriesCarouselRef,
-                              "left",
-                            )
-                          }
-                          disabled={!favoriteSeriesCarouselState.canScrollLeft}
-                          type="button"
-                          className="absolute left-2 top-[40%] z-10 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 md:left-3 md:opacity-0 md:group-hover/scroll:opacity-100"
-                          aria-label={text("profile.previousFavoriteSeries", "Previous favorite series")}
-                        >
-                          <ChevronLeft className="h-5 w-5" />
-                        </button>
-                        <button
-                          onClick={() =>
-                            scrollFavoriteCarousel(
-                              favoriteSeriesCarouselRef,
-                              "right",
-                            )
-                          }
-                          disabled={!favoriteSeriesCarouselState.canScrollRight}
-                          type="button"
-                          className="absolute right-2 top-[40%] z-10 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 md:right-3 md:opacity-0 md:group-hover/scroll:opacity-100"
-                          aria-label={text("profile.nextFavoriteSeries", "Next favorite series")}
-                        >
-                          <ChevronRight className="h-5 w-5" />
-                        </button>
-
-                        <div
-                          ref={favoriteSeriesCarouselRef}
-                          className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pb-2 scroll-smooth overscroll-x-contain"
-                        >
-                          {favoriteSeries.map(({ item, preview }) => (
-                            <div
-                              key={`favorite-series-${item.mediaType}-${item.mediaId}`}
-                              className="w-[calc(50vw-1rem)] min-w-[calc(50vw-1rem)] flex-shrink-0 snap-start sm:w-[180px] sm:min-w-[180px] md:w-[200px] md:min-w-[200px] lg:w-[220px] lg:min-w-[220px] xl:w-[240px] xl:min-w-[240px]"
-                            >
-                              <motion.div
-                                layout
-                                className="group relative w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-colors duration-150"
-                              >
-                                <div className="absolute right-2 top-2 z-20 opacity-100 transition-all duration-150 md:opacity-0 md:group-hover:opacity-100">
-                                  <button
-                                    type="button"
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/95 text-foreground/75 shadow-sm transition-all hover:bg-destructive hover:text-destructive-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    onClick={() =>
-                                      requestFavoriteRemoval(
-                                        item.mediaId,
-                                        item.mediaType,
-                                        preview.title,
-                                      )
-                                    }
-                                    aria-label={t("profile.removeFromFavorites", "Remove {{title}} from favorites", { title: preview.title })}
-                                  >
-                                    <X className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-
-                                <div className="relative aspect-[2/3] overflow-hidden">
-                                  <Image
-                                    src={getImageUrl(preview.posterPath, "w342")}
-                                    srcSet={`${getImageUrl(preview.posterPath, "w154")} 154w, ${getImageUrl(preview.posterPath, "w342")} 342w, ${getImageUrl(preview.posterPath, "w500")} 500w`}
-                                    sizes="(max-width: 640px) 132px, (max-width: 768px) 180px, (max-width: 1024px) 200px, (max-width: 1280px) 220px, 240px"
-                                    alt={preview.title}
-                                    width={342}
-                                    height={513}
-                                    loading="lazy"
-                                    className="h-full w-full object-cover"
-                                    showSkeleton
-                                  />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                                </div>
-
-                                <div className="absolute inset-x-0 bottom-0 p-3">
-                                  <p className="line-clamp-2 text-xs font-semibold tracking-tight text-white">
-                                    {preview.title}
-                                  </p>
-                                </div>
-                              </motion.div>
-                            </div>
-                          ))}
-
-                          <div className="w-[132px] flex-shrink-0 snap-start sm:w-[180px] md:w-[200px] lg:w-[220px] xl:w-[240px]">
-                            <button
-                              type="button"
-                              className="group flex aspect-[2/3] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/40 text-muted-foreground transition-colors hover:border-border-hover hover:bg-accent"
-                              onClick={() => openFavoritesPicker("tv")}
-                            >
-                              <div className="rounded-full border border-border bg-background p-3 shadow-sm group-hover:bg-accent">
-                                <Plus className="h-5 w-5" />
-                              </div>
-                              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-60 group-hover:opacity-100">
-                                {text("profile.addSeriesShort", "Add Series")}
-                              </span>
-                            </button>
-                          </div>
-                        </div>
-
-                        {favoriteSeriesCarouselState.pageCount > 1 ? (
-                          <PaginationDots>
-                            {Array.from({
-                              length: favoriteSeriesCarouselState.pageCount,
-                            }).map((_, index) => (
-                              <PaginationDotButton
-                                key={`favorite-series-page-${index}`}
-                                onClick={() => {
-                                  const container =
-                                    favoriteSeriesCarouselRef.current;
-                                  if (!container) return;
-                                  const cards = Array.from(container.children) as HTMLElement[];
-                                  const targetChildIndex =
-                                    favoriteSeriesCarouselState.pageCount <= 1 || cards.length <= 1
-                                      ? 0
-                                      : Math.round(
-                                          (index * (cards.length - 1)) /
-                                            (favoriteSeriesCarouselState.pageCount - 1),
-                                        );
-                                  cards[targetChildIndex]?.scrollIntoView({
-                                    behavior: "smooth",
-                                    inline: "start",
-                                    block: "nearest",
-                                  });
-                                }}
-                                active={index === favoriteSeriesCarouselState.activePage}
-                                aria-label={t("profile.goToFavoriteSeriesPage", "Go to favorite series page {{index}}", { index: index + 1 })}
-                                aria-pressed={
-                                  index ===
-                                  favoriteSeriesCarouselState.activePage
-                                }
-                              />
-                            ))}
-                          </PaginationDots>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </motion.section>
+                  <ProfileFavoritesCarousel
+                    itemVariants={itemVariants}
+                    sectionId="favorite-series"
+                    icon={<Sparkles className="h-4 w-4 text-muted-foreground" />}
+                    title={text("profile.favoriteSeries", "Favorite Series")}
+                    pinnedLabel={t("profile.seriesPinned", {
+                      count: pinnedSeriesCount,
+                      defaultValue: "{{count}} series pinned",
+                    })}
+                    emptyTitle={text("profile.spotlightShows", "Spotlight the shows you always recommend")}
+                    emptyDescription={text(
+                      "profile.spotlightShowsDesc",
+                      "Pin the shows you always recommend and keep the row growing over time.",
+                    )}
+                    addLabel={text("profile.addSeries", "Add a series")}
+                    browseLabel={text("profile.browseShows", "Browse shows")}
+                    addTileLabel={text("profile.addSeriesShort", "Add Series")}
+                    addTileClassName="w-[132px] flex-shrink-0 snap-start sm:w-[180px] md:w-[200px] lg:w-[220px] xl:w-[240px]"
+                    previousLabel={text("profile.previousFavoriteSeries", "Previous favorite series")}
+                    nextLabel={text("profile.nextFavoriteSeries", "Next favorite series")}
+                    getPageLabel={(pageNumber) => t("profile.goToFavoriteSeriesPage", "Go to favorite series page {{index}}", { index: pageNumber })}
+                    itemKeyPrefix="favorite-series-"
+                    pageKeyPrefix="favorite-series-page-"
+                    entries={favoriteSeries}
+                    carouselRef={favoriteSeriesCarouselRef}
+                    carouselState={favoriteSeriesCarouselState}
+                    onScroll={scrollFavoriteCarousel}
+                    onOpenPicker={() => openFavoritesPicker("tv")}
+                    onRequestRemoval={requestFavoriteRemoval}
+                  />
                   ) : null}
 
                   <ProfileFavoriteRemovalDialog
