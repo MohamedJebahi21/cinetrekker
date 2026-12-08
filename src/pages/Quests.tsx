@@ -20,7 +20,6 @@ export default function Quests() {
           <div className="mb-8 flex items-end gap-4">
             <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/12 text-primary"><Trophy className="h-7 w-7" /></span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">{t("quests.eyebrow", "Monthly quests")}</p>
               <h1 className="mt-1 text-3xl font-black tracking-tight text-foreground md:text-5xl">{t("quests.pageHeading", "Cinematic missions")}</h1>
             </div>
           </div>

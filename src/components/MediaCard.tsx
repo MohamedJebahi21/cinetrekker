@@ -1,15 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  Star,
-  Check,
-  Loader2,
-  Bookmark,
-  Share2,
-  MessageSquare,
-  Flame,
-} from "lucide-react";
+import { Star, Check, Loader2, Bookmark, MessageSquare, Flame } from "lucide-react";
 import { Media } from "@/types/media";
 import {
   getImageUrl,
@@ -118,7 +110,7 @@ const PosterImage = React.memo(function PosterImage({
               alt={alt}
               width={185}
               height={278}
-              className="w-full h-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-105"
+              className="w-full h-full object-cover transition-[filter] duration-500 ease-out md:group-hover:brightness-110"
               loading="lazy"
               fetchPriority="low"
             />
@@ -328,7 +320,7 @@ export const MediaCard = React.memo(function MediaCard({
               {engagement && engagement.tracking_count > 0 && (
                 <Badge
                   variant="secondary"
-                  className="h-6 gap-1 bg-black/60 px-2 text-[10px] font-bold text-white backdrop-blur-md border-white/10"
+                  className="h-6 gap-1 bg-black/60 px-2 text-xs font-bold text-white border-white/10"
                 >
                   <Flame className="h-3 w-3 text-orange-500 fill-orange-500" />
                   {engagement.tracking_count > 999
@@ -339,7 +331,7 @@ export const MediaCard = React.memo(function MediaCard({
               {engagement && engagement.comment_count > 0 && (
                 <Badge
                   variant="secondary"
-                  className="h-6 gap-1 bg-black/60 px-2 text-[10px] font-bold text-white backdrop-blur-md border-white/10"
+                  className="h-6 gap-1 bg-black/60 px-2 text-xs font-bold text-white border-white/10"
                 >
                   <MessageSquare className="h-3 w-3 text-primary fill-primary/20" />
                   {engagement.comment_count}
@@ -379,7 +371,7 @@ export const MediaCard = React.memo(function MediaCard({
                   size="sm"
                   variant="outline"
                   className={cn(
-                    "h-10 w-full justify-center gap-2 backdrop-blur-md",
+                    "h-10 w-full justify-center gap-2",
                     optimisticInWatchlist
                       ? "border-red-500/70 bg-red-600 text-white hover:bg-red-700"
                       : "border-white/20 bg-background/80 text-foreground",
@@ -404,7 +396,7 @@ export const MediaCard = React.memo(function MediaCard({
                   size="sm"
                   variant="outline"
                   className={cn(
-                    "h-10 w-full justify-center gap-2 backdrop-blur-md",
+                    "h-10 w-full justify-center gap-2",
                     optimisticWatched
                       ? "border-emerald-500/70 bg-emerald-600 text-white hover:bg-emerald-700"
                       : "border-white/20 bg-background/70 text-foreground",
@@ -436,7 +428,7 @@ export const MediaCard = React.memo(function MediaCard({
                       size="icon"
                       variant="outline"
                       className={cn(
-                        "h-11 w-11 rounded-full border-white/15 bg-black/55 text-white shadow-[0_10px_24px_rgba(0,0,0,0.3)] backdrop-blur-xl",
+                        "h-11 w-11 rounded-full border-white/15 bg-black/55 text-white shadow-[0_10px_24px_rgba(0,0,0,0.3)]",
                         optimisticInWatchlist &&
                           "border-red-500/70 bg-red-600 text-white hover:bg-red-700",
                       )}
@@ -466,7 +458,7 @@ export const MediaCard = React.memo(function MediaCard({
                       size="icon"
                       variant="outline"
                       className={cn(
-                        "h-11 w-11 rounded-full border-white/15 bg-black/55 text-white shadow-[0_10px_24px_rgba(0,0,0,0.3)] backdrop-blur-xl",
+                        "h-11 w-11 rounded-full border-white/15 bg-black/55 text-white shadow-[0_10px_24px_rgba(0,0,0,0.3)]",
                         optimisticWatched &&
                           "border-emerald-500/70 bg-emerald-600 text-white hover:bg-emerald-700",
                       )}
@@ -500,7 +492,7 @@ export const MediaCard = React.memo(function MediaCard({
                   <Badge
                     variant="secondary"
                     className={cn(
-                      "text-xs font-semibold shadow-lg backdrop-blur-sm border-0 text-white",
+                      "text-xs font-semibold shadow-lg border-0 text-white",
                       STATUS_CONFIG[watchStatus as keyof typeof STATUS_CONFIG]
                         .color,
                     )}
@@ -529,7 +521,7 @@ export const MediaCard = React.memo(function MediaCard({
             {rating > 0 && (
               <span
                 className={cn(
-                  "absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/55 px-2.5 py-1 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(0,0,0,0.25)] backdrop-blur-xl",
+                  "absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/55 px-2.5 py-1 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(0,0,0,0.25)]",
                 )}
               >
                 <Star className="h-3 w-3 fill-yellow-300 text-yellow-300" />
@@ -558,7 +550,7 @@ export const MediaCard = React.memo(function MediaCard({
                     return (
                       <span
                         key={gid}
-                        className="inline-block rounded-full bg-white/5 border border-white/8 px-2 py-0.5 text-[10px] font-medium text-muted-foreground leading-none"
+                        className="inline-block rounded-full bg-white/5 border border-white/8 px-2 py-0.5 text-xs font-medium text-muted-foreground leading-none"
                       >
                         {name}
                       </span>

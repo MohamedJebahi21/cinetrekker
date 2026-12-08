@@ -1,24 +1,7 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {
-  Clock,
-  Film,
-  Star,
-  Tv,
-  Award,
-  BarChart2,
-  History,
-  Search,
-  Sparkles,
-  Flame,
-  Calendar,
-  Layers,
-  ArrowRight,
-  HelpCircle,
-  Play,
-  Heart,
-} from "lucide-react";
+import { Clock, Film, Star, Tv, Award, BarChart2, History, Search, Clapperboard, Flame, Calendar, Layers, ArrowRight } from "lucide-react";
 import {
   PieChart,
   Pie,
@@ -270,7 +253,6 @@ export default function EnhancedStats() {
               <Award className="h-8 w-8 text-primary" />
             </div>
             <div className="min-w-0">
-              <p className="ct-kicker mb-1">Cinephile Dashboard</p>
               <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                 Analytics & Insights
               </h1>
@@ -287,9 +269,6 @@ export default function EnhancedStats() {
                   <BarChart2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-                    {t("profile.startYourWeek", "Start your next watch")}
-                  </p>
                   <h2 className="mt-1 text-xl font-semibold text-foreground">
                     No viewing data yet
                   </h2>
@@ -322,7 +301,6 @@ export default function EnhancedStats() {
               <Award className="w-8 h-8 text-primary" />
             </div>
             <div className="min-w-0">
-              <p className="ct-kicker mb-1">Cinephile Dashboard</p>
               <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                 Analytics & Insights
               </h1>
@@ -342,7 +320,7 @@ export default function EnhancedStats() {
               <SelectTrigger className="w-28 border-border/50 bg-card/60 text-foreground">
                 <SelectValue placeholder="Year" />
               </SelectTrigger>
-              <SelectContent className="border-border/50 bg-popover/95 backdrop-blur-sm">
+              <SelectContent className="border-border/50 bg-popover/95">
                 <SelectItem value="all">All Years</SelectItem>
                 {years.map((year) => (
                   <SelectItem key={year} value={year.toString()}>
@@ -360,7 +338,7 @@ export default function EnhancedStats() {
               <SelectTrigger className="w-28 border-border/50 bg-card/60 text-foreground">
                 <SelectValue placeholder="Format" />
               </SelectTrigger>
-              <SelectContent className="border-border/50 bg-popover/95 backdrop-blur-sm">
+              <SelectContent className="border-border/50 bg-popover/95">
                 <SelectItem value="all">All Formats</SelectItem>
                 <SelectItem value="movie">Movies</SelectItem>
                 <SelectItem value="tv">TV Shows</SelectItem>
@@ -372,7 +350,7 @@ export default function EnhancedStats() {
               <SelectTrigger className="w-32 border-border/50 bg-card/60 text-foreground">
                 <SelectValue placeholder="Language" />
               </SelectTrigger>
-              <SelectContent className="border-border/50 bg-popover/95 backdrop-blur-sm">
+              <SelectContent className="border-border/50 bg-popover/95">
                 <SelectItem value="all">Languages</SelectItem>
                 {languages.map((lang) => (
                   <SelectItem key={lang} value={lang}>
@@ -387,10 +365,6 @@ export default function EnhancedStats() {
         <Card className="border-primary/20 bg-primary/[0.045] shadow-[0_18px_50px_hsl(var(--primary)/0.06)]">
           <CardContent className="flex flex-col gap-5 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                <Sparkles className="h-4 w-4" />
-                {t("stats.insightEyebrow", "Your viewing insight")}
-              </div>
               <h2 className="mt-2 text-lg font-semibold text-foreground sm:text-xl">{insightHeadline}</h2>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
                 {t(
@@ -422,7 +396,7 @@ export default function EnhancedStats() {
               Overview
             </TabsTrigger>
             <TabsTrigger value="taste" className="flex items-center gap-1.5 py-2 text-xs font-semibold">
-              <Sparkles className="h-3.5 w-3.5" />
+              <Clapperboard className="h-3.5 w-3.5" />
               Taste & Era
             </TabsTrigger>
             <TabsTrigger value="rankings" className="flex items-center gap-1.5 py-2 text-xs font-semibold">
@@ -440,17 +414,13 @@ export default function EnhancedStats() {
             {/* Top Watchtime Snapshot Panel */}
             <div className="ct-panel relative flex flex-col items-center justify-between gap-6 overflow-hidden p-6 md:flex-row md:p-8">
               <div className="relative z-10 space-y-2 text-center md:text-left">
-                <p className="text-xs font-black uppercase tracking-widest text-primary flex items-center justify-center md:justify-start gap-1">
-                  <Flame className="h-4.5 w-4.5 fill-current animate-pulse" />
-                  Screen Time Summary
-                </p>
                 <h2 className="text-xl font-black text-foreground">Annual Watch Time</h2>
                 <p className="text-sm text-muted-foreground max-w-md">
                   A comprehensive breakdown of hours spent watching movies and episodes within the selected filters.
                 </p>
               </div>
 
-              <div className="relative z-10 flex flex-col items-center shrink-0 border border-border/40 bg-background/50 px-8 py-5 rounded-2xl backdrop-blur-sm min-w-[180px]">
+              <div className="relative z-10 flex flex-col items-center shrink-0 border border-border/40 bg-background/50 px-8 py-5 rounded-2xl min-w-[180px]">
                 <Clock className="h-8 w-8 text-primary mb-2 drop-shadow-md" />
                 <div className="text-5xl font-black tracking-tight text-foreground tabular-nums">
                   {Math.round(totalHours)}
@@ -508,7 +478,7 @@ export default function EnhancedStats() {
             {filteredMedia.length > 0 ? (
               <div className="grid gap-6 md:grid-cols-2">
                 {/* 1. Monthly activity area trend */}
-                <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 backdrop-blur-sm">
+                <Card className="ct-panel overflow-hidden border-border/40 bg-card/60">
                   <CardHeader>
                     <CardTitle className="text-base font-black tracking-tight text-foreground flex items-center gap-2">
                       <Calendar className="h-4.5 w-4.5 text-primary" />
@@ -557,7 +527,7 @@ export default function EnhancedStats() {
 
                 {/* 2. Genre Distribution Pie chart */}
                 {genreStats.length > 0 && (
-                  <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 backdrop-blur-sm">
+                  <Card className="ct-panel overflow-hidden border-border/40 bg-card/60">
                     <CardHeader>
                       <CardTitle className="text-base font-black tracking-tight text-foreground flex items-center gap-2">
                         <Layers className="h-4.5 w-4.5 text-primary" />
@@ -625,7 +595,7 @@ export default function EnhancedStats() {
 
             {/* 3. Hours by genre bar chart */}
             {genreStats.length > 0 && (
-              <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 backdrop-blur-sm">
+              <Card className="ct-panel overflow-hidden border-border/40 bg-card/60">
                 <CardHeader>
                   <CardTitle className="text-base font-black tracking-tight text-foreground">
                     Hours Logged by Genre Category
@@ -665,7 +635,7 @@ export default function EnhancedStats() {
             {/* Average Rating & comparison grid */}
             <div className="grid gap-6 md:grid-cols-3">
               {/* Highlight Card 1: Avg User Rating */}
-              <div className="ct-panel bg-card/50 backdrop-blur-sm border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
+              <div className="ct-panel bg-card/50 border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Average User Rating
@@ -673,7 +643,7 @@ export default function EnhancedStats() {
                   <div className="text-3xl font-black text-foreground">
                     {avgUserRating ? `${avgUserRating} ★` : "N/A"}
                   </div>
-                  <p className="text-[10px] text-muted-foreground/60">
+                  <p className="text-xs text-muted-foreground/60">
                     From {userRatedMedia.length} rated titles
                   </p>
                 </div>
@@ -683,7 +653,7 @@ export default function EnhancedStats() {
               </div>
 
               {/* Highlight Card 2: TMDB rating comparison */}
-              <div className="ct-panel bg-card/50 backdrop-blur-sm border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
+              <div className="ct-panel bg-card/50 border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     vs Global Community
@@ -694,7 +664,7 @@ export default function EnhancedStats() {
                   )}>
                     {ratingDifference ? `${ratingDifference} pts` : "N/A"}
                   </div>
-                  <p className="text-[10px] text-muted-foreground/60">
+                  <p className="text-xs text-muted-foreground/60">
                     Compared to TMDB global averages
                   </p>
                 </div>
@@ -704,7 +674,7 @@ export default function EnhancedStats() {
               </div>
 
               {/* Highlight Card 3: Genre archetypes match */}
-              <div className="ct-panel bg-card/50 backdrop-blur-sm border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
+              <div className="ct-panel bg-card/50 border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Top Genre Preference
@@ -712,7 +682,7 @@ export default function EnhancedStats() {
                   <div className="text-2xl font-black text-foreground truncate max-w-[160px]">
                     {genreStats[0]?.name || "N/A"}
                   </div>
-                  <p className="text-[10px] text-muted-foreground/60">
+                  <p className="text-xs text-muted-foreground/60">
                     {genreStats[0] ? `${Math.round(genreStats[0].hours)} hours logged` : "No preference"}
                   </p>
                 </div>
@@ -726,7 +696,7 @@ export default function EnhancedStats() {
             <div className="grid gap-6 md:grid-cols-2">
               {/* Decades Distribution */}
               {decadesStats.length > 0 ? (
-                <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 backdrop-blur-sm">
+                <Card className="ct-panel overflow-hidden border-border/40 bg-card/60">
                   <CardHeader>
                     <CardTitle className="text-base font-black tracking-tight text-foreground flex items-center gap-2">
                       <Calendar className="h-4.5 w-4.5 text-primary" />
@@ -767,7 +737,7 @@ export default function EnhancedStats() {
 
               {/* User Ratings Distribution Histogram */}
               {userRatedMedia.length > 0 ? (
-                <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 backdrop-blur-sm">
+                <Card className="ct-panel overflow-hidden border-border/40 bg-card/60">
                   <CardHeader>
                     <CardTitle className="text-base font-black tracking-tight text-foreground flex items-center gap-2">
                       <Star className="h-4.5 w-4.5 text-primary" />
@@ -849,7 +819,7 @@ export default function EnhancedStats() {
                             alt=""
                             width={92}
                             height={138}
-                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                            className="h-full w-full object-cover transition duration-300 group-hover:brightness-110"
                           />
                         </div>
 
@@ -870,7 +840,7 @@ export default function EnhancedStats() {
                             {item.userRating}
                           </div>
                           {item.vote_average > 0 && (
-                            <span className="text-[9px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               TMDB: {item.vote_average.toFixed(1)}
                             </span>
                           )}
@@ -919,7 +889,7 @@ export default function EnhancedStats() {
                             alt=""
                             width={92}
                             height={138}
-                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                            className="h-full w-full object-cover transition duration-300 group-hover:brightness-110"
                           />
                         </div>
 
@@ -940,7 +910,7 @@ export default function EnhancedStats() {
                             {item.userRating}
                           </div>
                           {item.vote_average > 0 && (
-                            <span className="text-[9px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               TMDB: {item.vote_average.toFixed(1)}
                             </span>
                           )}
@@ -998,7 +968,7 @@ export default function EnhancedStats() {
                           alt=""
                           width={92}
                           height={138}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          className="h-full w-full object-cover transition duration-300 group-hover:brightness-110"
                         />
                       </div>
 
@@ -1006,12 +976,12 @@ export default function EnhancedStats() {
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-1.5">
                           <Badge className={cn(
-                            "px-1 py-0.5 text-[8px] font-bold leading-none border-0",
+                            "px-1 py-0.5 text-xs font-bold leading-none border-0",
                             isMovie ? "bg-primary" : "bg-amber-500 text-black"
                           )}>
                             {isMovie ? "Movie" : "TV"}
                           </Badge>
-                          <span className="text-[10px] text-muted-foreground font-semibold">
+                          <span className="text-xs text-muted-foreground font-semibold">
                             {dateStr ? format(new Date(dateStr), "MMM d, yyyy") : ""}
                           </span>
                         </div>
@@ -1020,21 +990,21 @@ export default function EnhancedStats() {
                           {item.title || item.name}
                         </h4>
 
-                        <p className="text-[9px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           Language: {item.original_language?.toUpperCase() || "N/A"}
                         </p>
                       </div>
 
                       {/* Ratings Overlay & click detail link */}
                       <div className="flex flex-col items-end justify-between h-full gap-2 shrink-0">
-                        <div className="inline-flex items-center gap-0.5 text-[10px] font-black text-foreground">
+                        <div className="inline-flex items-center gap-0.5 text-xs font-black text-foreground">
                           <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                           {item.userRating ? `${item.userRating}/10` : "—"}
                         </div>
 
                         <Link
                           to={`/${isMovie ? "movie" : "tv"}/${item.id}`}
-                          className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5"
+                          className="text-xs font-bold text-primary hover:underline flex items-center gap-0.5"
                         >
                           View
                           <ArrowRight className="h-3 w-3" />

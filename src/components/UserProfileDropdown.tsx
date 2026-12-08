@@ -275,7 +275,7 @@ export function UserProfileDropdown({
                       'hover:bg-red-500/10 hover:text-red-600'
                     )}
                   >
-                    <LogOut className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform" aria-hidden={true} />
+                    <LogOut className="w-4 h-4 shrink-0 group-hover:brightness-110 transition-[filter]" aria-hidden={true} />
                     <span>{t('nav.signOut', 'Sign Out')}</span>
                   </button>
                 </DropdownMenuItem>

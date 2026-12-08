@@ -168,9 +168,6 @@ export default function Watched() {
         <div className="page-container pt-20 pb-24 md:pb-10">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="ct-kicker mb-2">
-                {t("watchedPage.kicker", "Your History")}
-              </p>
               <h1 className="section-title mb-0">{t("watched.title", "Watched")}</h1>
             </div>
                         <div className="flex items-center gap-2">
@@ -208,7 +205,7 @@ export default function Watched() {
           
           {/* ── Bulk Actions Floating / Fixed Bar ── */}
           {selectionMode && filteredMedia.length > 0 && (
-            <div className="ct-panel mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between border-primary/20 bg-card/90 backdrop-blur-md">
+            <div className="ct-panel mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between border-primary/20 bg-card/90">
               <div className="flex items-center gap-3">
                 <span className="text-sm font-semibold">
                   {selectedKeys.size === 0
@@ -373,7 +370,7 @@ export default function Watched() {
                   key={stat.label}
                   className="rounded-2xl border border-border/60 bg-card/70 px-4 py-4 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
                 >
-                  <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">
                     {stat.label}
                   </p>
                   <p className="mt-2 text-2xl font-semibold text-foreground">
@@ -414,9 +411,6 @@ export default function Watched() {
                 <section key={yearBucket} className="space-y-4">
                   <div className="flex items-end justify-between">
                     <div>
-                      <p className="ct-kicker mb-1">
-                        {t("watchedPage.yearBucket", "Year Bucket")}
-                      </p>
                       <h2 className="text-2xl font-semibold tracking-tight text-foreground">
                         {yearBucket}
                       </h2>
@@ -488,7 +482,7 @@ export default function Watched() {
                               alt={title}
                               width={342}
                               height={513}
-                              className="w-full aspect-[2/3] object-cover transition-transform duration-500 group-hover:scale-105"
+                              className="w-full aspect-[2/3] object-cover transition-[filter] duration-500 group-hover:brightness-110"
                               loading="lazy"
                               showSkeleton
                             />

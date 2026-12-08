@@ -17,19 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Image } from "@/components/ui/Image";
 import { Button } from "@/components/ui/button";
-import {
-  Calendar,
-  TrendingUp,
-  Award,
-  Clock,
-  Flame,
-  ArrowRight,
-  Sparkles,
-  BarChart2,
-  Film,
-  Star,
-  Tv,
-} from "lucide-react";
+import { Calendar, TrendingUp, Award, Clock, Flame, ArrowRight, BarChart2, Star } from "lucide-react";
 import {
   PieChart,
   Pie,
@@ -221,7 +209,7 @@ export default function YearInReview() {
       <>
         <SEO title={t("yearInReview.seoTitle", "{{year}} Year in Review", { year: currentYear })} />
         <div className="ct-page-shell flex min-h-[100dvh] items-center justify-center px-4">
-          <Card className="ct-panel max-w-md p-10 text-center space-y-6 backdrop-blur-md">
+          <Card className="ct-panel max-w-md p-10 text-center space-y-6">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
               <Calendar className="h-8 w-8 animate-pulse" />
             </div>
@@ -250,14 +238,14 @@ export default function YearInReview() {
             {/* If they have other years, let them select it! */}
             {availableYears.length > 1 && (
               <div className="pt-2 flex flex-col gap-2">
-                <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground">
+                <span className="text-xs uppercase font-bold tracking-widest text-muted-foreground">
                   Browse previous years
                 </span>
                 <Select value={currentYear.toString()} onValueChange={handleYearChange}>
                   <SelectTrigger className="w-full rounded-xl border-border/40 bg-card/40 text-xs">
                     <SelectValue placeholder="Year" />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-sm">
+                  <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                     {availableYears.map((yr) => (
                       <SelectItem key={yr} value={yr.toString()}>
                         {yr}
@@ -291,10 +279,6 @@ export default function YearInReview() {
           <div className="rounded-2xl border border-border/60 bg-card/60 p-6 sm:p-8 shadow-sm">
             <div className="flex flex-col sm:flex-row gap-6 items-center justify-between">
               <div className="space-y-2 text-center sm:text-left">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[11px] font-semibold uppercase tracking-wider text-primary">
-                  <Sparkles className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                  Annual Recap
-                </div>
                 <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                   {t("yearInReview.title", "{{year}} Year in Review", { year: currentYear })}
                 </h1>
@@ -305,7 +289,7 @@ export default function YearInReview() {
 
               {/* Ceremony recap year switcher */}
               <div className="flex flex-col gap-1.5 w-36 shrink-0 text-center sm:text-left">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                   Recap Year
                 </span>
                 <Select value={currentYear.toString()} onValueChange={handleYearChange}>
@@ -315,7 +299,7 @@ export default function YearInReview() {
                       <SelectValue placeholder="Year" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-sm">
+                  <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                     {availableYears.map((yr) => (
                       <SelectItem key={yr} value={yr.toString()}>
                         {yr}
@@ -429,7 +413,7 @@ export default function YearInReview() {
 
             {/* 1. Genre share breakdown */}
             <TabsContent value="genres" className="outline-none">
-              <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 backdrop-blur-sm rounded-3xl">
+              <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 rounded-2xl">
                 <CardHeader>
                   <CardTitle className="text-base font-black tracking-tight text-foreground flex items-center gap-2">
                     <BarChart2 className="h-4.5 w-4.5 text-primary" />
@@ -505,7 +489,7 @@ export default function YearInReview() {
 
             {/* 2. Activity timeline */}
             <TabsContent value="timeline" className="outline-none">
-              <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 backdrop-blur-sm rounded-3xl">
+              <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 rounded-2xl">
                 <CardHeader>
                   <CardTitle className="text-base font-black tracking-tight text-foreground flex items-center gap-2">
                     <Calendar className="h-4.5 w-4.5 text-primary" />
@@ -537,7 +521,7 @@ export default function YearInReview() {
 
             {/* 3. Top Rated highlights podium */}
             <TabsContent value="highlights" className="outline-none">
-              <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 backdrop-blur-sm rounded-3xl">
+              <Card className="ct-panel overflow-hidden border-border/40 bg-card/60 rounded-2xl">
                 <CardHeader>
                   <CardTitle className="text-base font-black tracking-tight text-foreground flex items-center gap-2">
                     <Star className="h-4.5 w-4.5 text-primary" />
@@ -579,7 +563,7 @@ export default function YearInReview() {
                                 alt=""
                                 width={92}
                                 height={138}
-                                className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
+                                className="h-full w-full object-cover group-hover:brightness-110 transition duration-300"
                               />
                             </div>
 
@@ -588,13 +572,13 @@ export default function YearInReview() {
                               <div className="flex items-center gap-2">
                                 <Badge
                                   className={cn(
-                                    "px-1.5 py-0.5 text-[8px] font-black leading-none border-0",
+                                    "px-1.5 py-0.5 text-xs font-black leading-none border-0",
                                     isMovie ? "bg-primary" : "bg-amber-500 text-black",
                                   )}
                                 >
                                   {isMovie ? "Movie" : "TV"}
                                 </Badge>
-                                <span className="text-[10px] text-muted-foreground font-semibold">
+                                <span className="text-xs text-muted-foreground font-semibold">
                                   {dateStr ? dateStr.slice(0, 4) : "—"}
                                 </span>
                               </div>
@@ -605,13 +589,13 @@ export default function YearInReview() {
 
                             {/* Rating and Direct link details */}
                             <div className="flex flex-col items-end gap-2.5 shrink-0">
-                              <div className="inline-flex items-center gap-0.5 text-[10px] font-black text-foreground">
+                              <div className="inline-flex items-center gap-0.5 text-xs font-black text-foreground">
                                 <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
                                 {item.vote_average ? item.vote_average.toFixed(1) : "—"}
                               </div>
                               <Link
                                 to={`/${isMovie ? "movie" : "tv"}/${item.id}`}
-                                className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5"
+                                className="text-xs font-bold text-primary hover:underline flex items-center gap-0.5"
                               >
                                 View
                                 <ArrowRight className="h-3 w-3" />

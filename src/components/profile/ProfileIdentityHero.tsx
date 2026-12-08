@@ -88,7 +88,7 @@ export function ProfileIdentityHero({
   };
 
   return (
-    <Card className="profile-identity-card profile-premium-hero relative overflow-hidden border border-border/60 bg-card/60 backdrop-blur-sm shadow-sm">
+    <Card className="profile-identity-card profile-premium-hero relative overflow-hidden border border-border/60 bg-card/60 shadow-sm">
       {/* Subtle top edge highlight */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       <CardContent className="relative z-10 p-5 sm:p-6 lg:p-7">
@@ -150,7 +150,7 @@ export function ProfileIdentityHero({
                   <p className="text-xs font-semibold">
                     {text("profile.dropPhotoToUpload", "Drop a photo to upload")}
                   </p>
-                  <p className="text-[11px] text-white/70">
+                  <p className="text-xs text-white/70">
                     {text("profile.photoFormats", "JPG, PNG, or WebP up to 2MB")}
                   </p>
                 </div>
@@ -199,16 +199,13 @@ export function ProfileIdentityHero({
                 </Button>
               ) : null}
             </div>
-            <p className="mt-2 max-w-[11rem] text-center text-[11px] leading-4 text-muted-foreground">
+            <p className="mt-2 max-w-[11rem] text-center text-xs leading-4 text-muted-foreground">
               {text("profile.photoUploadHint", "Drag and drop a profile picture or choose a file.")}
             </p>
             </> : null}
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="profile-hero-eyebrow text-[10px] font-semibold uppercase text-primary">
-              {text("profile.profileEyebrow", "CineTrekker profile")}
-            </p>
             <div className="mt-2 flex flex-wrap items-center gap-2.5">
               <h1 className="text-balance text-3xl font-semibold tracking-[-0.045em] text-foreground sm:text-4xl">
                 {userName}
@@ -255,34 +252,34 @@ export function ProfileIdentityHero({
             ) : (
               <>
                 <div className="profile-stat-grid mt-5 grid gap-3 sm:grid-cols-3">
-                  <div className="profile-stat rounded-xl border border-border/60 bg-background/40 px-4 py-3 backdrop-blur-sm transition-colors hover:border-border hover:bg-background/60">
+                  <div className="profile-stat rounded-xl border border-border/60 bg-background/40 px-4 py-3 transition-colors hover:border-border hover:bg-background/60">
                     <div className="mb-1 flex items-center gap-2">
                       <div className="flex h-6 w-6 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
                         <Film className="h-3.5 w-3.5" />
                       </div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {text("profile.moviesWatched", "Movies Watched")}
                       </p>
                     </div>
                     <p className="tabular-nums text-2xl font-bold tracking-tight text-foreground">{countMoviesWatched}</p>
                   </div>
-                  <div className="profile-stat rounded-xl border border-border/60 bg-background/40 px-4 py-3 backdrop-blur-sm transition-colors hover:border-border hover:bg-background/60">
+                  <div className="profile-stat rounded-xl border border-border/60 bg-background/40 px-4 py-3 transition-colors hover:border-border hover:bg-background/60">
                     <div className="mb-1 flex items-center gap-2">
                       <div className="flex h-6 w-6 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
                         <Star className="h-3.5 w-3.5" />
                       </div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {text("profile.ratings", "Ratings")}
                       </p>
                     </div>
                     <p className="tabular-nums text-2xl font-bold tracking-tight text-foreground">{countRatings}</p>
                   </div>
-                  <div className="profile-stat rounded-xl border border-border/60 bg-background/40 px-4 py-3 backdrop-blur-sm transition-colors hover:border-border hover:bg-background/60">
+                  <div className="profile-stat rounded-xl border border-border/60 bg-background/40 px-4 py-3 transition-colors hover:border-border hover:bg-background/60">
                     <div className="mb-1 flex items-center gap-2">
                       <div className="flex h-6 w-6 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
                         <Clock className="h-3.5 w-3.5" />
                       </div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {text("profile.watchTime", "Watch Time")}
                       </p>
                     </div>
@@ -291,7 +288,7 @@ export function ProfileIdentityHero({
                 </div>
 
                 <div className="profile-milestone-row mt-5 flex flex-wrap items-center gap-2 pt-3 border-t border-border/50">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     <Award className="h-3.5 w-3.5 text-primary" />
                     {text("profile.milestones", "Milestones")}
                   </span>
@@ -301,7 +298,7 @@ export function ProfileIdentityHero({
                       <span
                         key={milestone.target}
                         className={cn(
-                          "rounded-full border px-2.5 py-0.5 text-[10px] font-medium transition-colors",
+                          "rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
                           unlocked
                             ? "border-primary/25 bg-primary/10 text-primary font-semibold"
                             : "border-border/50 bg-background/30 text-muted-foreground/80",

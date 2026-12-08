@@ -70,7 +70,7 @@ export function WatchlistFilters({
   };
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card/70 p-4 sm:p-5 backdrop-blur-sm shadow-sm transition-all">
+    <div className="rounded-2xl border border-border/60 bg-card/70 p-4 sm:p-5 shadow-sm transition-all">
       {/* Header with active indicator and toggle */}
       <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
         <div className="flex items-center gap-2">
@@ -79,7 +79,7 @@ export function WatchlistFilters({
             {safeT(t, 'watchlistPage.filtersAndSort', 'Filters & Sort')}
           </h3>
           {hasActiveFilters && (
-            <span className="hidden sm:inline-flex items-center rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-medium text-primary">
+            <span className="hidden sm:inline-flex items-center rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-xs font-medium text-primary">
               {safeT(t, 'filters.active', 'Active')}
             </span>
           )}

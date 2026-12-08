@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Compass, MessageSquare, User, UserCheck, UserPlus, Users } from "lucide-react";
+import { MessageSquare, User, UserCheck, UserPlus, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { socialService, type DirectoryProfile } from "@/services/social";
@@ -91,7 +91,7 @@ function SuggestedPersonCard({ profile }: { profile: DirectoryProfile }) {
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-4 text-[11px] text-muted-foreground">
+      <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <Users className="h-3.5 w-3.5" aria-hidden="true" />
           <strong className="font-semibold text-foreground">{profile.followers_count}</strong>
@@ -168,10 +168,6 @@ export function SuggestedPeopleRail() {
     <section className="ct-panel overflow-hidden p-5 md:p-6" aria-labelledby="suggested-people-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary/80">
-            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("home.communityLabel", "Cinephile community")}
-          </div>
           <h2 id="suggested-people-title" className="section-title mb-1">
             {t("home.suggestedPeopleTitle", "Suggested for You")}
           </h2>

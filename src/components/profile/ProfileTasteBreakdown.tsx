@@ -1,5 +1,5 @@
 import { motion, type Variants } from "framer-motion";
-import { Award, BarChart3, CalendarDays, Check, Sparkles } from "lucide-react";
+import { Award, BarChart3, CalendarDays, Check, Clapperboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -70,7 +70,7 @@ export function ProfileTasteBreakdown({
       <div className="space-y-6">
         <motion.section variants={itemVariants} className="space-y-3">
           <h2 className="flex items-center gap-2 text-xl font-bold">
-            <Sparkles className="h-5 w-5 text-primary" />
+            <Clapperboard className="h-5 w-5 text-primary" />
             {text("profile.favoriteGenres", "Favorite Genres")}
           </h2>
           <p className="text-xs text-muted-foreground">
@@ -81,7 +81,7 @@ export function ProfileTasteBreakdown({
           <Card className="ct-panel">
             <CardContent className="pt-5 pb-5">
               {favoriteGenres.length === 0 && (
-                <p className="mb-3 rounded-lg border border-dashed border-border/50 bg-background/40 px-3 py-2 text-center text-[11px] text-muted-foreground">
+                <p className="mb-3 rounded-lg border border-dashed border-border/50 bg-background/40 px-3 py-2 text-center text-xs text-muted-foreground">
                   {text("profile.tapGenresToSelect", "Tap genres below to build your taste profile — this powers recommendations.")}
                 </p>
               )}
@@ -107,7 +107,7 @@ export function ProfileTasteBreakdown({
                           {watchCount > 0 && (
                             <span
                               className={cn(
-                                "ml-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold",
+                                "ml-0.5 rounded-full px-1.5 py-0.5 text-xs font-bold",
                                 selected
                                   ? "bg-white/20 text-white"
                                   : "bg-primary/10 text-primary",
@@ -129,7 +129,7 @@ export function ProfileTasteBreakdown({
                 })}
               </div>
               {favoriteGenres.length > 0 && (
-                <p className="mt-3 text-[10px] text-muted-foreground border-t border-border/20 pt-3">
+                <p className="mt-3 text-xs text-muted-foreground border-t border-border/20 pt-3">
                   {t("profile.genresSelected", "{{count}} genres selected", {
                     count: favoriteGenres.length,
                   })}{" — "}{text("profile.genresSavedAutomatically", "saved automatically.")}

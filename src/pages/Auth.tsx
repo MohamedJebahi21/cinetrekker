@@ -198,9 +198,6 @@ export default function Auth({ initialTab }: { initialTab?: string }) {
         <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-xl lg:grid-cols-[0.88fr_1.12fr]">
           <aside className="relative hidden border-r border-border bg-muted/35 p-8 lg:flex lg:flex-col">
             <div className="relative">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary/85">
-                {t("auth.valueEyebrow", "CineTrekker")}
-              </p>
               <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
                 {t("auth.valueTitle", "Make every next watch feel intentional.")}
               </h1>
@@ -249,7 +246,7 @@ export default function Auth({ initialTab }: { initialTab?: string }) {
             <CardHeader className="px-5 pb-2 pt-6 sm:px-8 sm:pt-8">
               <div className="flex items-center gap-2 text-primary lg:hidden">
                 <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.18em]">{t("auth.appName", "CineTrekker")}</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">{t("auth.appName", "CineTrekker")}</span>
             </div>
             <CardTitle className="mt-2 text-2xl tracking-tight">
               {activeTab === "register"
@@ -354,7 +351,7 @@ export default function Auth({ initialTab }: { initialTab?: string }) {
                           <ul className="text-xs space-y-0.5">
                             <li>{t("auth.passwordRuleMin", "• Minimum 8 characters")}</li>
                             <li>{t("auth.passwordRuleProTip", "• Tip: Use uppercase and numbers for strength")}</li>
-                            <li className="italic text-[10px] opacity-70">
+                            <li className="italic text-xs opacity-70">
                               {t("auth.passwordSymbolsOptional", "(Symbols are optional)")}
                             </li>
                           </ul>

@@ -28,7 +28,7 @@ export function ScoreRing({ score, size = 72 }: { score: number; size?: number }
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-sm font-black leading-none" style={{ color: scoreTone }}>{score.toFixed(1)}</span>
-        <span className="text-[8px] text-foreground/45 font-medium mt-0.5">/10</span>
+        <span className="text-xs text-foreground/45 font-medium mt-0.5">/10</span>
       </div>
     </div>
   );

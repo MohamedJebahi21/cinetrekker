@@ -2,22 +2,7 @@ import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Clock3,
-  EyeOff,
-  Sparkles,
-  TrendingUp,
-  Film,
-  Tv,
-  Timer,
-  Star,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  Share2,
-  X,
-  Zap,
-} from "lucide-react";
+import { Clock3, EyeOff, Clapperboard, TrendingUp, Film, Tv, Timer, Star, ChevronLeft, ChevronRight, RotateCcw, X, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUserLists } from "@/contexts/UserListsContext";
 import {
@@ -57,7 +42,7 @@ type RecommendationSection = {
 type FilterKey = "all" | "movie" | "tv" | "short" | "toprated" | "trending";
 
 const FILTER_OPTIONS: { key: FilterKey; label: string; icon: React.ReactNode }[] = [
-  { key: "all", label: "All", icon: <Sparkles className="h-3.5 w-3.5" /> },
+  { key: "all", label: "All", icon: <Clapperboard className="h-3.5 w-3.5" /> },
   { key: "movie", label: "Movies", icon: <Film className="h-3.5 w-3.5" /> },
   { key: "tv", label: "Series", icon: <Tv className="h-3.5 w-3.5" /> },
   { key: "short", label: "Under 2h", icon: <Timer className="h-3.5 w-3.5" /> },
@@ -102,7 +87,7 @@ function HiddenUndoToast({
       initial={{ y: 80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: 80, opacity: 0 }}
-      className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 flex items-center gap-3 rounded-2xl border border-border/60 bg-neutral-900/95 px-5 py-3 shadow-2xl backdrop-blur-md md:bottom-8"
+      className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 flex items-center gap-3 rounded-2xl border border-border/60 bg-neutral-900 px-5 py-3 shadow-2xl md:bottom-8"
     >
       <EyeOff className="h-4 w-4 shrink-0 text-muted-foreground" />
       <p className="text-sm text-foreground">
@@ -170,7 +155,7 @@ function RecommendationCarousel({
         type="button"
         onClick={() => scroll("left")}
         disabled={!canLeft}
-        className="absolute -left-4 top-1/3 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:opacity-30 md:flex"
+        className="absolute -left-4 top-1/3 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg transition-all hover:brightness-110 disabled:opacity-30 md:flex"
         aria-label="Scroll left"
       >
         <ChevronLeft className="h-5 w-5" />
@@ -179,7 +164,7 @@ function RecommendationCarousel({
         type="button"
         onClick={() => scroll("right")}
         disabled={!canRight}
-        className="absolute -right-4 top-1/3 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:opacity-30 md:flex"
+        className="absolute -right-4 top-1/3 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg transition-all hover:brightness-110 disabled:opacity-30 md:flex"
         aria-label="Scroll right"
       >
         <ChevronRight className="h-5 w-5" />
@@ -206,7 +191,7 @@ function RecommendationCarousel({
             {/* Hide button */}
             <button
               type="button"
-              className="absolute right-1.5 top-1.5 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-background/80 text-muted-foreground opacity-100 backdrop-blur-sm transition-all hover:border-red-500/60 hover:bg-red-500/10 hover:text-red-400 md:opacity-0 md:group-hover/card:opacity-100"
+              className="absolute right-1.5 top-1.5 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-border/50 bg-background/80 text-muted-foreground opacity-100 transition-all hover:border-red-500/60 hover:bg-red-500/10 hover:text-red-400 md:opacity-0 md:group-hover/card:opacity-100"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -260,7 +245,7 @@ function PodiumSection({
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col justify-between">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-primary/80 mb-1">
+                    <p className="text-xs font-bold uppercase tracking-widest text-primary/80 mb-1">
                       {t("recommendations.topPick", "#1 Pick For You")}
                     </p>
                     <h3 className="line-clamp-2 text-lg font-black tracking-tight text-foreground sm:text-xl">
@@ -357,7 +342,7 @@ function PodiumSection({
 /* ─────────────── SkeletonHero ─────────────── */
 function SkeletonHero() {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card/60 p-8 md:p-10">
+    <div className="relative overflow-hidden rounded-2xl border border-border/40 bg-card/60 p-8 md:p-10">
       <div className="h-4 w-28 rounded-full skeleton-shimmer mb-4" />
       <div className="h-10 w-72 rounded-xl skeleton-shimmer mb-3" />
       <div className="h-4 w-96 rounded-lg skeleton-shimmer mb-6" />
@@ -624,9 +609,9 @@ export default function Recommendations() {
               className="mx-auto max-w-md text-center"
             >
               <div className="relative mx-auto mb-8 h-28 w-28">
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/30 to-primary/5 blur-xl" />
-                <div className="relative flex h-28 w-28 items-center justify-center rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20">
-                  <Sparkles className="h-12 w-12 text-primary" />
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/30 to-primary/5 blur-xl" />
+                <div className="relative flex h-28 w-28 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20">
+                  <Clapperboard className="h-12 w-12 text-primary" />
                 </div>
               </div>
               <h1 className="mb-3 text-3xl font-black tracking-tight text-foreground">
@@ -644,7 +629,7 @@ export default function Recommendations() {
                 {[
                   { n: 1, label: "Search for a movie you've seen", icon: <Film className="h-4 w-4" /> },
                   { n: 2, label: "Mark it as Watched", icon: <TrendingUp className="h-4 w-4" /> },
-                  { n: 3, label: "Come back here for your feed", icon: <Sparkles className="h-4 w-4" /> },
+                  { n: 3, label: "Come back here for your feed", icon: <Clapperboard className="h-4 w-4" /> },
                 ].map(({ n, label, icon }) => (
                   <div
                     key={n}
@@ -720,7 +705,7 @@ export default function Recommendations() {
                     className="h-full rounded-full bg-primary"
                   />
                 </div>
-                <p className="mt-1.5 text-[10px] text-muted-foreground">
+                <p className="mt-1.5 text-xs text-muted-foreground">
                   {5 - watched.length} more to unlock full recommendations
                 </p>
               </div>
@@ -758,7 +743,7 @@ export default function Recommendations() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: "easeOut" }}
-              className="relative overflow-hidden rounded-3xl border border-border/40 bg-card/60 backdrop-blur-md"
+              className="relative overflow-hidden rounded-2xl border border-border/40 bg-card/60"
             >
               {/* Backdrop mosaic */}
               {heroPosterPaths.length > 0 && (
@@ -807,23 +792,23 @@ export default function Recommendations() {
 
                   {/* Stats + Share */}
                   <div className="flex flex-wrap gap-3">
-                    <div className="rounded-2xl border border-border/50 bg-background/50 px-5 py-3 backdrop-blur-sm">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <div className="rounded-2xl border border-border/50 bg-background/50 px-5 py-3">
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                         {t("recommendations.sections", "Sections")}
                       </p>
                       <p className="mt-0.5 text-2xl font-black text-foreground tabular-nums">
                         {countSections}
                       </p>
                     </div>
-                    <div className="rounded-2xl border border-border/50 bg-background/50 px-5 py-3 backdrop-blur-sm">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <div className="rounded-2xl border border-border/50 bg-background/50 px-5 py-3">
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                         {t("recommendations.titlesReady", "Titles")}
                       </p>
                       <p className="mt-0.5 text-2xl font-black text-foreground tabular-nums">
                         {countTitles}
                       </p>
                     </div>
-                    <div className="flex items-center rounded-2xl border border-border/50 bg-background/50 px-4 py-3 backdrop-blur-sm">
+                    <div className="flex items-center rounded-2xl border border-border/50 bg-background/50 px-4 py-3">
                       <ShareButton
                         title={t("recommendations.shareTitle", "My CineTrekker recommendations")}
                         url={`${window.location.origin}/recommendations`}
@@ -926,7 +911,7 @@ export default function Recommendations() {
                                 showSkeleton
                               />
                               {section.sourceItem.rating && (
-                                <div className="absolute bottom-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-black text-white">
+                                <div className="absolute bottom-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-black text-white">
                                   {section.sourceItem.rating}
                                 </div>
                               )}
@@ -938,7 +923,7 @@ export default function Recommendations() {
                           <div className="mb-1 flex items-center gap-2">
                             <Badge
                               variant="outline"
-                              className="rounded-full border-primary/30 bg-primary/10 px-2 py-0 text-[10px] font-bold text-primary"
+                              className="rounded-full border-primary/30 bg-primary/10 px-2 py-0 text-xs font-bold text-primary"
                             >
                               {section.tag}
                             </Badge>
@@ -957,7 +942,7 @@ export default function Recommendations() {
                         </div>
                       </div>
 
-                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground/60">
+                      <p className="text-xs uppercase tracking-wider text-muted-foreground/60">
                         {t("recommendations.feedbackHint", "Hide anything that misses the mark")}
                       </p>
                     </div>

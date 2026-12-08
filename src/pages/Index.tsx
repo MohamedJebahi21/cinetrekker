@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Media } from "@/types/media";
-import { Bookmark, CheckCircle2, Flame, Search, Sparkles } from "lucide-react";
+import { Bookmark, CheckCircle2, Flame, Search, Clapperboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HeroSection } from "@/components/HeroSection";
 import { MediaCardSkeleton } from "@/components/MediaCard";
@@ -101,7 +101,7 @@ function AuthHomeSkeleton() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="h-[420px] w-[calc(50vw-1.5rem)] shrink-0 rounded-[1.5rem] border border-border/60 bg-card/60 skeleton-shimmer sm:w-[180px] md:w-[200px] lg:w-[220px] xl:w-[240px]"
+              className="h-[420px] w-[calc(50vw-1.5rem)] shrink-0 rounded-2xl border border-border/60 bg-card/60 skeleton-shimmer sm:w-[180px] md:w-[200px] lg:w-[220px] xl:w-[240px]"
             />
           ))}
         </div>
@@ -219,9 +219,6 @@ export default function Index() {
     >
       <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] lg:items-end">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary/85">
-            {t("home.guestJourneyEyebrow", "Your movie and TV tracker")}
-          </p>
           <h2 id="guest-journey-title" className="mt-2 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
             {t("home.guestJourneyTitle", "Keep every great watch in one place.")}
           </h2>
@@ -337,9 +334,6 @@ export default function Index() {
     <section className="border-y border-border py-6 md:py-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary/80">
-            {t("home.discoveryHubLabel", "Discovery Hub")}
-          </p>
           <h2 className="section-title mb-1">
             {t("home.discoveryHubTitle", "Find your next favorite")}
           </h2>
@@ -380,7 +374,7 @@ export default function Index() {
               desc: user
                 ? t("home.discoveryHubRecsDesc", "Open your taste-matched picks.")
                 : t("home.discoveryHubSignupDesc", "Create a free account to keep every save and watch in sync."),
-              icon: Sparkles,
+              icon: Clapperboard,
             },
           ].map((item) => {
             const Icon = item.icon;

@@ -11,7 +11,7 @@ import Heart from "lucide-react/dist/esm/icons/heart";
 import House from "lucide-react/dist/esm/icons/house";
 import Layers from "lucide-react/dist/esm/icons/layers";
 import Settings from "lucide-react/dist/esm/icons/settings";
-import Sparkles from "lucide-react/dist/esm/icons/sparkles";
+import Clapperboard from "lucide-react/dist/esm/icons/sparkles";
 import Trophy from "lucide-react/dist/esm/icons/trophy";
 import User from "lucide-react/dist/esm/icons/user";
 import Users from "lucide-react/dist/esm/icons/users";
@@ -46,7 +46,7 @@ export const allRouteDefinitions: NavigationRoute[] = [
   { path: "/collections", labelKey: "nav.collections", defaultLabel: "Collections", icon: FolderHeart, group: "tracking", descKey: "navDescription.collections", defaultDesc: "Curate themed lists worth sharing." },
   { path: "/following", labelKey: "nav.following", defaultLabel: "Tracked Shows", icon: Heart, group: "tracking", descKey: "navDescription.following", defaultDesc: "Titles you are tracking for updates." },
   { path: "/stats", labelKey: "nav.stats", defaultLabel: "Stats", icon: BarChart2, group: "tracking", descKey: "navDescription.stats", defaultDesc: "Detailed analysis of your viewing habits." },
-  { path: "/recommendations", labelKey: "nav.recommendations", defaultLabel: "Recommendations", icon: Sparkles, group: "explore", descKey: "navDescription.recommendations", defaultDesc: "Taste-matched suggestions for your next watch." },
+  { path: "/recommendations", labelKey: "nav.recommendations", defaultLabel: "Recommendations", icon: Clapperboard, group: "explore", descKey: "navDescription.recommendations", defaultDesc: "Taste-matched suggestions for your next watch." },
   { path: "/quests", labelKey: "nav.quests", defaultLabel: "Monthly Quests", icon: Trophy, group: "explore", descKey: "navDescription.quests", defaultDesc: "Time-limited challenges and rewards." },
   { path: "/people", labelKey: "nav.people", defaultLabel: "People", icon: Users, group: "explore", descKey: "navDescription.people", defaultDesc: "Discover public profiles and follow fellow cinephiles." },
   { path: "/profile", labelKey: "nav.profile", defaultLabel: "Profile", icon: User, group: "explore", descKey: "navDescription.profile", defaultDesc: "Manage your account, rank, and stats." },

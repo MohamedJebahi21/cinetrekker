@@ -119,7 +119,7 @@ export default function MovieTracker() {
       />
 
       <main className="page-container pb-24 pt-20 md:pb-14">
-        <section className="relative overflow-hidden rounded-[1.25rem] border border-border/80 bg-card px-6 py-10 shadow-[var(--shadow-card)] sm:px-8 lg:px-12 lg:py-14">
+        <section className="relative overflow-hidden rounded-2xl border border-border/80 bg-card px-6 py-10 shadow-[var(--shadow-card)] sm:px-8 lg:px-12 lg:py-14">
           <div
             className="pointer-events-none absolute inset-0 opacity-70"
             aria-hidden="true"
@@ -130,7 +130,6 @@ export default function MovieTracker() {
           />
           <div className="relative grid items-end gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
             <div>
-              <p className="ct-kicker text-xs font-bold uppercase">Free movie &amp; TV show tracker</p>
               <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-[-0.045em] text-foreground sm:text-5xl lg:text-6xl">
                 Remember every great watch. Know what to play next.
               </h1>
@@ -163,7 +162,7 @@ export default function MovieTracker() {
                 "Original-language title search for international shows",
                 "A focused watchlist, not another endless feed",
               ].map((benefit) => (
-                <div key={benefit} className="flex items-start gap-3 rounded-xl border border-border/70 bg-background/55 p-4 backdrop-blur-sm">
+                <div key={benefit} className="flex items-start gap-3 rounded-xl border border-border/70 bg-background/55 p-4">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                   <span className="text-sm font-medium leading-6 text-foreground">{benefit}</span>
                 </div>
@@ -174,7 +173,6 @@ export default function MovieTracker() {
 
         <section className="mt-14">
           <div className="max-w-2xl">
-            <p className="ct-kicker text-xs font-bold uppercase">A simple tracker, not another chore</p>
             <h2 className="section-title mt-3">From a title you notice to a watch you remember.</h2>
             <p className="mt-4 leading-7 text-muted-foreground">
               Good tracking should take less attention than deciding what to watch. CineTrekker keeps the core loop clear: find a title, save it with purpose, and come back when it is time to press play.
@@ -186,7 +184,7 @@ export default function MovieTracker() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
                   <Icon className="h-5 w-5" />
                 </div>
-                <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-primary">Step {index + 1}</p>
+                <p className="mt-5 text-xs font-bold uppercase tracking-wider text-primary">Step {index + 1}</p>
                 <h3 className="mt-2 text-xl font-bold tracking-tight text-foreground">{title}</h3>
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">{description}</p>
               </article>
@@ -197,7 +195,6 @@ export default function MovieTracker() {
         <section className="mt-14 border-y border-border/70 py-12">
           <div className="grid gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-start">
             <div>
-              <p className="ct-kicker text-xs font-bold uppercase">Built around real viewing habits</p>
               <h2 className="section-title mt-3">A better home for your next great watch.</h2>
               <p className="mt-4 leading-7 text-muted-foreground">
                 Whether you are planning a film night, following a long-running series, or finding a show whose title you only know in its original language, the goal is the same: make the next useful action obvious.
@@ -217,7 +214,6 @@ export default function MovieTracker() {
 
         <section className="mt-14 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)]">
           <div>
-            <p className="ct-kicker text-xs font-bold uppercase">Questions, answered</p>
             <h2 className="section-title mt-3">Movie tracker FAQs</h2>
             <div className="mt-6 divide-y divide-border/70 rounded-xl border border-border/80 bg-card">
               {faqItems.map((item) => (
@@ -232,7 +228,6 @@ export default function MovieTracker() {
           </div>
 
           <aside className="ct-panel-strong self-start p-6">
-            <p className="ct-kicker text-xs font-bold uppercase">Start where you are</p>
             <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground">No setup ritual required.</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Search for the show or movie already on your mind. If CineTrekker earns a place in your routine, create a free account to keep the record.

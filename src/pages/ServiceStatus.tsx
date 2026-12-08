@@ -73,12 +73,9 @@ export default function ServiceStatus() {
       />
       <div className="page-container py-10 sm:py-14">
         <section className="mx-auto max-w-3xl">
-          <div className="rounded-[2rem] border border-border/70 bg-card/90 p-6 shadow-card sm:p-9">
+          <div className="rounded-2xl border border-border/70 bg-card/90 p-6 shadow-card sm:p-9">
             <div className="flex flex-wrap items-start justify-between gap-5">
               <div className="max-w-xl">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-                  {t("serviceStatus.eyebrow", "Service health")}
-                </p>
                 <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                   {headline}
                 </h1>

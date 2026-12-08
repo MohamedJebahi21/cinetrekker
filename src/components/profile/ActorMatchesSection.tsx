@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Sparkles, User, Info } from "lucide-react";
+import { Clapperboard, User, Info } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -410,7 +410,7 @@ export default function ActorMatchesSection({
     return (
       <Card>
         <CardContent className="space-y-3 pt-6 text-center">
-          <Sparkles className="mx-auto mb-2 h-6 w-6 text-primary" />
+          <Clapperboard className="mx-auto mb-2 h-6 w-6 text-primary" />
           <p className="text-sm font-semibold text-foreground">
             {t("profile.actorMatchesWaiting", "Actor Matches are waiting")}
           </p>
@@ -429,7 +429,7 @@ export default function ActorMatchesSection({
               value={progress}
               className="h-2.5"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {cappedRatings}/20 ratings
             </p>
           </div>
@@ -442,7 +442,7 @@ export default function ActorMatchesSection({
     return (
       <Card>
         <CardContent className="pt-6 text-center">
-          <Sparkles className="mx-auto mb-2 h-6 w-6 text-primary" />
+          <Clapperboard className="mx-auto mb-2 h-6 w-6 text-primary" />
           <p className="text-sm font-semibold text-foreground">
             {t("profile.actorMatchesWaiting", "Actor Matches are waiting")}
           </p>
@@ -521,7 +521,7 @@ export default function ActorMatchesSection({
                   <Info className="h-3.5 w-3.5 text-muted-foreground/80" />
                 </div>
               </TooltipTrigger>
-              <TooltipContent className="max-w-[240px] text-[11px] leading-relaxed">
+              <TooltipContent className="max-w-[240px] text-xs leading-relaxed">
                 {t(
                   "profile.actorMatchesHowItWorks",
                   "Matches blend age similarity, genre overlap, and actor popularity from TMDB.",
@@ -535,7 +535,7 @@ export default function ActorMatchesSection({
         {!error && (
           <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-2.5 py-0.5">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            <span className="text-[10px] font-medium text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               {t("profile.optimized", "Optimized")}
             </span>
           </div>
@@ -571,7 +571,7 @@ export default function ActorMatchesSection({
                         loading="lazy"
                         decoding="async"
                         alt={person.name}
-                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-[filter] duration-200 group-hover:brightness-110"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-muted">
@@ -588,7 +588,7 @@ export default function ActorMatchesSection({
                       >
                         {person.name}
                       </p>
-                      <span className="shrink-0 whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                      <span className="shrink-0 whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                         {t("profile.matchScore", "Match {{score}}%", {
                           score: matchScore,
                         })}
@@ -609,7 +609,7 @@ export default function ActorMatchesSection({
                     </p>
 
                     <div className="mt-2">
-                      <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground/60">
+                      <p className="mb-1 text-xs uppercase tracking-wide text-muted-foreground/60">
                         {t("profile.topWorks", "Top Works")}
                       </p>
                       {topWorks.length > 0 ? (

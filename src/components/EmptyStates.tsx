@@ -3,18 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import {
-  Search,
-  Bookmark,
-  Check,
-  TrendingUp,
-  Heart,
-  Film,
-  AlertCircle,
-  Inbox,
-  Users,
-  LucideIcon,
-} from 'lucide-react';
+import { Search, Bookmark, Check, TrendingUp, Heart, Film, AlertCircle, Inbox, LucideIcon } from "lucide-react";
 
 interface EmptyStateProps {
   icon?: LucideIcon;
@@ -56,7 +45,7 @@ export function EmptyState({
       {...motionProps}
     >
       <motion.div 
-        className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+        className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
         {...(prefersReducedMotion ? {} : {
           initial: { opacity: 0 },
           animate: { opacity: 1 },

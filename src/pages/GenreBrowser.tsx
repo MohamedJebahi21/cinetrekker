@@ -2,41 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Compass,
-  Search,
-  ArrowUpDown,
-  Calendar,
-  Globe,
-  Clock,
-  ChevronDown,
-  ChevronUp,
-  X,
-  Sparkles,
-  SlidersHorizontal,
-  Zap,
-  Palette,
-  Laugh,
-  ShieldAlert,
-  Video,
-  Drama,
-  Users,
-  Wand2,
-  BookOpen,
-  Ghost,
-  Music,
-  Heart,
-  Rocket,
-  Tv,
-  Eye,
-  Shield,
-  Baby,
-  Newspaper,
-  Radio,
-  MessageSquare,
-  Film,
-  type LucideIcon,
-} from "lucide-react";
+import { Compass, Search, ArrowUpDown, Calendar, Globe, Clock, ChevronDown, ChevronUp, X, Clapperboard, SlidersHorizontal, Zap, Palette, Laugh, ShieldAlert, Video, Drama, Users, Wand2, BookOpen, Ghost, Music, Heart, Rocket, Tv, Eye, Shield, Baby, Newspaper, Radio, MessageSquare, Film, type LucideIcon } from "lucide-react";
 import {
   getMovieGenres,
   getTVGenres,
@@ -293,7 +259,7 @@ export default function GenreBrowser() {
 
       <div className="page-container pt-20 pb-24 md:pb-12 space-y-8">
         {/* Cinematic Header Block */}
-        <section className="relative overflow-hidden rounded-3xl border border-border/40 bg-card/25 p-6 md:p-8 backdrop-blur-md">
+        <section className="relative overflow-hidden rounded-2xl border border-border/40 bg-card/25 p-6 md:p-8">
           {/* Glowing overlays */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_120%,rgba(229,9,20,0.12),transparent_70%)] pointer-events-none" />
           <div className="absolute -right-20 -top-20 w-80 h-80 bg-primary/10 rounded-full blur-3xl opacity-30 pointer-events-none" />
@@ -303,9 +269,6 @@ export default function GenreBrowser() {
               <Compass className="h-6 w-6 animate-spin-slow" />
             </span>
             <div>
-              <p className="ct-kicker mb-1">
-                {t("genres.kicker", "Genre-driven discovery")}
-              </p>
               <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                 {t("genres.title", "Browse by Genre")}
               </h1>
@@ -345,15 +308,15 @@ export default function GenreBrowser() {
               value={genreSearch}
               onChange={(e) => setGenreSearch(e.target.value)}
               placeholder="Search genre categories..."
-              className="pl-9 pr-4 rounded-xl border-border/40 bg-card/40 focus:bg-card/60 backdrop-blur-sm text-xs min-h-[38px]"
+              className="pl-9 pr-4 rounded-xl border-border/40 bg-card/40 focus:bg-card/60 text-xs min-h-[38px]"
             />
           </div>
         </div>
 
         {/* Premium Grid Genre Picker */}
-        <section className="ct-panel p-5 rounded-3xl border border-border/40 bg-card/20 backdrop-blur-md">
+        <section className="ct-panel p-5 rounded-2xl border border-border/40 bg-card/20">
           <p className="mb-4 text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+            <Clapperboard className="h-4 w-4 text-primary animate-pulse" />
             {t("genres.pickGenre", "Pick a genre to open a focused collection")}
           </p>
 
@@ -439,7 +402,7 @@ export default function GenreBrowser() {
                       <SelectValue placeholder="Sort By" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                  <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                     <SelectItem value="popularity.desc">Most Popular</SelectItem>
                     <SelectItem value="vote_average.desc">Top Rated</SelectItem>
                     <SelectItem value="primary_release_date.desc">Recently Released</SelectItem>
@@ -457,7 +420,7 @@ export default function GenreBrowser() {
                       <SelectValue placeholder="Year" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                  <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                     {yearOptions.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
                         {opt.label}
@@ -477,7 +440,7 @@ export default function GenreBrowser() {
                       <SelectValue placeholder="Language" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                  <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                     {languageOptions.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
                         {opt.label}
@@ -497,7 +460,7 @@ export default function GenreBrowser() {
                       <SelectValue placeholder="Duration" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                  <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                     {runtimeOptions.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
                         {opt.label}

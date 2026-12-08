@@ -4,22 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  Lock,
-  Trophy,
-  Search,
-  Check,
-  Share2,
-  Zap,
-  Star,
-  Film,
-  Tv,
-  Clock,
-  Layers,
-  Sparkles,
-  Award,
-} from "lucide-react";
+import { ArrowLeft, Lock, Trophy, Search, Check, Share2, Award } from "lucide-react";
 import { useUserLists } from "@/contexts/UserListsContext";
 import { getMovieDetails, getTVDetails } from "@/services/tmdb";
 import {
@@ -736,17 +721,13 @@ Track your cinematic journey on CineTrekker!`;
       <div className="ct-page-shell min-h-screen px-4 pb-24 pt-20 sm:pb-10">
         <div className="max-w-5xl mx-auto space-y-8">
           {/* Circular progress cinematic header */}
-          <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card/25 p-6 sm:p-8 backdrop-blur-md">
+          <div className="relative overflow-hidden rounded-2xl border border-border/40 bg-card/25 p-6 sm:p-8">
             {/* Glowing radial background overlays */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_120%,rgba(229,9,20,0.12),transparent_70%)] pointer-events-none" />
             <div className="absolute -right-20 -top-20 w-80 h-80 bg-primary/10 rounded-full blur-3xl opacity-30 pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row gap-6 items-center justify-between">
               <div className="space-y-3 text-center md:text-left">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-black uppercase tracking-widest text-primary">
-                  <Trophy className="h-3.5 w-3.5 fill-current animate-bounce" />
-                  Milestones & Badges
-                </div>
                 <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                   {t("achievements.pageTitle", "Achievements")}
                 </h1>
@@ -766,7 +747,7 @@ Track your cinematic journey on CineTrekker!`;
               </div>
 
               {/* Graphical Circular Progress Panel */}
-              <div className="flex flex-col sm:flex-row gap-6 items-center shrink-0 w-full md:w-auto border border-border/40 bg-background/40 p-6 rounded-2xl backdrop-blur-sm">
+              <div className="flex flex-col sm:flex-row gap-6 items-center shrink-0 w-full md:w-auto border border-border/40 bg-background/40 p-6 rounded-2xl">
                 <div className="relative shrink-0 flex items-center justify-center">
                   <svg className="w-24 h-24 transform -rotate-90">
                     <circle
@@ -797,7 +778,7 @@ Track your cinematic journey on CineTrekker!`;
                   </svg>
                   <div className="absolute text-center">
                     <div className="text-2xl font-black text-foreground">{completionPercent}%</div>
-                    <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-black">
+                    <div className="text-xs uppercase tracking-wider text-muted-foreground font-black">
                       Done
                     </div>
                   </div>
@@ -814,7 +795,7 @@ Track your cinematic journey on CineTrekker!`;
                       / {maxScore} pts
                     </span>
                   </div>
-                  <div className="text-[10px] bg-primary/10 border border-primary/20 text-primary font-bold px-2 py-0.5 rounded-md inline-block">
+                  <div className="text-xs bg-primary/10 border border-primary/20 text-primary font-bold px-2 py-0.5 rounded-md inline-block">
                     {unlockedAchievements} / {totalAchievements} Unlocked
                   </div>
                 </div>
@@ -857,7 +838,7 @@ Track your cinematic journey on CineTrekker!`;
                     {cat.label}
                     <span
                       className={cn(
-                        "ml-1.5 px-1.5 py-0.5 text-[9px] font-bold rounded-md leading-none",
+                        "ml-1.5 px-1.5 py-0.5 text-xs font-bold rounded-md leading-none",
                         selectedCategory === cat.value
                           ? "bg-white/20 text-white"
                           : "bg-muted text-muted-foreground",
@@ -879,7 +860,7 @@ Track your cinematic journey on CineTrekker!`;
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search achievements..."
-                  className="pl-9 pr-4 rounded-xl border-border/40 bg-card/40 focus:bg-card/60 backdrop-blur-sm text-xs min-h-[38px] placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-primary/20"
+                  className="pl-9 pr-4 rounded-xl border-border/40 bg-card/40 focus:bg-card/60 text-xs min-h-[38px] placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-primary/20"
                 />
               </div>
 
@@ -888,7 +869,7 @@ Track your cinematic journey on CineTrekker!`;
                 <SelectTrigger className="w-28 rounded-xl border-border/40 bg-card/40 text-xs min-h-[38px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-sm">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="unlocked">Unlocked</SelectItem>
                   <SelectItem value="locked">Locked</SelectItem>
@@ -899,9 +880,6 @@ Track your cinematic journey on CineTrekker!`;
           ) : (
             <div className="ct-panel flex flex-col gap-4 border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-                  {t("profile.startYourWeek", "Start your next watch")}
-                </p>
                 <h2 className="mt-1 text-lg font-semibold text-foreground">
                   {t("achievements.firstMilestones", "Your first milestones")}
                 </h2>
@@ -1001,7 +979,7 @@ Track your cinematic journey on CineTrekker!`;
                             <Badge
                               variant="outline"
                               className={cn(
-                                "px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider leading-none",
+                                "px-2 py-0.5 text-xs font-semibold uppercase tracking-wider leading-none",
                                 isUnlocked ? tierStyles.badge : "bg-muted/40 text-muted-foreground border-border/40",
                               )}
                             >
@@ -1023,7 +1001,7 @@ Track your cinematic journey on CineTrekker!`;
                       <div className="mt-5 pt-4 border-t border-border/30">
                         {isUnlocked ? (
                           <div className="flex items-center justify-between w-full">
-                            <span className="text-[10px] font-black text-emerald-500 flex items-center gap-1">
+                            <span className="text-xs font-black text-emerald-500 flex items-center gap-1">
                               <Check className="h-3 w-3" />
                               Unlocked {item.unlockedLabel || "Recently"}
                             </span>
@@ -1040,7 +1018,7 @@ Track your cinematic journey on CineTrekker!`;
                           </div>
                         ) : (
                           <div className="space-y-1.5">
-                            <div className="flex justify-between items-center text-[10px] text-muted-foreground/75 font-semibold">
+                            <div className="flex justify-between items-center text-xs text-muted-foreground/75 font-semibold">
                               <span>Progress</span>
                               <span>
                                 {item.currentValue} / {item.targetValue}
@@ -1070,13 +1048,13 @@ Track your cinematic journey on CineTrekker!`;
             open={!!sharingAchievement}
             onOpenChange={(open) => !open && setSharingAchievement(null)}
           >
-            <DialogContent className="rounded-3xl border-border/40 bg-card/95 backdrop-blur-md max-w-sm overflow-hidden p-0">
+            <DialogContent className="rounded-2xl border-border/40 bg-card/95 max-w-sm overflow-hidden p-0">
               <div className="relative p-6 pt-8 text-center space-y-6">
                 {/* Glowing ring overlay */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
 
                 <div className="space-y-1">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-primary">
+                  <span className="text-xs font-black uppercase tracking-widest text-primary">
                     CineTrekker Trophy Card
                   </span>
                   <DialogTitle className="text-lg font-black text-foreground">
@@ -1098,18 +1076,18 @@ Track your cinematic journey on CineTrekker!`;
                     </div>
 
                     <div className="space-y-1">
-                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-[9px] font-black uppercase tracking-wider text-primary">
+                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-xs font-black uppercase tracking-wider text-primary">
                         🏆 {sharingAchievement.tier} trophy
                       </div>
                       <h3 className="font-black text-sm text-foreground">
                         {sharingAchievement.name}
                       </h3>
-                      <p className="text-[10px] text-muted-foreground leading-snug">
+                      <p className="text-xs text-muted-foreground leading-snug">
                         {sharingAchievement.description}
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-border/30 flex justify-between items-center text-[8px] text-muted-foreground/60 font-bold uppercase tracking-wider">
+                    <div className="pt-2 border-t border-border/30 flex justify-between items-center text-xs text-muted-foreground/60 font-bold uppercase tracking-wider">
                       <span>CineTrekker</span>
                       <span>+{sharingAchievement.points} pts</span>
                     </div>

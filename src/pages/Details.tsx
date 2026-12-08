@@ -678,11 +678,11 @@ export default function Details() {
     const inner = (
       <div className="flex flex-col items-center gap-1.5 group/p">
         <div className="rounded-xl border border-white/10 p-1 group-hover/p:border-primary/50 group-hover/p:shadow-[0_0_12px_rgba(var(--primary)/0.3)] transition-all">{logo}</div>
-        <span className="text-[10px] text-muted-foreground group-hover/p:text-foreground transition-colors max-w-[56px] text-center leading-tight">{p.provider_name}</span>
+        <span className="text-xs text-muted-foreground group-hover/p:text-foreground transition-colors max-w-[56px] text-center leading-tight">{p.provider_name}</span>
       </div>
     );
     return href ? (
-      <a key={p.provider_id} href={href} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105 active:scale-95" aria-label={`Watch on ${p.provider_name}`}>{inner}</a>
+      <a key={p.provider_id} href={href} target="_blank" rel="noopener noreferrer" className="transition-[filter] hover:brightness-110 active:scale-95" aria-label={`Watch on ${p.provider_name}`}>{inner}</a>
     ) : (
       <div key={p.provider_id} className="opacity-50 cursor-not-allowed">{inner}</div>
     );
@@ -774,7 +774,7 @@ export default function Details() {
           <div className="details-panel rounded-2xl border border-border bg-card p-5 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{t("details.primaryActions", "Your Next Move")}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("details.primaryActions", "Your Next Move")}</p>
                 {!user && <p className="text-xs text-muted-foreground mt-1">{t("details.guestTrackingHint", "Guest actions save locally — create an account later for sync.")}</p>}
               </div>
             </div>
@@ -852,8 +852,8 @@ export default function Details() {
         >
           {/* Overview + Keywords */}
               <Reveal>
-            <div className="details-panel min-w-0 self-start rounded-2xl border border-white/8 bg-card/40 p-5 backdrop-blur-sm sm:p-6">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground mb-4">{t("details.overview", "Overview")}</p>
+            <div className="details-panel min-w-0 self-start rounded-2xl border border-white/8 bg-card/40 p-5 sm:p-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">{t("details.overview", "Overview")}</p>
 
               {/* Director/Creator quick line */}
               {(directors.length > 0 || creators.length > 0) && (
@@ -892,7 +892,7 @@ export default function Details() {
               {keywords.length > 0 && (
                 <div className="mt-4 border-t border-white/6 pt-4">
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Tags</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tags</p>
                     {keywords.length > 8 ? (
                       <button
                         type="button"
@@ -907,7 +907,7 @@ export default function Details() {
                   </div>
                   <div id="details-tags" className="flex max-w-full flex-wrap gap-1.5">
                     {(showAllKeywords ? keywords : keywords.slice(0, 8)).map(kw => (
-                      <span key={kw.id} className="max-w-full break-words rounded-full border border-white/8 bg-white/5 px-2 py-0.5 text-[11px] text-foreground/65 transition-colors hover:border-primary/30 hover:text-foreground">
+                      <span key={kw.id} className="max-w-full break-words rounded-full border border-white/8 bg-white/5 px-2 py-0.5 text-xs text-foreground/65 transition-colors hover:border-primary/30 hover:text-foreground">
                         {kw.name}
                       </span>
                     ))}
@@ -967,7 +967,7 @@ export default function Details() {
                           }}
                         >
                           <SelectTrigger
-                            className="h-11 w-full sm:w-64 gap-2.5 rounded-xl border border-white/15 bg-card/60 px-3 py-1.5 text-sm backdrop-blur-md transition-all hover:border-white/30 hover:bg-white/8 focus:ring-2 focus:ring-primary/40 focus:ring-offset-0 data-[state=open]:border-primary/60 data-[state=open]:bg-white/8 [&>span]:flex [&>span]:items-center [&>span]:gap-2.5 [&>span]:line-clamp-none [&>span]:min-w-0 [&>span]:flex-1"
+                            className="h-11 w-full sm:w-64 gap-2.5 rounded-xl border border-white/15 bg-card/60 px-3 py-1.5 text-sm transition-all hover:border-white/30 hover:bg-white/8 focus:ring-2 focus:ring-primary/40 focus:ring-offset-0 data-[state=open]:border-primary/60 data-[state=open]:bg-white/8 [&>span]:flex [&>span]:items-center [&>span]:gap-2.5 [&>span]:line-clamp-none [&>span]:min-w-0 [&>span]:flex-1"
                             aria-label={t("details.selectSeason", "Select Season")}
                           >
                             <SelectValue placeholder={t("details.selectSeasonPrompt", "Select a season…")}>
@@ -984,7 +984,7 @@ export default function Details() {
                                         className="h-7 w-5 shrink-0 rounded object-cover shadow-sm border border-white/10"
                                       />
                                     ) : (
-                                      <span className="flex h-7 w-5 shrink-0 items-center justify-center rounded bg-white/10 text-[10px] font-bold text-muted-foreground border border-white/10">
+                                      <span className="flex h-7 w-5 shrink-0 items-center justify-center rounded bg-white/10 text-xs font-bold text-muted-foreground border border-white/10">
                                         S{selectedSeason}
                                       </span>
                                     )}
@@ -993,7 +993,7 @@ export default function Details() {
                                     </span>
                                     {prog && prog.total > 0 && (
                                       <span className={cn(
-                                        "ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums border",
+                                        "ml-auto shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums border",
                                         isComplete
                                           ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
                                           : "bg-white/10 border-white/10 text-muted-foreground"
@@ -1009,7 +1009,7 @@ export default function Details() {
                           <SelectContent
                             align="end"
                             sideOffset={6}
-                            className="w-[18rem] rounded-xl border border-white/15 bg-popover/95 p-1.5 shadow-2xl backdrop-blur-xl"
+                            className="w-[18rem] rounded-xl border border-white/15 bg-popover/95 p-1.5 shadow-2xl"
                           >
                             {(availableSeasonNumbers.length > 0 ? availableSeasonNumbers : seasons.slice().reverse()).map(n => {
                               const prog = seasonProgress[n];
@@ -1029,7 +1029,7 @@ export default function Details() {
                                         className="h-9 w-6 shrink-0 rounded object-cover shadow-sm border border-white/10"
                                       />
                                     ) : (
-                                      <span className="flex h-9 w-6 shrink-0 items-center justify-center rounded bg-white/10 text-[10px] font-bold text-muted-foreground border border-white/10">
+                                      <span className="flex h-9 w-6 shrink-0 items-center justify-center rounded bg-white/10 text-xs font-bold text-muted-foreground border border-white/10">
                                         S{n}
                                       </span>
                                     )}
@@ -1049,20 +1049,20 @@ export default function Details() {
                                             />
                                           </div>
                                           <span className={cn(
-                                            "text-[10px] font-medium tabular-nums shrink-0",
+                                            "text-xs font-medium tabular-nums shrink-0",
                                             isComplete ? "text-emerald-400" : "text-muted-foreground"
                                           )}>
                                             {prog.watched}/{prog.total}
                                           </span>
                                         </div>
                                       ) : seasonInfo?.episode_count ? (
-                                        <span className="text-[11px] text-muted-foreground mt-0.5">
+                                        <span className="text-xs text-muted-foreground mt-0.5">
                                           {seasonInfo.episode_count} {t("details.episodes", "episodes")}
                                         </span>
                                       ) : null}
                                     </span>
                                     {isComplete && (
-                                      <span className="ml-auto shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/30">
+                                      <span className="ml-auto shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">
                                         Done
                                       </span>
                                     )}
@@ -1133,9 +1133,9 @@ export default function Details() {
                                   <AccordionPrimitive.Trigger className="flex min-w-0 flex-1 items-center justify-between gap-2 py-0 text-left font-normal md:hover:no-underline [&[data-state=open]>svg]:rotate-180">
                                     <div className="min-w-0 flex-1">
                                       <div className="flex flex-wrap items-center gap-2">
-                                        <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">S{episode.season_number}E{episode.episode_number}</span>
-                                        {isNext && <Badge variant="outline" className="px-1.5 py-0 text-[10px]">{t("home.upNext", "Up next")}</Badge>}
-                                        {episode.vote_average && episode.vote_average > 0 && <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground"><Star className="h-2.5 w-2.5 fill-yellow-400 text-yellow-400" />{episode.vote_average.toFixed(1)}</span>}
+                                        <span className="text-xs uppercase tracking-wider text-muted-foreground">S{episode.season_number}E{episode.episode_number}</span>
+                                        {isNext && <Badge variant="outline" className="px-1.5 py-0 text-xs">{t("home.upNext", "Up next")}</Badge>}
+                                        {episode.vote_average && episode.vote_average > 0 && <span className="flex items-center gap-0.5 text-xs text-muted-foreground"><Star className="h-2.5 w-2.5 fill-yellow-400 text-yellow-400" />{episode.vote_average.toFixed(1)}</span>}
                                       </div>
                                       <p className="mt-0.5 line-clamp-1 text-sm font-semibold text-foreground">{episode.name}</p>
                                       <p className="mt-0.5 text-xs text-muted-foreground">{episode.air_date ? `${new Date(episode.air_date).toLocaleDateString(language)}${airTime ? ` · ${airTime}` : ""}` : t("details.toBeAnnounced", "To be announced")}{effectiveRuntime ? ` · ${effectiveRuntime} ${t("details.minutes")}` : ""}</p>
@@ -1193,7 +1193,7 @@ export default function Details() {
             <section ref={el => { if (el) sectionRefs.current.videos = el; }} id="section-videos" className="details-media-section mt-12">
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Watch preview</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Watch preview</p>
                   <h2 className="section-title mt-1 mb-0">Videos & Trailers</h2>
                 </div>
                 <div className="flex items-center gap-2" aria-label="Video carousel controls">
@@ -1233,7 +1233,7 @@ export default function Details() {
                             <Image
                               src={getImageUrl(person.profile_path, "w185") || ""}
                               alt={person.name} width={185} height={278}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              className="w-full h-full object-cover transition-[filter] duration-300 group-hover:brightness-110"
                               showSkeleton
                             />
                           ) : (
@@ -1243,11 +1243,11 @@ export default function Details() {
                           )}
                           {/* Character name overlay */}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2">
-                            {person.character && <p className="text-[10px] text-white/80 line-clamp-2 leading-tight">{person.character}</p>}
+                            {person.character && <p className="text-xs text-white/80 line-clamp-2 leading-tight">{person.character}</p>}
                           </div>
                         </div>
                         <p className="text-xs font-semibold text-foreground line-clamp-2 leading-tight">{person.name}</p>
-                        {person.character && <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{person.character}</p>}
+                        {person.character && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{person.character}</p>}
                       </Link>
                     ))}
                   </div>
@@ -1284,7 +1284,7 @@ export default function Details() {
                     ...composers.slice(0, 1).map((p: { id: number; name: string }) => ({ ...p, role: "Music" })),
                   ].slice(0, 8).map(p => (
                     <Link key={`crew-${p.role}-${p.id}`} to={buildPersonPath(p.id, p.name)} className="rounded-xl border border-white/8 bg-white/3 p-3 hover:border-primary/35 hover:bg-primary/5 transition-all group">
-                      <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-1">{p.role}</p>
+                      <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{p.role}</p>
                       <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">{p.name}</p>
                     </Link>
                   ))}
@@ -1315,7 +1315,7 @@ export default function Details() {
                       <Link key={item.id} to={buildMediaPath(mediaType, item.id, item.title || item.name)} className="group relative">
                         <div className="relative rounded-2xl overflow-hidden aspect-[2/3] border border-white/8 group-hover:border-primary/40 transition-all duration-200 group-hover:shadow-xl group-hover:shadow-primary/10">
                           {item.poster_path ? (
-                            <Image src={getImageUrl(item.poster_path, "w342") || ""} alt={item.title || item.name || "Poster"} width={170} height={255} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" showSkeleton />
+                            <Image src={getImageUrl(item.poster_path, "w342") || ""} alt={item.title || item.name || "Poster"} width={170} height={255} className="w-full h-full object-cover transition-[filter] duration-300 group-hover:brightness-110" showSkeleton />
                           ) : (
                             <div className="w-full h-full bg-muted flex items-center justify-center">
                               <Film className="w-8 h-8 text-muted-foreground" />
@@ -1323,7 +1323,7 @@ export default function Details() {
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-2.5">
                             {ir && <span className="flex items-center gap-1 text-xs text-white font-bold"><Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />{ir}</span>}
-                            {iy && <span className="text-[10px] text-white/60 mt-0.5">{iy}</span>}
+                            {iy && <span className="text-xs text-white/60 mt-0.5">{iy}</span>}
                           </div>
                         </div>
                         <p className="mt-2 text-xs font-medium line-clamp-2 text-foreground/70 group-hover:text-foreground transition-colors leading-snug">{item.title || item.name}</p>
@@ -1348,7 +1348,7 @@ export default function Details() {
         {/* ── mobile floating bottom bar ── */}
         {isStickyNavVisible && (
         <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] left-3 right-3 z-40 md:hidden">
-          <div className="flex gap-2 rounded-2xl border border-white/10 bg-background/95 p-2.5 shadow-2xl backdrop-blur-xl">
+          <div className="flex gap-2 rounded-2xl border border-white/10 bg-background/95 p-2.5 shadow-2xl">
             <Button
               className={cn("min-h-11 flex-1 gap-1.5 rounded-xl text-xs font-semibold", optimisticInWatchlist ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground")}
               onClick={handleAddToWatchlist} disabled={isWatchlistPending} size="sm"
