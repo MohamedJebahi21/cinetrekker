@@ -37,7 +37,7 @@ function HeroSectionSkeleton({ isMobileViewport }: { isMobileViewport: boolean }
           <div className="min-h-[54svh] bg-card/45 skeleton-shimmer sm:min-h-[60svh]" />
           <div className="space-y-3 px-4 pb-3 pt-2">
             <div className="h-11 w-full rounded-md bg-card/45 skeleton-shimmer" />
-            <div className="rounded-[1.75rem] border border-border/50 bg-card/45 p-4">
+            <div className="rounded-2xl border border-border/50 bg-card/45 p-4">
               <div className="h-5 w-2/3 rounded-md skeleton-shimmer" />
               <div className="mt-3 h-4 w-full rounded-md skeleton-shimmer" />
               <div className="mt-2 h-4 w-4/5 rounded-md skeleton-shimmer" />
@@ -223,7 +223,7 @@ export function HeroSection() {
           )}
         >
             {/* Kicker */}
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-white/70">
               {t("home.topWatchedThisWeekKicker", "Weekly Spotlight")}
             </p>
 
@@ -383,10 +383,10 @@ export function HeroSection() {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(247,37,37,0.14),transparent_36%),linear-gradient(180deg,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.4)_45%,rgba(8,8,10,0.94)_100%)]" />
 
             <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/75">
+              <span className="text-xs font-semibold uppercase tracking-wider text-white/75">
                 {t("home.topWatchedThisWeekKicker", "Weekly Spotlight")}
               </span>
-              <span className="text-[10px] font-medium text-white/65">{activeYear}</span>
+              <span className="text-xs font-medium text-white/65">{activeYear}</span>
             </div>
 
             <div className="absolute inset-x-4 bottom-3 flex gap-1">
@@ -432,16 +432,16 @@ export function HeroSection() {
             <div className="ct-hero-mobile-card rounded-2xl border p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                  <span className="rounded-sm bg-foreground/10 px-2 py-0.5 text-[9px] font-semibold text-muted-foreground">
+                  <span className="rounded-sm bg-foreground/10 px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                     {activeItem.media_type === "tv" ? t("common.tvShow", "TV Show") : t("common.movie", "Movie")}
                   </span>
                   {activeYear && (
-                    <span className="rounded-sm bg-foreground/10 px-2 py-0.5 text-[9px] font-semibold text-muted-foreground">
+                    <span className="rounded-sm bg-foreground/10 px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                       {activeYear}
                     </span>
                   )}
                   {activeItem.vote_average > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                       <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                       {activeItem.vote_average.toFixed(1)}
                     </span>
@@ -456,7 +456,7 @@ export function HeroSection() {
                 {activeTitle}
               </h2>
 
-              <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
                 {t(
                   "home.heroValueProp",
                   "Track what you watch, save what is next, and discover your next favorite in one place.",
@@ -501,7 +501,7 @@ export function HeroSection() {
 
         {activeItem.overview && (
             <div className="px-4 pb-2 pt-0.5">
-              <p className="line-clamp-2 text-[12.5px] leading-5 text-muted-foreground">
+              <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
                 {activeItem.overview}
               </p>
           </div>

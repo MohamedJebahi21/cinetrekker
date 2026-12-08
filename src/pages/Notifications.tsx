@@ -1,12 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  Bell,
-  CheckCheck,
-  ChevronRight,
-  Filter,
-  Inbox,
-  Archive,
-} from "lucide-react";
+import { CheckCheck, ChevronRight, Filter, Inbox, Archive } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
@@ -131,18 +124,10 @@ export default function Notifications() {
         canonical="https://cinetrekker.vercel.app/notifications"
       />
       <div className="page-container mx-auto max-w-5xl pt-20 pb-28 md:pb-0">
-        <div className="mb-8 overflow-hidden rounded-[2rem] border border-border/70 bg-gradient-to-br from-card via-card/95 to-primary/[0.03] p-5 shadow-[0_20px_70px_hsl(var(--background)/0.35)] backdrop-blur-xl ring-1 ring-white/5 md:p-7">
+        <div className="mb-8 overflow-hidden rounded-2xl border border-border/70 bg-gradient-to-br from-card via-card/95 to-primary/[0.03] p-5 shadow-[0_20px_70px_hsl(var(--background)/0.35)] ring-1 ring-white/5 md:p-7">
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0">
-                <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1 text-xs font-bold text-primary shadow-sm">
-                  <span className="relative flex h-2 w-2">
-                    {unreadCount > 0 && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />}
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                  </span>
-                  <Bell className="h-3.5 w-3.5 text-primary" />
-                  {t("notifications.centerEyebrow", "Notification center")}
-                </div>
                 <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-[2.75rem]">
                   {t("notifications.title", "Notifications")}
                 </h1>
@@ -183,7 +168,7 @@ export default function Notifications() {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-border/60 bg-background/70 px-4 py-3.5 shadow-sm transition-all">
-                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t("notifications.total", "Total")}
                 </div>
                 <div className="mt-1.5 text-2xl font-bold tracking-tight text-foreground">
@@ -196,7 +181,7 @@ export default function Notifications() {
                   ? "border-primary/35 bg-primary/10 shadow-[0_10px_30px_hsl(var(--primary)/0.08)]"
                   : "border-border/60 bg-background/70"
               )}>
-                <div className={cn("text-[11px] font-bold uppercase tracking-[0.18em]", unreadCount > 0 ? "text-primary" : "text-muted-foreground")}>
+                <div className={cn("text-xs font-bold uppercase tracking-wider", unreadCount > 0 ? "text-primary" : "text-muted-foreground")}>
                   {t("notifications.unread", "Unread")}
                 </div>
                 <div className={cn("mt-1.5 text-2xl font-bold tracking-tight", unreadCount > 0 ? "text-primary" : "text-foreground")}>
@@ -204,7 +189,7 @@ export default function Notifications() {
                 </div>
               </div>
               <div className="rounded-2xl border border-border/60 bg-background/70 px-4 py-3.5 shadow-sm transition-all">
-                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t("notifications.read", "Read")}
                 </div>
                 <div className="mt-1.5 text-2xl font-bold tracking-tight text-foreground">
@@ -267,7 +252,7 @@ export default function Notifications() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="flex items-center gap-4 rounded-3xl border border-border/60 bg-card px-4 py-4"
+                className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card px-4 py-4"
               >
                 <div className="h-16 w-11 animate-pulse rounded-xl bg-muted" />
                 <div className="min-w-0 flex-1 space-y-3">
@@ -350,19 +335,19 @@ export default function Notifications() {
                     <div className="flex flex-wrap items-center gap-2">
                       <p
                         className={cn(
-                          "text-sm leading-snug text-foreground sm:text-[0.95rem]",
+                          "text-sm leading-snug text-foreground sm:text-sm",
                           !n.is_read ? "font-bold text-foreground" : "font-medium text-foreground/90",
                         )}
                       >
                         {n.message}
                       </p>
                       {!n.is_read && (
-                        <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                        <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/15 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-primary">
                           {t("notifications.new", "New")}
                         </span>
                       )}
                       {n.groupedCount > 1 && (
-                        <span className="inline-flex items-center rounded-full border border-border/70 bg-muted/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        <span className="inline-flex items-center rounded-full border border-border/70 bg-muted/70 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           {t("notifications.groupedUpdates", "{{count}} updates", { count: n.groupedCount })}
                         </span>
                       )}

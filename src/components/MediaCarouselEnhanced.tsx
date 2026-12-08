@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Film, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Film } from "lucide-react";
 import { Media } from "@/types/media";
 import { MediaCard, MediaCardSkeleton } from "@/components/MediaCard";
 import { useMediaEngagement } from "@/hooks/useMediaEngagement";
@@ -31,7 +31,6 @@ interface MediaCarouselProps {
   showManualNav?: boolean;
   error?: unknown;
   onRetry?: () => void;
-  icon?: LucideIcon;
 }
 
 const DEFAULT_SCROLL_STATE: ScrollState = {
@@ -103,7 +102,6 @@ export function MediaCarouselEnhanced({
   showManualNav = true,
   error = null,
   onRetry,
-  icon: TitleIcon,
 }: MediaCarouselProps) {
   const engagementQuery = useMediaEngagement(
     items.map((item) => ({
@@ -222,7 +220,6 @@ export function MediaCarouselEnhanced({
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-xl font-bold text-foreground md:text-2xl">
-            {TitleIcon ? <TitleIcon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" /> : null}
             {headingText}
           </h2>
           {description ? (
@@ -270,7 +267,7 @@ export function MediaCarouselEnhanced({
                 type="button"
                 onClick={() => handleManualScroll("left")}
                 disabled={!scrollState.canScrollLeft}
-                className="absolute left-2 top-[40%] z-10 inline-flex min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-all duration-200 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:left-3 md:opacity-0 md:group-hover/scroll:opacity-100 md:focus-visible:opacity-100"
+                className="absolute left-2 top-[40%] z-10 inline-flex min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 transition-all duration-200 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:left-3 md:opacity-0 md:group-hover/scroll:opacity-100 md:focus-visible:opacity-100"
                 aria-label={previousText}
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -280,7 +277,7 @@ export function MediaCarouselEnhanced({
                 type="button"
                 onClick={() => handleManualScroll("right")}
                 disabled={!scrollState.canScrollRight}
-                className="absolute right-2 top-[40%] z-10 inline-flex min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-all duration-200 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:right-3 md:opacity-0 md:group-hover/scroll:opacity-100 md:focus-visible:opacity-100"
+                className="absolute right-2 top-[40%] z-10 inline-flex min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 transition-all duration-200 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:right-3 md:opacity-0 md:group-hover/scroll:opacity-100 md:focus-visible:opacity-100"
                 aria-label={nextText}
               >
                 <ChevronRight className="h-5 w-5" />
@@ -307,7 +304,7 @@ export function MediaCarouselEnhanced({
           </div>
 
           {scrollState.canScrollRight ? (
-            <div aria-hidden="true" className="pointer-events-none absolute bottom-8 right-3 flex items-center gap-0.5 rounded-full border border-border/60 bg-background/85 px-2 py-1 text-[10px] font-semibold text-muted-foreground shadow-sm backdrop-blur-sm md:hidden">
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-8 right-3 flex items-center gap-0.5 rounded-full border border-border/60 bg-background/85 px-2 py-1 text-xs font-semibold text-muted-foreground shadow-sm md:hidden">
               <span>Swipe</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </div>
@@ -331,7 +328,7 @@ export function MediaCarouselEnhanced({
         </div>
       ) : (
         <div className="flex items-center justify-center">
-          <div className="mx-4 flex max-w-md flex-col items-center rounded-[2rem] border border-border/60 bg-card/45 px-6 py-10 text-center shadow-[0_18px_60px_hsl(var(--background)/0.22)] backdrop-blur-sm">
+          <div className="mx-4 flex max-w-md flex-col items-center rounded-2xl border border-border/60 bg-card/45 px-6 py-10 text-center shadow-[0_18px_60px_hsl(var(--background)/0.22)]">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
               <Film className="h-7 w-7" aria-hidden="true" />
             </div>

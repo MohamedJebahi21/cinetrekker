@@ -66,7 +66,7 @@ export function CookieConsent() {
         role="region"
         aria-labelledby="cookie-consent-title"
         aria-describedby="cookie-consent-description"
-        className="mx-auto w-full max-w-5xl rounded-3xl border border-border/60 bg-background/95 px-4 py-4 shadow-[0_20px_80px_rgba(0,0,0,0.28)] backdrop-blur-xl md:px-5 md:py-5 lg:rounded-2xl"
+        className="mx-auto w-full max-w-5xl rounded-2xl border border-border/60 bg-card px-4 py-4 shadow-[0_20px_80px_rgba(0,0,0,0.28)] md:px-5 md:py-5 lg:rounded-2xl"
       >
         <div className="flex flex-col gap-4">
           <div className="space-y-1.5">

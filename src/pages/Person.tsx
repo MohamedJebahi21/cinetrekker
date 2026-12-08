@@ -216,7 +216,7 @@ export default function Person() {
         {/* Back button */}
         <Link
           to="/"
-          className="absolute top-20 left-4 z-20 flex items-center gap-2 text-sm text-white/80 hover:text-white bg-black/30 backdrop-blur-sm px-3 py-2 rounded-lg transition-colors border border-white/10"
+          className="absolute top-20 left-4 z-20 flex items-center gap-2 text-sm text-white/80 hover:text-white bg-black/30 px-3 py-2 rounded-lg transition-colors border border-white/10"
         >
           <ChevronLeft className="w-4 h-4" />
           {t("nav.home")}
@@ -333,7 +333,7 @@ export default function Person() {
         ═══════════════════════════════════════ */}
         {bioText && (
           <div className="mt-8 rounded-2xl border border-white/10 bg-black/20 p-6">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/55 mb-4">Biography</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground/55 mb-4">Biography</h2>
             <p className={cn("text-sm leading-8 text-foreground/80 md:text-base whitespace-pre-line", bioIsLong && !bioExpanded && "line-clamp-5")}>
               {bioText}
             </p>
@@ -365,7 +365,7 @@ export default function Person() {
                         alt={credit.title || credit.name || ""}
                         width={170}
                         height={255}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-[filter] duration-300 group-hover:brightness-110"
                         showSkeleton
                       />
                     ) : (

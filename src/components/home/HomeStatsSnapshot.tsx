@@ -46,12 +46,9 @@ export function HomeStatsSnapshot({
   ];
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6">
+    <section className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm md:p-6">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-            {t("home.librarySnapshot", "Library Snapshot")}
-          </p>
           <h2 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
             {t("home.statsSnapshot", "Stats Snapshot")}
           </h2>

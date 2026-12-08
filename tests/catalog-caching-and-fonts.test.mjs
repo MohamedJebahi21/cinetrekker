@@ -12,11 +12,10 @@ test("index.html preconnects and loads required typography fonts", () => {
 
   assert.match(html, /<link\s+rel="preconnect"\s+href="https:\/\/fonts\.googleapis\.com"/);
   assert.match(html, /<link\s+rel="preconnect"\s+href="https:\/\/fonts\.gstatic\.com"\s+crossorigin/);
-  assert.match(html, /family=Bebas\+Neue/);
   assert.match(html, /family=DM\+Sans/);
-  assert.match(html, /family=Inter/);
   assert.match(html, /family=Noto\+Sans\+Arabic/);
   assert.match(html, /family=Space\+Grotesk/);
+  assert.doesNotMatch(html, /family=Bebas\+Neue|family=Inter/);
 });
 
 test("CSP permits Google fonts in style-src and fonts.gstatic.com in font-src across configurations", () => {

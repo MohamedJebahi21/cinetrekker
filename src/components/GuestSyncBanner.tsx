@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { X, UserCheck, Sparkles } from 'lucide-react';
+import { X, UserCheck, Clapperboard } from "lucide-react";
 import { useUserLists } from '@/contexts/UserListsContext';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -42,12 +42,12 @@ export default function GuestSyncBanner() {
   if (hasSeenGuidance) {
     return (
       <aside
-        className="mb-5 flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-3.5 text-foreground shadow-sm backdrop-blur-sm transition-all sm:flex-row sm:items-center sm:justify-between"
+        className="mb-5 flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/60 p-3.5 text-foreground shadow-sm transition-all sm:flex-row sm:items-center sm:justify-between"
         aria-label={t('guest.syncStatus', 'Guest watchlist status')}
       >
         <div className="flex min-w-0 items-center gap-3">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <Clapperboard className="h-4 w-4" aria-hidden="true" />
           </span>
           <p className="min-w-0 text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {t('guest.localSyncCompact', 'Your lists are saved on this device. Create an account whenever you want to sync them everywhere.')}
@@ -71,7 +71,7 @@ export default function GuestSyncBanner() {
 
   return (
     <aside
-      className="relative mb-6 overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-4 shadow-sm backdrop-blur-sm sm:p-5"
+      className="relative mb-6 overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-4 shadow-sm sm:p-5"
       aria-label={t('guest.syncStatus', 'Guest watchlist status')}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -81,7 +81,7 @@ export default function GuestSyncBanner() {
           </span>
           <div className="text-sm">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-primary">
                 {t('guest.mode', 'Guest Mode')}
               </span>
             </div>

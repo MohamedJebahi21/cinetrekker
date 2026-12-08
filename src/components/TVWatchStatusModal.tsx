@@ -265,7 +265,7 @@ export function TVWatchStatusModal({
                               >
                                 <div className="font-semibold">E{episode.episode_number}</div>
                                 {episode.name && (
-                                  <div className="text-[10px] line-clamp-1 opacity-75">
+                                  <div className="text-xs line-clamp-1 opacity-75">
                                     {episode.name}
                                   </div>
                                 )}

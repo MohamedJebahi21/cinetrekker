@@ -41,7 +41,7 @@ export function CineQuestCard({
               <p className="mt-1 text-xs leading-5 text-muted-foreground">{quest.description}</p>
             </div>
             {quest.completed ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2 py-1 text-xs font-bold uppercase tracking-wider text-primary">
                 <Check className="h-3 w-3" />
                 {t("quests.complete", "Complete")}
               </span>
@@ -57,7 +57,7 @@ export function CineQuestCard({
             <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.max(6, progress)}%` }} />
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">{quest.completed ? t("quests.rewardUnlocked", "Reward unlocked") : t("quests.keepGoing", "Keep going")}</span>
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">{quest.completed ? t("quests.rewardUnlocked", "Reward unlocked") : t("quests.keepGoing", "Keep going")}</span>
             {showAction ? (
               <Link to="/watched" className="inline-flex items-center gap-1 text-xs font-bold text-primary transition hover:text-primary/80">
                 {t("quests.logActivity", "Log activity")}

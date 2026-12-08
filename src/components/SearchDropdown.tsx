@@ -419,7 +419,7 @@ function SearchDropdownComponent({ className, onNavigate }: SearchDropdownProps)
 
         {/* Keyboard hint */}
         {!query && (
-          <kbd className="absolute right-10 top-1/2 -translate-y-1/2 hidden select-none items-center rounded-md border border-border/60 bg-background/60 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-muted-foreground sm:inline-flex">
+          <kbd className="absolute right-10 top-1/2 -translate-y-1/2 hidden select-none items-center rounded-md border border-border/60 bg-background/60 px-1.5 py-0.5 font-mono text-xs font-medium leading-none text-muted-foreground sm:inline-flex">
             /
           </kbd>
         )}
@@ -453,7 +453,7 @@ function SearchDropdownComponent({ className, onNavigate }: SearchDropdownProps)
             {shouldShowRecentSearches ? (
               <div className="py-2">
                 <div className="flex items-center justify-between px-4 pb-2 pt-1">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Recent searches
                   </p>
                   <button

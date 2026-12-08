@@ -54,7 +54,7 @@ export function MobileBottomNav() {
               type="button"
               onClick={() => navigate(path)}
               className={cn(
-                "flex min-h-[4rem] min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[0.7rem] font-semibold leading-none transition-colors active:scale-[0.97]",
+                "flex min-h-[4rem] min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold leading-none transition-colors active:scale-[0.97]",
                 isActive ? "bg-primary/10 text-primary" : "text-muted-foreground",
               )}
               aria-label={t(labelKey, defaultLabel)}
@@ -70,7 +70,7 @@ export function MobileBottomNav() {
           type="button"
           onClick={() => navigate(profilePath)}
           className={cn(
-            "flex min-h-[4rem] min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[0.7rem] font-semibold leading-none transition-colors active:scale-[0.97]",
+            "flex min-h-[4rem] min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-semibold leading-none transition-colors active:scale-[0.97]",
             profileActive ? "bg-primary/10 text-primary" : "text-muted-foreground",
           )}
           aria-label={user ? t("nav.profile", "Profile") : t("nav.signIn", "Sign In")}

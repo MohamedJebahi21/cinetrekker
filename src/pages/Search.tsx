@@ -820,9 +820,8 @@ export default function Search() {
         ]}
       />
       {/* Search Header */}
-      <div className="mb-5 rounded-3xl border border-border/60 bg-[linear-gradient(180deg,hsla(var(--card)/0.9),hsla(var(--card)/0.76))] px-4 py-5 shadow-[0_14px_32px_rgba(0,0,0,0.1)] backdrop-blur-md sm:px-6">
+      <div className="mb-5 rounded-2xl border border-border/60 bg-[linear-gradient(180deg,hsla(var(--card)/0.9),hsla(var(--card)/0.76))] px-4 py-5 shadow-[0_14px_32px_rgba(0,0,0,0.1)] sm:px-6">
         <div className="max-w-3xl">
-          <p className="ct-kicker mb-1">{t("search.discoveryLab", "Discovery Lab")}</p>
           <h1 className="heading-cinematic text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
             {t("nav.search")}
           </h1>
@@ -872,7 +871,7 @@ export default function Search() {
         <div className="ct-toolbar sticky top-20 z-20 mb-5 justify-between px-3 py-2.5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t("search.filters", "Filters")}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">

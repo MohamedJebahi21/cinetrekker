@@ -86,7 +86,7 @@ export function StickySaveBar({
           exit="exit"
           className={cn(
             'fixed bottom-0 left-0 right-0 z-50',
-            'bg-background/80 backdrop-blur-xl border-t border-border/50',
+            'bg-background/80 border-t border-border/50',
             'shadow-lg shadow-black/20',
             'safe-area-inset-bottom',
             className

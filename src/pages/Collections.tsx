@@ -2,21 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowLeft,
-  BookmarkPlus,
-  Check,
-  ChevronRight,
-  FolderHeart,
-  LibraryBig,
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Search,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { ArrowLeft, BookmarkPlus, Check, ChevronRight, FolderHeart, LibraryBig, Loader2, MoreHorizontal, Pencil, Plus, Search, Clapperboard, Trash2 } from "lucide-react";
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { MediaGrid } from "@/components/MediaGrid";
@@ -80,7 +66,7 @@ function CollectionFormDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="border-border/70 bg-card/95 backdrop-blur-xl sm:max-w-lg">
+      <DialogContent className="border-border/70 bg-card/95 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
             {collection
@@ -139,7 +125,7 @@ function CollectionCard({ collection }: { collection: Collection }) {
   const itemCount = typeof collection.itemCount === "number" ? collection.itemCount : (Array.isArray(collection.items) ? collection.items.length : 0);
 
   return (
-    <article className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card/60 p-5 shadow-[0_16px_45px_hsl(var(--background)/0.25)] transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:bg-card/80">
+    <article className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-[0_16px_45px_hsl(var(--background)/0.25)] transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:bg-card/80">
       <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-primary/10 blur-3xl" />
       <div className="relative flex items-start justify-between gap-3">
         <Link to={`/collections/${collection.id}`} className="min-w-0 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -205,10 +191,6 @@ function CollectionsIndex() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              {t("collections.eyebrow", "Your curation studio")}
-            </div>
             <h1 className="text-3xl font-black tracking-tight text-foreground md:text-5xl">
               {t("collections.title", "Collections")}
             </h1>
@@ -231,10 +213,10 @@ function CollectionsIndex() {
 
         {isLoading ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {[0, 1, 2].map((item) => <div key={item} className="h-56 rounded-3xl border border-border/50 bg-card/50 skeleton-shimmer" />)}
+            {[0, 1, 2].map((item) => <div key={item} className="h-56 rounded-2xl border border-border/50 bg-card/50 skeleton-shimmer" />)}
           </div>
         ) : collectionsFetchStatus === "schema_missing" ? (
-          <div className="rounded-3xl border border-amber-300/20 bg-amber-300/5 p-8 text-center">
+          <div className="rounded-2xl border border-amber-300/20 bg-amber-300/5 p-8 text-center">
             <LibraryBig className="mx-auto h-10 w-10 text-amber-300" />
             <h2 className="mt-4 text-xl font-bold text-foreground">{t("collections.schemaTitle", "Collections are almost ready")}</h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
@@ -242,7 +224,7 @@ function CollectionsIndex() {
             </p>
           </div>
         ) : collections.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-primary/30 bg-primary/5 p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-primary/30 bg-primary/5 p-10 text-center">
             <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/12 text-primary">
               <FolderHeart className="h-7 w-7" />
             </span>
@@ -301,7 +283,7 @@ function CollectionDetail() {
   if (!collection) {
     return (
       <div className="page-container min-h-screen pb-28 pt-24 md:pb-16">
-        <div className="mx-auto max-w-3xl rounded-3xl border border-border/60 bg-card/60 p-10 text-center">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-border/60 bg-card/60 p-10 text-center">
           <FolderHeart className="mx-auto h-10 w-10 text-primary" />
           <h1 className="mt-4 text-2xl font-bold text-foreground">{t("collections.notFound", "Collection not found")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t("collections.notFoundBody", "It may have been removed or is still loading.")}</p>
@@ -325,13 +307,13 @@ function CollectionDetail() {
           <ArrowLeft className="h-4 w-4" />
           {t("collections.backToCollections", "Back to collections")}
         </button>
-        <div className="relative overflow-hidden rounded-[2rem] border border-primary/20 bg-[radial-gradient(circle_at_top_right,hsla(var(--primary)/0.2),transparent_45%),linear-gradient(135deg,hsla(var(--card)/0.98),hsla(var(--background)/0.94))] p-6 md:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-[radial-gradient(circle_at_top_right,hsla(var(--primary)/0.2),transparent_45%),linear-gradient(135deg,hsla(var(--card)/0.98),hsla(var(--background)/0.94))] p-6 md:p-8">
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary"><FolderHeart className="h-6 w-6" /></span>
               <h1 className="text-3xl font-black tracking-tight text-foreground md:text-5xl">{collection.name}</h1>
               <p className="mt-3 text-sm leading-6 text-muted-foreground md:text-base">{collection.description || t("collections.noDescription", "A personal selection waiting for its first story.")}</p>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-primary/80">{t("collections.privateByDefault", "Private by default · curated by you")}</p>
+              <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-primary/80">{t("collections.privateByDefault", "Private by default · curated by you")}</p>
             </div>
             <CollectionFormDialog
               collection={collection}
@@ -344,7 +326,7 @@ function CollectionDetail() {
           <section>
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{t("collections.yourTitles", "Your titles")}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">{t("collections.yourTitles", "Your titles")}</p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">{t("collections.collectionLineup", "The lineup")}</h2>
               </div>
               <span className="text-sm text-muted-foreground">{t("collections.itemCount", "{{count}} titles", { count: rawItems.length })}</span>
@@ -352,7 +334,7 @@ function CollectionDetail() {
             <MediaGrid items={mediaItems} isLoading={itemsLoading || mediaQuery.isLoading} columns="normal" />
           </section>
 
-          <aside className="rounded-3xl border border-border/60 bg-card/60 p-5 lg:sticky lg:top-24">
+          <aside className="rounded-2xl border border-border/60 bg-card p-5 lg:sticky lg:top-24">
             <div className="flex items-center gap-2 text-sm font-bold text-foreground"><BookmarkPlus className="h-4 w-4 text-primary" />{t("collections.addTitles", "Add titles")}</div>
             <p className="mt-2 text-xs leading-5 text-muted-foreground">{t("collections.addTitlesBody", "Search any movie or show and give it a place in this list.")}</p>
             <div className="relative mt-4">
@@ -363,14 +345,14 @@ function CollectionDetail() {
                   {searchQuery.isFetching ? <div className="p-3 text-xs text-muted-foreground">{t("common.searching", "Searching...")}</div> : searchQuery.data?.length ? searchQuery.data.map((item) => (
                     <button key={`${item.media_type}-${item.id}`} type="button" onClick={() => handleAdd(item)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{item.title || item.name}</span>
-                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{item.media_type === "tv" ? t("common.tv", "TV") : t("common.movie", "Movie")}</span>
+                      <span className="text-xs uppercase tracking-wider text-muted-foreground">{item.media_type === "tv" ? t("common.tv", "TV") : t("common.movie", "Movie")}</span>
                     </button>
                   )) : <div className="p-3 text-xs text-muted-foreground">{t("common.noResults", "No results available")}</div>}
                 </div>
               )}
             </div>
             <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/5 p-3 text-xs leading-5 text-muted-foreground">
-              <Sparkles className="mb-1 h-4 w-4 text-primary" />
+              <Clapperboard className="mb-1 h-4 w-4 text-primary" />
               {t("collections.curatorTip", "Curator tip: a strong collection has a clear mood and a title people can instantly understand.")}
             </div>
           </aside>
