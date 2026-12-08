@@ -51,7 +51,6 @@ Create a new branch for each feature, fix, or chore. Do not commit directly to `
 - `feat/<short-description>`: New user-facing features or major additions
 - `fix/<short-description>`: Bug fixes
 - `chore/<short-description>`: Maintenance, dependency updates, repo cleanup
-- `docs/<short-description>`: Documentation changes
 - `refactor/<short-description>`: Code changes that neither fix a bug nor add a feature
 - `test/<short-description>`: Adding or updating tests
 
@@ -92,13 +91,6 @@ chore(deps): update @tanstack/react-query to v5.83
 ---
 
 ## Architecture & Development Invariants
-
-Before modifying code, please consult our canonical guides in `docs/`:
-- [`docs/AI_RULES.md`](docs/AI_RULES.md) — Core principles and verification gates
-- [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) — Current routes, state, and component map
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Technical runtime model and security boundaries
-- [`docs/metadata-providers.md`](docs/metadata-providers.md) — Multi-provider metadata layer
-- [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md) — Delivery checklist
 
 ### Key Invariants
 1. **12-Function Serverless Limit**: Vercel Hobby strictly caps the repository at **12 serverless functions** in `api/`. Never add a new standalone `.js`/`.ts` function in `api/` root without consolidating existing endpoints. Use `api/_lib/` for shared helper modules.

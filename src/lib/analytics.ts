@@ -1,9 +1,6 @@
 /**
  * Privacy-conscious product analytics wrapper for CineTrekker.
  * 
- * This module implements the approved event contract from 
- * docs/PRIVACY_CONSCIOUS_ANALYTICS_PLAN.md.
- * 
  * Guardrails:
  * - No user IDs, emails, or personal identifiers.
  * - No media titles or TMDB IDs.

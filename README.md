@@ -292,7 +292,7 @@ cinetrekker/
 │   │   └── metadata/            # Multi-provider catalog adapters (TMDB, OMDb, TVmaze)
 │   ├── jobs/                    # Scheduled background workers (check-followed-updates)
 │   └── ...                      # Public API routes (/api/tmdb-proxy, /api/enrichment, etc.)
-├── docs/                        # Project documentation and engineering guides
+├── docs/assets/                 # README screenshots
 │   ├── assets/                  # Application screenshots and visuals
 │   ├── AI_RULES.md              # Core engineering directives and workflow rules
 │   ├── ARCHITECTURE.md          # Runtime model, security layers, and data flows
