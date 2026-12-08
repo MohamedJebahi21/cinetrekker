@@ -1,4 +1,3 @@
-import { LibraryImporterDialog } from "@/components/LibraryImporterDialog";
 import { useTranslation } from "react-i18next";
 import {
   useEffect,
@@ -6,43 +5,24 @@ import {
   useRef,
   useState,
   useCallback,
-  type ReactNode,
 } from "react";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import {
   Settings as SettingsIcon,
   Lock,
   Bookmark,
   TrendingUp,
-  Shield,
   Sparkles,
   UserRound,
-  Info,
   Languages,
   Accessibility,
-  Download,
-  Trash2,
-  Database,
-  ShieldAlert,
-  Type,
   Eye,
   EyeOff,
-  RotateCcw,
   Check,
-  Sun,
-  Moon,
-  Zap,
-  Baby,
-  ShieldCheck,
   Globe,
-  ChevronRight,
-  BellRing,
-  MessageCircle,
-  CalendarClock,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { logger } from "@/lib/logger";
 import { profileService } from "@/services/profile";
@@ -50,7 +30,6 @@ import { changeLanguage, languages } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { StickySaveBar } from "@/components/StickySaveBar";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import {
   Select,
   SelectContent,
@@ -59,7 +38,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import SEO from "@/components/SEO";
 import { useContentPolicy } from "@/contexts/content-policy-context";
@@ -107,192 +85,22 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Divider,
+  SettingsSection,
+  SettingsSwitchRow,
+} from "@/components/settings/SettingsPrimitives";
+import {
+  DEFAULT_SETTINGS,
+  NAV_ITEMS,
+  pageVariants,
+  rowVariants,
+} from "@/components/settings/settingsConstants";
+import { SettingsNotificationsSection } from "@/components/settings/SettingsNotificationsSection";
+import { SettingsAccessibilitySection } from "@/components/settings/SettingsAccessibilitySection";
+import { SettingsContentSafetySection } from "@/components/settings/SettingsContentSafetySection";
+import { SettingsDataSection } from "@/components/settings/SettingsDataSection";
 
-// ─── Animation Variants ────────────────────────────────────────────────────────
-
-const pageVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06, delayChildren: 0.04 },
-  },
-};
-
-const rowVariants: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } },
-};
-
-// ─── Constants ─────────────────────────────────────────────────────────────────
-
-const DEFAULT_SETTINGS: SettingsState = {
-  showWatchlist: true,
-  showStats: true,
-  allowRecommendations: true,
-};
-
-const MIN_FONT_SIZE = 80;
-const MAX_FONT_SIZE = 150;
-const FONT_SIZE_STEP = 10;
-
-// ─── Sidebar nav items ─────────────────────────────────────────────────────────
-
-const NAV_ITEMS = [
-  { id: "section-account",        label: "Account",        icon: UserRound    },
-  { id: "section-notifications",  label: "Notifications",  icon: BellRing     },
-  { id: "section-accessibility",  label: "Accessibility",  icon: Accessibility },
-  { id: "section-privacy",        label: "Privacy",        icon: Lock         },
-  { id: "section-content-safety", label: "Content Safety", icon: Shield       },
-  { id: "section-data",           label: "Data",           icon: Database     },
-] as const;
-
-// ─── SettingsSwitchRow ─────────────────────────────────────────────────────────
-
-type SwitchRowProps = {
-  id: string;
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  checked: boolean;
-  disabled?: boolean;
-  disabledHint?: string;
-  onCheckedChange: (v: boolean) => void;
-  isPulsing?: boolean;
-  tooltipText?: string;
-  tooltipAriaLabel?: string;
-};
-
-function SettingsSwitchRow({
-  id,
-  icon: Icon,
-  title,
-  description,
-  checked,
-  disabled = false,
-  disabledHint,
-  onCheckedChange,
-  isPulsing = false,
-  tooltipText,
-  tooltipAriaLabel,
-}: SwitchRowProps) {
-  const labelId      = `${id}-label`;
-  const descId       = `${id}-desc`;
-  const hintId       = disabledHint ? `${id}-hint` : undefined;
-  const tipId        = tooltipText  ? `${id}-tip`  : undefined;
-  const describedBy  = [descId, hintId, tipId].filter(Boolean).join(" ");
-
-  return (
-    <motion.div
-      animate={
-        isPulsing
-          ? { boxShadow: ["0 0 0 rgba(220,38,38,0)", "0 0 0 3px rgba(220,38,38,0.12)", "0 0 0 rgba(220,38,38,0)"] }
-          : undefined
-      }
-      transition={{ duration: 0.5 }}
-      className={cn(
-        "flex items-start justify-between gap-6 py-4",
-        disabled && "opacity-50 pointer-events-none",
-      )}
-    >
-      <div className="flex items-start gap-3 min-w-0 flex-1">
-        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-        <div className="min-w-0">
-          <Label
-            htmlFor={id}
-            id={labelId}
-            className="flex cursor-pointer items-center gap-1.5 text-sm font-medium text-foreground"
-          >
-            {title}
-            {tooltipText && (
-              <span className="relative inline-flex group/tip">
-                <button
-                  type="button"
-                  tabIndex={0}
-                  aria-label={tooltipAriaLabel ?? `More info about ${title}`}
-                  className="text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded"
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </button>
-                <span
-                  id={tipId}
-                  role="tooltip"
-                  className="pointer-events-none absolute left-0 top-full z-30 mt-2 w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md opacity-0 transition-opacity group-hover/tip:opacity-100 group-focus-within/tip:opacity-100"
-                >
-                  {tooltipText}
-                </span>
-              </span>
-            )}
-          </Label>
-          <p id={descId} className="mt-0.5 text-sm text-muted-foreground leading-snug">
-            {description}
-          </p>
-          {disabledHint && (
-            <p id={hintId} className="mt-1 text-xs text-muted-foreground/70 italic">
-              {disabledHint}
-            </p>
-          )}
-        </div>
-      </div>
-      <Switch
-        id={id}
-        checked={checked}
-        disabled={disabled}
-        onCheckedChange={onCheckedChange}
-        aria-labelledby={labelId}
-        aria-describedby={describedBy}
-        className="mt-0.5 shrink-0"
-      />
-    </motion.div>
-  );
-}
-
-// ─── SettingsSection ───────────────────────────────────────────────────────────
-
-type SectionProps = {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  children: ReactNode;
-  className?: string;
-};
-
-function SettingsSection({ id, label, icon: Icon, title, description, children, className }: SectionProps) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn("scroll-mt-24", className)}>
-      {/* Section label */}
-      <div className="mb-3 flex items-center gap-2">
-        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/70">
-          {label}
-        </span>
-      </div>
-
-      {/* Card */}
-      <div className="rounded-xl border border-border bg-card">
-        {/* Header */}
-        <div className="border-b border-border px-6 py-5">
-          <h2 id={`${id}-title`} className="text-sm font-semibold text-foreground">
-            {title}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground leading-snug">{description}</p>
-        </div>
-
-        {/* Content */}
-        <div className="px-6">{children}</div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Divider ───────────────────────────────────────────────────────────────────
-
-function Divider() {
-  return <div className="border-t border-border" />;
-}
-
-// ─── Main Component ────────────────────────────────────────────────────────────
 
 export default function Settings() {
   const { t, i18n } = useTranslation();
@@ -993,305 +801,30 @@ export default function Settings() {
 
               {/* ══ 2. NOTIFICATIONS ════════════════════════════════════════ */}
               <motion.div id="section-notifications" variants={rowVariants}>
-                <SettingsSection
-                  id="section-notifications-panel"
-                  label={text("settings.notificationsSection", "Notifications")}
-                  icon={BellRing}
-                  title={text("settings.notificationsTitle", "Notification controls")}
-                  description={text("settings.notificationsDescription", "Choose the updates that earn your attention. These choices are saved on this device and affect the in-app notification center immediately.")}
-                >
-                  <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-3">
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-                        <BellRing className="h-4.5 w-4.5" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          {text("settings.notificationDeliveryNow", "In-app delivery is on")}
-                        </p>
-                        <p className="mt-1 max-w-2xl text-sm leading-5 text-muted-foreground">
-                          {text("settings.notificationDeliveryNowDesc", "Release updates appear in your CineTrekker inbox while you are using the app. Browser alerts and email delivery are not enabled yet.")}
-                        </p>
-                      </div>
-                    </div>
-                    <Link
-                      to="/notifications"
-                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-background px-3.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      {text("settings.openNotificationCenter", "Open inbox")}
-                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-
-                  <Divider />
-
-                  <SettingsSwitchRow
-                    id="notification-releaseUpdates"
-                    icon={BellRing}
-                    title={text("settings.releaseUpdates", "Followed-title release updates")}
-                    description={text("settings.releaseUpdatesDesc", "Add new episodes, movie releases, season changes, and release-date changes from titles you follow to your notification inbox.")}
-                    checked={notificationPreferences.releaseUpdates}
-                    onCheckedChange={(checked) => updateNotificationPreference("releaseUpdates", checked)}
-                    isPulsing={pulseRowId === "notification-releaseUpdates"}
-                  />
-
-                  <Divider />
-
-                  <SettingsSwitchRow
-                    id="notification-inAppToasts"
-                    icon={Sparkles}
-                    title={text("settings.inAppToastAlerts", "In-app update banners")}
-                    description={text("settings.inAppToastAlertsDesc", "Show a small on-screen banner when a new eligible update reaches your inbox.")}
-                    checked={notificationPreferences.inAppToasts}
-                    disabled={!notificationPreferences.releaseUpdates}
-                    disabledHint={text("settings.inAppToastAlertsHint", "Turn on followed-title release updates first.")}
-                    onCheckedChange={(checked) => updateNotificationPreference("inAppToasts", checked)}
-                    isPulsing={pulseRowId === "notification-inAppToasts"}
-                  />
-
-                  <Divider />
-
-                  <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground">
-                          {text("settings.browserAlerts", "Browser alerts")}
-                        </p>
-                        <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
-                          {browserPushReadiness.permission === "denied"
-                            ? text("settings.browserAlertsDenied", "Alerts are blocked in this browser. You can re-enable them from your browser's site settings.")
-                            : browserPushReadiness.supported && browserPushReadiness.configured
-                              ? text("settings.browserAlertsReady", "Receive the release updates you choose even when CineTrekker is not open.")
-                              : text("settings.browserAlertsPending", "The permission flow is ready; secure delivery configuration is being completed.")}
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      type="button"
-                      variant={notificationPreferences.browserPushEnabled ? "outline" : "default"}
-                      disabled={
-                        isUpdatingBrowserPush ||
-                        !browserPushReadiness.supported ||
-                        !browserPushReadiness.secure ||
-                        !browserPushReadiness.configured ||
-                        browserPushReadiness.permission === "denied"
-                      }
-                      onClick={() => void handleBrowserPushChange()}
-                      className="min-h-10 shrink-0 bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
-                    >
-                      {isUpdatingBrowserPush
-                        ? text("settings.browserAlertsUpdating", "Updating…")
-                        : notificationPreferences.browserPushEnabled
-                          ? text("settings.browserAlertsDisable", "Disable on this device")
-                          : browserPushReadiness.permission === "denied"
-                            ? text("settings.browserAlertsBlocked", "Blocked by browser")
-                            : !browserPushReadiness.configured
-                              ? text("common.comingSoon", "Coming soon")
-                              : text("settings.browserAlertsEnable", "Enable browser alerts")}
-                    </Button>
-                  </div>
-
-                  <Divider />
-
-                  <div className="flex items-start justify-between gap-6 py-4">
-                    <div className="flex min-w-0 flex-1 items-start gap-3">
-                      <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground">
-                          {text("settings.socialUpdates", "Replies and social activity")}
-                        </p>
-                        <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
-                          {text("settings.socialUpdatesDesc", "Comment replies, follow activity, and collection interactions will use this preference when their delivery is enabled.")}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                      {text("common.comingSoon", "Coming soon")}
-                    </span>
-                  </div>
-
-                  <Divider />
-
-                  <div className="flex items-start justify-between gap-6 py-4">
-                    <div className="flex min-w-0 flex-1 items-start gap-3">
-                      <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground">
-                          {text("settings.weeklyDigest", "Weekly watchlist digest")}
-                        </p>
-                        <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
-                          {text("settings.weeklyDigestDesc", "A calm weekly look at what is new, what is unfinished, and what is waiting in your watchlist. It will always be opt-in.")}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                      {text("common.comingSoon", "Coming soon")}
-                    </span>
-                  </div>
-                </SettingsSection>
+                <SettingsNotificationsSection
+                  text={text}
+                  notificationPreferences={notificationPreferences}
+                  updateNotificationPreference={updateNotificationPreference}
+                  pulseRowId={pulseRowId}
+                  browserPushReadiness={browserPushReadiness}
+                  isUpdatingBrowserPush={isUpdatingBrowserPush}
+                  handleBrowserPushChange={handleBrowserPushChange}
+                />
               </motion.div>
 
               {/* ══ 3. ACCESSIBILITY ════════════════════════════════════════ */}
               <motion.div id="section-accessibility" variants={rowVariants}>
-                <SettingsSection
-                  id="section-accessibility-panel"
-                  label={text("settings.accessibilitySection", "Accessibility")}
-                  icon={Accessibility}
-                  title={text("settings.accessibilityDisplay", "Accessibility & display")}
-                  description={text("settings.accessibilityDisplayDesc", "Adjust readability, theme, and motion preferences.")}
-                >
-                  {/* Text size */}
-                  <div className="py-4">
-                    <div className="flex items-start gap-3">
-                      <Type className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground">
-                          {text("settings.textSize", "Text size")}
-                        </p>
-                        <p className="mt-0.5 text-sm text-muted-foreground">
-                          {text("settings.textSizeDesc", "Adjust the base font size across the app.")}
-                        </p>
-
-                        {/* Slider */}
-                        <div className="mt-4 flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setFontSize((c) => Math.max(MIN_FONT_SIZE, c - FONT_SIZE_STEP))}
-                            disabled={fontSize <= MIN_FONT_SIZE}
-                            aria-label={text("settings.decreaseFontSize", "Decrease font size")}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-card text-base font-semibold text-foreground hover:bg-accent disabled:opacity-40 transition-colors"
-                          >
-                            −
-                          </button>
-                          <Slider
-                            value={[fontSize]}
-                            onValueChange={([v]) => setFontSize(v)}
-                            min={MIN_FONT_SIZE}
-                            max={MAX_FONT_SIZE}
-                            step={FONT_SIZE_STEP}
-                            className="flex-1"
-                            aria-label={text("settings.textSize", "Font size")}
-                            aria-valuemin={MIN_FONT_SIZE}
-                            aria-valuemax={MAX_FONT_SIZE}
-                            aria-valuenow={fontSize}
-                            aria-valuetext={`${fontSize}%`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setFontSize((c) => Math.min(MAX_FONT_SIZE, c + FONT_SIZE_STEP))}
-                            disabled={fontSize >= MAX_FONT_SIZE}
-                            aria-label={text("settings.increaseFontSize", "Increase font size")}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-card text-base font-semibold text-foreground hover:bg-accent disabled:opacity-40 transition-colors"
-                          >
-                            +
-                          </button>
-                          <span className="w-12 shrink-0 text-right text-sm font-semibold tabular-nums text-foreground">
-                            {fontSize}%
-                          </span>
-                        </div>
-
-                        {/* Preview */}
-                        <div className="mt-3 rounded-md border border-border bg-muted/40 px-3 py-2.5">
-                          <p
-                            className="text-muted-foreground transition-[font-size] duration-200"
-                            style={{ fontSize: `${fontSize / 100}em` }}
-                          >
-                            The quick brown fox jumps over the lazy dog.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Divider />
-
-                  {/* Theme */}
-                  <div className="py-4">
-                    <div className="flex items-start gap-3">
-                      <Sun className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground">
-                          {text("settings.appTheme", "App theme")}
-                        </p>
-                        <p className="mt-0.5 text-sm text-muted-foreground">
-                          {text("settings.appThemeDesc", "Choose Dark, Light, or OLED mode.")}
-                        </p>
-
-                        {/* Theme options */}
-                        <div className="mt-3 grid grid-cols-3 gap-2">
-                          {(
-                            [
-                              { value: "dark"  as const, label: "Dark",  icon: Moon, swatch: "bg-neutral-900 border-neutral-700" },
-                              { value: "light" as const, label: "Light", icon: Sun,  swatch: "bg-neutral-100 border-neutral-300" },
-                              { value: "oled"  as const, label: "OLED",  icon: Zap,  swatch: "bg-black border-neutral-800"       },
-                            ]
-                          ).map(({ value, label, icon: ThemeIcon, swatch }) => {
-                            const active = theme === value;
-                            return (
-                              <button
-                                key={value}
-                                type="button"
-                                onClick={() => setTheme(value)}
-                                className={cn(
-                                  "group relative flex flex-col items-center gap-1.5 rounded-lg border p-3 text-center transition-colors",
-                                  active
-                                    ? "border-primary bg-primary/5 text-foreground"
-                                    : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
-                                )}
-                              >
-                                <div className={cn("flex h-8 w-full items-center justify-center rounded border", swatch)}>
-                                  <ThemeIcon className={cn("h-3.5 w-3.5", value === "light" ? "text-neutral-700" : "text-neutral-300")} />
-                                </div>
-                                <span className="text-xs font-medium">{label}</span>
-                                {active && (
-                                  <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary">
-                                    <Check className="h-2.5 w-2.5 text-primary-foreground" />
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Divider />
-
-                  {/* Reduce motion */}
-                  <SettingsSwitchRow
-                    id="reduceMotion"
-                    icon={Eye}
-                    title={text("settings.reduceMotion", "Reduce motion")}
-                    description={text("settings.reduceMotionDesc", "Minimize animations and transitions across the app.")}
-                    checked={reduceMotion}
-                    onCheckedChange={setReduceMotion}
-                  />
-
-                  <Divider />
-
-                  {/* Reset */}
-                  <div className="py-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-foreground">Reset to defaults</p>
-                        <p className="text-sm text-muted-foreground">Restore theme, text size, and motion preferences.</p>
-                      </div>
-                      <Button
-                        ref={resetBtnRef}
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setConfirmReset(true)}
-                        className="shrink-0 gap-2"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        {text("settings.resetAccessibilityDefaults", "Reset defaults")}
-                      </Button>
-                    </div>
-                  </div>
-                </SettingsSection>
+                <SettingsAccessibilitySection
+                  text={text}
+                  fontSize={fontSize}
+                  setFontSize={setFontSize}
+                  theme={theme}
+                  setTheme={setTheme}
+                  reduceMotion={reduceMotion}
+                  setReduceMotion={setReduceMotion}
+                  resetBtnRef={resetBtnRef}
+                  setConfirmReset={setConfirmReset}
+                />
               </motion.div>
 
               {/* ══ 3. PRIVACY ══════════════════════════════════════════════ */}
@@ -1373,160 +906,25 @@ export default function Settings() {
 
               {/* ══ 4. CONTENT SAFETY ═══════════════════════════════════════ */}
               <motion.div variants={rowVariants}>
-                <SettingsSection
-                  id="section-content-safety"
-                  label={text("settings.contentSafetySection", "Content Safety")}
-                  icon={Shield}
-                  title={text("contentPolicy.safetySettingsTitle", "Content safety")}
-                  description={text("contentPolicy.safetySettingsDesc", "Choose what maturity levels are visible across the app.")}
-                >
-                  {/* Safety level selector */}
-                  <div className="py-4">
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      {(
-                        [
-                          { level: SafetyLevel.NONE,     label: "All ages",      sublabel: "No filtering applied",      icon: Globe       },
-                          { level: SafetyLevel.MODERATE, label: "Teen safe",     sublabel: "Hides explicit 18+ titles",  icon: ShieldCheck },
-                          { level: SafetyLevel.STRICT,   label: "Family",        sublabel: "Hides all mature content",   icon: Baby        },
-                        ] as const
-                      ).map(({ level, label, sublabel, icon: LevelIcon }) => {
-                        const active = maturityRating === level;
-                        return (
-                          <button
-                            key={level}
-                            type="button"
-                            onClick={() => void updateSafetyMode(level)}
-                            className={cn(
-                              "group relative flex items-start gap-3 rounded-lg border p-3.5 text-left transition-colors",
-                              active
-                                ? "border-primary bg-primary/5"
-                                : "border-border bg-card hover:bg-accent",
-                            )}
-                          >
-                            <LevelIcon className={cn("mt-0.5 h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} />
-                            <div>
-                              <p className={cn("text-sm font-medium", active ? "text-foreground" : "text-foreground/80")}>
-                                {label}
-                              </p>
-                              <p className="mt-0.5 text-xs text-muted-foreground">{sublabel}</p>
-                            </div>
-                            {active && (
-                              <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary">
-                                <Check className="h-2.5 w-2.5 text-primary-foreground" />
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <Divider />
-
-                  {/* Info strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <p className="text-sm text-muted-foreground">
-                      <span className="font-medium text-foreground">Filtering hierarchy:</span>{" "}
-                      {text("contentPolicy.hierarchyHintDesc", "Family Friendly includes Teen Safe filtering.")}
-                    </p>
-                    <span className={cn(
-                      "rounded-md border px-2.5 py-1 text-xs font-medium",
-                      isAgeKnown
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-border bg-muted text-muted-foreground",
-                    )}>
-                      {text("contentPolicy.ageStatus", "Age")}: {ageLabel}
-                    </span>
-                  </div>
-                </SettingsSection>
+                <SettingsContentSafetySection
+                  text={text}
+                  maturityRating={maturityRating}
+                  updateSafetyMode={updateSafetyMode}
+                  isAgeKnown={isAgeKnown}
+                  ageLabel={ageLabel}
+                />
               </motion.div>
 
               {/* ══ 5. DATA MANAGEMENT ══════════════════════════════════════ */}
               <motion.div variants={rowVariants}>
-                <SettingsSection
-                  id="section-data"
-                  label={text("settings.dataManagementSection", "Data")}
-                  icon={Database}
-                  title={text("settings.dataManagementTitle", "Data management")}
-                  description={text("settings.dataManagementDesc", "Export a copy of your data or permanently remove your account.")}
-                >
-                  {/* Export */}
-                  <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-3">
-                      <Download className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          {text("settings.downloadDataTitle", "Export your data")}
-                        </p>
-                        <p className="mt-0.5 text-sm text-muted-foreground">
-                          {text("settings.downloadDataDesc", "Download your profile, settings, watchlist, and history as a JSON file.")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <LibraryImporterDialog />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="shrink-0 gap-2"
-                        onClick={() => void exportData()}
-                        disabled={isExportingData}
-                      >
-                      <Download className="h-3.5 w-3.5" />
-                      {isExportingData
-                        ? text("settings.preparingExport", "Preparing…")
-                        : text("settings.exportData", "Export data")}
-                    </Button>
-                    </div>
-                  </div>
-
-                  <Divider />
-
-                  {/* Danger zone */}
-                  <div className="py-4">
-                    <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
-                      <div className="flex items-start gap-3">
-                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-foreground">
-                            {text("settings.dangerZone", "Delete account data")}
-                          </p>
-                          <p className="mt-1 text-sm text-muted-foreground leading-snug">
-                            {text("settings.dangerZoneDesc", "Permanently removes your profile, preferences, watchlist, and history. This cannot be undone.")}
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {text("settings.dangerZoneHelp", "Full identity-provider account removal may require a separate privacy request.")}
-                          </p>
-                          <div className="mt-3 flex flex-wrap items-center gap-3">
-                            <div className="flex gap-2">
-                              <Button asChild size="sm" variant="link" className="h-auto p-0 text-xs text-muted-foreground">
-                                <Link to="/privacy">{text("settings.privacyPolicyLink", "Privacy policy")}</Link>
-                              </Button>
-                              <span className="text-muted-foreground/40">·</span>
-                              <Button asChild size="sm" variant="link" className="h-auto p-0 text-xs text-muted-foreground">
-                                <Link to="/feedback">{text("settings.feedbackPageLink", "Feedback")}</Link>
-                              </Button>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              size="sm"
-                              className="ml-auto gap-2"
-                              onClick={() => setDeleteDialog(true)}
-                              disabled={isDeletingData}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              {user
-                                ? text("settings.deleteAccount", "Delete account")
-                                : text("settings.clearThisDevice", "Clear this device")}
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </SettingsSection>
+                <SettingsDataSection
+                  text={text}
+                  exportData={exportData}
+                  isExportingData={isExportingData}
+                  setDeleteDialog={setDeleteDialog}
+                  isDeletingData={isDeletingData}
+                  user={user}
+                />
               </motion.div>
 
             </motion.div>
