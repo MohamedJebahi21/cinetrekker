@@ -67,8 +67,8 @@ test("TonightsPick provides a clean hero trigger with guided step-by-step modal"
   assert.match(homeSource, /import \{ TonightsPick \} from "@/);
   assert.match(homeSource, /<TonightsPick \/>/);
 
-  // Hero integration
-  assert.match(heroSource, /#tonights-pick/);
+  // Hero integration: the hero no longer links to Tonight's Pick (removed at the user's request)
+  assert.doesNotMatch(heroSource, /#tonights-pick/);
   assert.match(heroSource, /ArrowLeft/);
   assert.match(heroSource, /ArrowRight/);
 });

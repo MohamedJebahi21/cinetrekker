@@ -1,4 +1,4 @@
-import { Bookmark, Check, Info, Sparkles, Star } from "lucide-react";
+import { Bookmark, Check, Info, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -282,16 +282,6 @@ export function HeroSection() {
               >
                 <Check className="mr-2 h-4.5 w-4.5" />
                 {inWatched ? t("actions.watched", "Watched") : t("actions.markAsWatched", "Mark as Watched")}
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="h-11 rounded-lg border-primary/40 bg-primary/10 px-4 font-semibold text-primary hover:bg-primary/20 hover:text-primary"
-              >
-                <a href="#tonights-pick">
-                  <Sparkles className="mr-2 h-4.5 w-4.5 text-primary" aria-hidden="true" />
-                  {t("home.decideTonight", "Decide Tonight")}
-                </a>
               </Button>
             </div>
         </div>
