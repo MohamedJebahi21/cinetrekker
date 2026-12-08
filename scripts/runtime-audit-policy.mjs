@@ -1,5 +1,5 @@
 // Active exceptions for high or critical production runtime vulnerabilities.
-// Must be documented in docs/security-exceptions.md with an expiration date and remediation plan.
+// Each exception needs an expiration date and a remediation plan.
 export const RUNTIME_AUDIT_EXCEPTIONS = [];
 
 const severityRank = { low: 0, moderate: 1, high: 2, critical: 3 };
