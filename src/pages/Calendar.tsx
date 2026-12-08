@@ -8,7 +8,6 @@ import {
   endOfWeek,
   startOfDay,
   eachDayOfInterval,
-  isToday,
   addWeeks,
   subWeeks,
   isBefore,
@@ -17,30 +16,20 @@ import {
   endOfMonth,
   addMonths,
   subMonths,
-  isSameMonth,
-  isSameDay,
 } from 'date-fns';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
-  Film,
-  Tv,
   Star,
   Filter,
-  Clock,
   Search,
   Grid,
   List,
   CalendarDays,
   Check,
-  Plus,
-  Minus,
   Info,
-  Sparkles,
   AlertCircle,
-  Play,
-  Volume2,
 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -74,28 +63,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Card, CardContent } from '@/components/ui/card';
 
 import SEO from '@/components/SEO';
-import { Image } from '@/components/ui/Image';
-import { getReleaseTimeInfo, formatReleaseDateTime } from '@/lib/timeUtils';
 import { useLoadingTimeout } from '@/hooks/useLoadingTimeout';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { trackProductEvent } from '@/lib/analytics';
+import type { CalendarItem } from '@/components/calendar/calendarTypes';
+import { CalendarWeekView } from '@/components/calendar/CalendarWeekView';
+import { CalendarMonthView } from '@/components/calendar/CalendarMonthView';
+import { CalendarAgendaView } from '@/components/calendar/CalendarAgendaView';
+import { CalendarDayDialog } from '@/components/calendar/CalendarDayDialog';
 
-interface CalendarItem {
-  id: number;
-  title: string;
-  date: string;
-  type: 'movie' | 'tv';
-  posterPath: string | null;
-  backdropPath: string | null;
-  overview?: string;
-  isFollowed: boolean;
-  voteAverage?: number;
-  seasonNumber?: number;
-  episodeNumber?: number;
-  network?: string;
-  popularity?: number;
-}
 
 type CalendarTVItem = Media & {
   networks: TVNetwork[];
@@ -549,16 +526,6 @@ export default function Calendar() {
     handleFollowToggle(e, item);
   };
 
-  // Keyboard activation for clickable (non-button) card elements: Enter or Space
-  // fires the same action as a click, matching native button behavior. Space is
-  // prevented from scrolling the page.
-  const activateOnKey =
-    (activate: () => void) => (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        activate();
-      }
-    };
 
   return (
     <>
@@ -907,401 +874,42 @@ export default function Calendar() {
 
               {/* ────────────────── Week View ────────────────── */}
               {viewMode === 'week' && activeRangeItemsCount > 0 && (
-                <div className="ct-panel overflow-hidden rounded-3xl border border-border/40 bg-card/30">
-                  <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-7 md:divide-y-0 md:divide-x">
-                    {weekDays.map((day) => {
-                      const dateKey = format(day, 'yyyy-MM-dd');
-                      const dayItems = itemsByDate.get(dateKey) || [];
-                      const isCurrentDay = isToday(day);
-                      const isPastDay = isBefore(day, new Date()) && !isCurrentDay;
-                      const sortedItems = [...dayItems].sort(
-                        (a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime()
-                      );
-
-                      return (
-                        <div key={dateKey} className="flex flex-col min-w-0">
-                          {/* Day Header */}
-                          <div
-                            className={cn(
-                              "border-b border-border/40 p-4 text-center md:sticky md:top-0 z-20 backdrop-blur-md",
-                              isCurrentDay ? "bg-primary/10" : isPastDay ? "bg-muted/30" : "bg-card/40"
-                            )}
-                          >
-                            <span className={cn("text-[10px] font-black uppercase tracking-widest block mb-0.5", isCurrentDay ? "text-primary" : "text-muted-foreground")}>
-                              {format(day, 'EEEE')}
-                            </span>
-                            <span className={cn(
-                              "inline-flex h-9 w-9 items-center justify-center rounded-full text-lg font-black transition-all",
-                              isCurrentDay ? "bg-primary text-primary-foreground shadow-lg" : "text-foreground"
-                            )}>
-                              {format(day, 'd')}
-                            </span>
-                            <span className="text-[10px] block text-muted-foreground font-semibold mt-1">
-                              {format(day, 'MMM')}
-                            </span>
-                          </div>
-
-                          {/* Day Items Stack */}
-                          <div className={cn(
-                            "flex-1 p-3 space-y-3 min-h-[120px] md:min-h-[380px] transition-colors",
-                            isCurrentDay ? "bg-primary/5" : isPastDay ? "bg-muted/10" : "bg-background/10"
-                          )}>
-                            {sortedItems.length > 0 ? (
-                              sortedItems.map((item) => (
-                                <div
-                                  key={`${item.type}-${item.id}`}
-                                  role="button"
-                                  tabIndex={0}
-                                  aria-label={`View details for ${item.title}`}
-                                  onClick={() => setSelectedItem({ id: item.id, type: item.type })}
-                                  onKeyDown={activateOnKey(() =>
-                                    setSelectedItem({ id: item.id, type: item.type }),
-                                  )}
-                                  className={cn(
-                                    "group relative flex items-center gap-3 rounded-xl border border-border/50 bg-card p-2.5 transition-all duration-300 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                                    item.isFollowed && "ring-1 ring-primary/40"
-                                  )}
-                                >
-                                  {/* Card Quick-Action Overlay */}
-                                  <div className="absolute right-2 top-2 z-10 opacity-100 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100">
-                                    {item.type === 'movie' ? (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => handleWatchlistToggle(e, item)}
-                                        aria-label={
-                                          watchlistMovieIds.has(item.id)
-                                            ? t("actions.removeFromWatchlistTitle", "Remove {{title}} from watchlist", { title: item.title })
-                                            : t("actions.addToWatchlistTitle", "Add {{title}} to watchlist", { title: item.title })
-                                        }
-                                        className={cn(
-                                          "flex h-11 w-11 items-center justify-center rounded-full shadow-md backdrop-blur border text-white transition",
-                                          watchlistMovieIds.has(item.id)
-                                            ? "bg-destructive border-destructive/20 hover:bg-destructive/80"
-                                            : "bg-primary border-primary/20 hover:bg-primary/80"
-                                        )}
-                                      >
-                                        {watchlistMovieIds.has(item.id) ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                                      </button>
-                                    ) : (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => handleFollowToggle(e, item)}
-                                        aria-label={
-                                          followedShowIds.has(item.id)
-                                            ? t("calendar.unfollowTitle", "Unfollow {{title}}", { title: item.title })
-                                            : t("calendar.followTitle", "Follow {{title}}", { title: item.title })
-                                        }
-                                        className={cn(
-                                          "flex h-11 w-11 items-center justify-center rounded-full shadow-md backdrop-blur border text-white transition",
-                                          followedShowIds.has(item.id)
-                                            ? "bg-destructive border-destructive/20 hover:bg-destructive/80"
-                                            : "bg-amber-500 border-amber-500/20 hover:bg-amber-500/80"
-                                        )}
-                                      >
-                                        <Star className={cn("h-4 w-4", followedShowIds.has(item.id) && "fill-current")} />
-                                      </button>
-                                    )}
-                                  </div>
-
-                                  <div className="relative aspect-[2/3] w-12 shrink-0 overflow-hidden rounded-lg border border-border/40">
-                                    <Image
-                                      src={getImageUrl(item.posterPath, 'w154')}
-                                      alt=""
-                                      width={154}
-                                      height={231}
-                                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                      loading="lazy"
-                                      showSkeleton
-                                    />
-                                    {item.voteAverage && item.voteAverage > 0 && (
-                                      <div className="absolute bottom-0.5 right-0.5 flex h-4 items-center justify-center rounded bg-black/80 px-1 text-[8px] font-black text-yellow-500">
-                                        {item.voteAverage.toFixed(1)}
-                                      </div>
-                                    )}
-                                  </div>
-                                  <div className="min-w-0 flex-1 space-y-1">
-                                    <div className="flex items-center gap-1.5">
-                                      <Badge className={cn(
-                                        "px-1 py-0 text-[8px] font-bold border-0 leading-none",
-                                        item.type === 'movie' ? "bg-primary text-primary-foreground" : "bg-amber-500 text-black"
-                                      )}>
-                                        {item.type === 'movie' ? 'Movie' : 'TV'}
-                                      </Badge>
-                                      {item.isFollowed && (
-                                        <Star className="h-3 w-3 fill-primary text-primary" />
-                                      )}
-                                    </div>
-                                    <h4 className="truncate text-xs font-bold leading-tight group-hover:text-primary transition-colors">
-                                      {item.title}
-                                    </h4>
-                                    {item.type === 'tv' && item.seasonNumber && (
-                                      <p className="text-[10px] text-muted-foreground">
-                                        S{item.seasonNumber} E{item.episodeNumber}
-                                      </p>
-                                    )}
-                                    <p className="truncate text-[9px] text-muted-foreground">
-                                      {item.network}
-                                    </p>
-                                  </div>
-                                </div>
-                              ))
-                            ) : (
-                              <div className="flex h-full flex-col items-center justify-center py-12 text-center opacity-30">
-                                <CalendarIcon className="w-8 h-8 text-muted-foreground/30 mb-2" />
-                                <p className="text-[10px] font-bold text-muted-foreground">No releases</p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                <CalendarWeekView
+                  weekDays={weekDays}
+                  itemsByDate={itemsByDate}
+                  setSelectedItem={setSelectedItem}
+                  watchlistMovieIds={watchlistMovieIds}
+                  followedShowIds={followedShowIds}
+                  handleWatchlistToggle={handleWatchlistToggle}
+                  handleFollowToggle={handleFollowToggle}
+                />
               )}
 
               {/* ────────────────── Month View ────────────────── */}
               {viewMode === 'month' && activeRangeItemsCount > 0 && (
-                <div className="ct-panel overflow-hidden rounded-3xl border border-border/40 bg-card/30">
-                  {/* Grid Headers */}
-                  <div className="grid grid-cols-7 border-b border-border/40 text-center bg-card/60 py-3 font-bold text-xs text-muted-foreground">
-                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-                      <div key={d}>{d}</div>
-                    ))}
-                  </div>
-
-                  {/* Grid cells */}
-                  <div className="grid grid-cols-7 divide-y divide-x divide-border/40">
-                    {monthDays.map((day) => {
-                      const dateKey = format(day, 'yyyy-MM-dd');
-                      const dayItems = itemsByDate.get(dateKey) || [];
-                      const isCurrentDay = isToday(day);
-                      const isCurrentMonth = isSameMonth(day, currentDate);
-
-                      return (
-                        <div
-                          key={dateKey}
-                          className={cn(
-                            "min-h-[85px] sm:min-h-[120px] p-2 flex flex-col justify-between border-b border-r border-border/40 transition-all hover:bg-muted/5 relative",
-                            !isCurrentMonth && "opacity-30 bg-muted/5",
-                            isCurrentDay && "bg-primary/5 ring-1 ring-primary/20"
-                          )}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span
-                              className={cn(
-                                "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-black",
-                                isCurrentDay && "bg-primary text-primary-foreground shadow-sm"
-                              )}
-                            >
-                              {format(day, 'd')}
-                            </span>
-                            {dayItems.length > 0 && (
-                              <span className="text-[9px] text-muted-foreground font-black hidden sm:inline">
-                                {dayItems.length} {dayItems.length === 1 ? 'release' : 'releases'}
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="mt-1 flex-1 flex flex-col justify-end space-y-1">
-                            {/* Desktop: show up to 2 items list */}
-                            <div className="hidden sm:block space-y-1">
-                              {dayItems.slice(0, 2).map((item) => (
-                                <button
-                                  key={`${item.type}-${item.id}`}
-                                  onClick={() => setSelectedItem({ id: item.id, type: item.type })}
-                                  className={cn(
-                                    "w-full text-left truncate text-[10px] font-semibold px-1.5 py-0.5 rounded border flex items-center gap-1 transition",
-                                    item.type === 'movie'
-                                      ? "bg-primary/10 border-primary/20 text-primary hover:bg-primary/15"
-                                      : "bg-amber-500/10 border-amber-500/20 text-amber-500 hover:bg-amber-500/15"
-                                  )}
-                                >
-                                  {item.type === 'movie' ? <Film className="h-2.5 w-2.5 shrink-0" /> : <Tv className="h-2.5 w-2.5 shrink-0" />}
-                                  <span className="truncate">{item.title}</span>
-                                </button>
-                              ))}
-                              {dayItems.length > 2 && (
-                                <button
-                                  onClick={() => {
-                                    setDayModalItems(dayItems);
-                                    setDayModalDate(day);
-                                  }}
-                                  className="w-full text-center text-[9px] font-bold text-muted-foreground hover:text-foreground py-0.5 bg-muted/20 rounded border border-border/40"
-                                >
-                                  + {dayItems.length - 2} more
-                                </button>
-                              )}
-                            </div>
-
-                            {/* Mobile: mini dots */}
-                            <div className="flex sm:hidden gap-1 justify-center mt-1">
-                              {dayItems.slice(0, 4).map((item, idx) => (
-                                <div
-                                  key={idx}
-                                  className={cn(
-                                    "h-1.5 w-1.5 rounded-full",
-                                    item.type === 'movie' ? "bg-primary" : "bg-amber-500"
-                                  )}
-                                />
-                              ))}
-                              {dayItems.length > 4 && (
-                                <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                <CalendarMonthView
+                  monthDays={monthDays}
+                  itemsByDate={itemsByDate}
+                  currentDate={currentDate}
+                  setSelectedItem={setSelectedItem}
+                  setDayModalItems={setDayModalItems}
+                  setDayModalDate={setDayModalDate}
+                />
               )}
 
               {/* ────────────────── Agenda View ────────────────── */}
               {viewMode === 'agenda' && activeRangeItemsCount > 0 && (
-                <div className="space-y-6 max-w-4xl mx-auto">
-                  {(calendarRange === 'month' ? monthDays : weekDays).map((day) => {
-                    const dateKey = format(day, 'yyyy-MM-dd');
-                    const dayItems = itemsByDate.get(dateKey) || [];
-                    if (dayItems.length === 0) return null;
-
-                    const isCurrentDay = isToday(day);
-
-                    return (
-                      <div key={dateKey} className="relative pl-6 md:pl-28 group">
-                        
-                        {/* Desktop Left-Sticky Date Panel */}
-                        <div className="hidden md:block absolute left-0 top-1.5 text-right w-20">
-                          <span className={cn("text-xs font-black uppercase tracking-wider block", isCurrentDay ? "text-primary animate-pulse" : "text-muted-foreground")}>
-                            {format(day, 'EEE')}
-                          </span>
-                          <span className={cn(
-                            "inline-flex h-9 w-9 items-center justify-center rounded-full text-lg font-black mt-1",
-                            isCurrentDay ? "bg-primary text-primary-foreground shadow-lg" : "text-foreground/90"
-                          )}>
-                            {format(day, 'd')}
-                          </span>
-                          <span className="text-[10px] block text-muted-foreground/60 font-semibold mt-1">
-                            {format(day, 'MMM')}
-                          </span>
-                        </div>
-
-                        {/* Timeline Connector Line */}
-                        <div className="absolute left-3 md:left-[96px] top-4 bottom-0 w-0.5 bg-border/40 group-last:bg-transparent" />
-                        <div className={cn(
-                          "absolute left-2.5 md:left-[94px] top-1.5 h-2 w-2 rounded-full border-2",
-                          isCurrentDay ? "bg-primary border-primary" : "bg-muted-foreground/30 border-muted-foreground/20"
-                        )} />
-
-                        {/* Mobile Date Header */}
-                        <div className="flex md:hidden items-center gap-2 mb-3">
-                          <span className={cn("text-sm font-bold uppercase", isCurrentDay ? "text-primary" : "text-foreground")}>
-                            {format(day, 'EEEE, MMM d')}
-                          </span>
-                          {isCurrentDay && <Badge className="bg-primary text-primary-foreground text-[8px] font-bold">Today</Badge>}
-                        </div>
-
-                        {/* Wide Releases Cards */}
-                        <div className="space-y-4">
-                          {dayItems.map((item) => (
-                            <div
-                              key={`${item.type}-${item.id}`}
-                              role="button"
-                              tabIndex={0}
-                              aria-label={`View details for ${item.title}`}
-                              onClick={() => setSelectedItem({ id: item.id, type: item.type })}
-                              onKeyDown={activateOnKey(() =>
-                                setSelectedItem({ id: item.id, type: item.type }),
-                              )}
-                              className={cn(
-                                "group relative overflow-hidden rounded-2xl border border-border/50 bg-card p-4 transition-all duration-300 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer flex flex-col sm:flex-row gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                                item.isFollowed && "ring-1 ring-primary/40"
-                              )}
-                            >
-                              {/* Backdrop backdrop-image panel */}
-                              {item.backdropPath && (
-                                <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-[0.05] overflow-hidden pointer-events-none">
-                                  <img
-                                    src={getBackdropUrl(item.backdropPath, 'w300') ?? undefined}
-                                    alt=""
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="h-full w-full object-cover"
-                                  />
-                                </div>
-                              )}
-
-                              <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-xl border border-border/40 shadow-sm">
-                                <Image
-                                  src={getImageUrl(item.posterPath, 'w185')}
-                                  alt=""
-                                  width={185}
-                                  height={278}
-                                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                                />
-                              </div>
-
-                              <div className="flex-1 space-y-2 min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <Badge className={item.type === 'movie' ? "bg-primary" : "bg-amber-500 text-black"}>
-                                    {item.type === 'movie' ? 'Movie' : 'TV Series'}
-                                  </Badge>
-                                  {item.voteAverage && item.voteAverage > 0 && (
-                                    <span className="flex items-center gap-1 text-xs font-bold text-yellow-500">
-                                      <Star className="h-3 w-3 fill-current" />
-                                      {item.voteAverage.toFixed(1)}
-                                    </span>
-                                  )}
-                                  <span className="text-xs text-muted-foreground">
-                                    {item.network}
-                                  </span>
-                                </div>
-
-                                <h3 className="text-lg font-black tracking-tight text-foreground group-hover:text-primary transition-colors truncate">
-                                  {item.title}
-                                </h3>
-
-                                {item.type === 'tv' && item.seasonNumber && (
-                                  <p className="text-xs font-bold text-muted-foreground/80">
-                                    Season {item.seasonNumber} • Episode {item.episodeNumber}
-                                  </p>
-                                )}
-
-                                <p className="text-xs text-muted-foreground/90 line-clamp-2 leading-relaxed max-w-2xl pr-4">
-                                  {item.overview || 'Overview details not available.'}
-                                </p>
-                              </div>
-
-                              {/* Card Actions Panel */}
-                              <div className="flex sm:flex-col items-center justify-end gap-2 shrink-0">
-                                {item.type === 'movie' ? (
-                                  <Button
-                                    variant={watchlistMovieIds.has(item.id) ? 'destructive' : 'secondary'}
-                                    size="sm"
-                                    onClick={(e) => handleWatchlistToggle(e, item)}
-                                    className="rounded-full w-full sm:w-auto"
-                                  >
-                                    {watchlistMovieIds.has(item.id) ? 'Remove' : 'Watchlist'}
-                                  </Button>
-                                ) : (
-                                  <Button
-                                    variant={followedShowIds.has(item.id) ? 'destructive' : 'secondary'}
-                                    size="sm"
-                                    onClick={(e) => handleFollowToggle(e, item)}
-                                    className="rounded-full w-full sm:w-auto"
-                                  >
-                                    {followedShowIds.has(item.id) ? 'Unfollow' : 'Follow'}
-                                  </Button>
-                                )}
-                              </div>
-
-                            </div>
-                          ))}
-                        </div>
-
-                      </div>
-                    );
-                  })}
-                </div>
+                <CalendarAgendaView
+                  calendarRange={calendarRange}
+                  monthDays={monthDays}
+                  weekDays={weekDays}
+                  itemsByDate={itemsByDate}
+                  setSelectedItem={setSelectedItem}
+                  watchlistMovieIds={watchlistMovieIds}
+                  followedShowIds={followedShowIds}
+                  handleWatchlistToggle={handleWatchlistToggle}
+                  handleFollowToggle={handleFollowToggle}
+                />
               )}
             </>
           )}
@@ -1326,45 +934,12 @@ export default function Calendar() {
       </div>
 
       {/* ────────────────── Day Releases Popover Modal ────────────────── */}
-      <Dialog open={!!dayModalItems} onOpenChange={(open) => { if (!open) setDayModalItems(null); }}>
-        <DialogContent className="max-w-md rounded-2xl border border-border/50 bg-card/95 p-6 shadow-2xl backdrop-blur-md">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-black tracking-tight text-foreground">
-              Releases on {dayModalDate && format(dayModalDate, 'MMMM d, yyyy')}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="mt-4 space-y-3 max-h-[350px] overflow-y-auto pr-1">
-            {dayModalItems?.map((item) => (
-              <div
-                key={`${item.type}-${item.id}`}
-                role="button"
-                tabIndex={0}
-                aria-label={`View details for ${item.title}`}
-                onClick={() => {
-                  setDayModalItems(null);
-                  setSelectedItem({ id: item.id, type: item.type });
-                }}
-                onKeyDown={activateOnKey(() => {
-                  setDayModalItems(null);
-                  setSelectedItem({ id: item.id, type: item.type });
-                })}
-                className="flex items-center gap-3 rounded-xl border border-border/50 bg-muted/20 p-2 hover:bg-muted/40 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <div className="relative aspect-[2/3] w-10 overflow-hidden rounded-lg border border-border/40">
-                  <img src={getImageUrl(item.posterPath, 'w92')} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h4 className="truncate text-sm font-bold text-foreground">{item.title}</h4>
-                  <p className="text-xs text-muted-foreground">{item.network}</p>
-                </div>
-                <Badge className={item.type === 'movie' ? "bg-primary" : "bg-amber-500 text-black"}>
-                  {item.type === 'movie' ? 'Movie' : 'TV'}
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <CalendarDayDialog
+        dayModalItems={dayModalItems}
+        dayModalDate={dayModalDate}
+        setDayModalItems={setDayModalItems}
+        setSelectedItem={setSelectedItem}
+      />
 
       {/* ────────────────── Active Item Details Modal ────────────────── */}
       <Dialog open={!!selectedItem} onOpenChange={(open) => { if (!open) setSelectedItem(null); }}>
