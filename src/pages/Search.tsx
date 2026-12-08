@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef, type FormEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   Search as SearchIcon,
@@ -9,8 +8,6 @@ import {
   SlidersHorizontal,
   X,
   TrendingUp,
-  Check,
-  ChevronDown,
 } from "lucide-react";
 import SEO from "@/components/SEO";
 import {
@@ -24,11 +21,6 @@ import {
   DrawerFooter,
 } from "@/components/ui/drawer";
 import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
-import {
   searchCatalogTitles,
   getMovieGenres,
   getTVGenres,
@@ -36,25 +28,10 @@ import {
   discoverTV,
   getTrending,
 } from "@/services/tmdb";
-import { Media } from "@/types/media";
 import { LoadMoreMediaGrid } from "@/components/MediaGrid";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Checkbox } from "@/components/ui/checkbox";
 import { MediaType, Genre } from "@/types/media";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useContentPolicy } from "@/contexts/content-policy-context";
@@ -66,9 +43,7 @@ import {
   toBreadcrumbJsonLd,
   toFaqJsonLd,
 } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 import { useLoadingTimeout } from "@/hooks/useLoadingTimeout";
-import { safeT } from "@/lib/i18n";
 import { getSearchHistory, type SearchHistoryItem } from "@/lib/searchHistory";
 import {
   combineDiscoverResponses,
@@ -76,358 +51,29 @@ import {
   type PagedDiscoverMedia,
 } from "@/lib/discoverResults";
 import { createLogger } from "@/lib/logger";
+import { SearchFiltersPanel } from "@/components/search/SearchFiltersPanel";
+import { SearchActiveFilterPills } from "@/components/search/SearchActiveFilterPills";
+import { SearchRecentSearches } from "@/components/search/SearchRecentSearches";
+import {
+  COUNTRIES,
+  LANGUAGES,
+  RUNTIMES,
+  STREAMING_SERVICES,
+  dedupeMedia,
+  getDiscoverSort,
+  getMediaCountries,
+  getMediaYear,
+  normalizeSortBy,
+  parseMultiValue,
+  serializeMultiValue,
+  sortClientResults,
+  type SearchSortOption,
+} from "@/components/search/searchFilters";
 
-const LANGUAGES = [
-  { code: "en", key: "search.langOptions.english", fallback: "English" },
-  { code: "es", key: "search.langOptions.spanish", fallback: "Spanish" },
-  { code: "fr", key: "search.langOptions.french", fallback: "French" },
-  { code: "de", key: "search.langOptions.german", fallback: "German" },
-  { code: "it", key: "search.langOptions.italian", fallback: "Italian" },
-  { code: "pt", key: "search.langOptions.portuguese", fallback: "Portuguese" },
-  { code: "ja", key: "search.langOptions.japanese", fallback: "Japanese" },
-  { code: "ko", key: "search.langOptions.korean", fallback: "Korean" },
-  { code: "zh", key: "search.langOptions.chinese", fallback: "Chinese" },
-  { code: "ar", key: "search.langOptions.arabic", fallback: "Arabic" },
-  { code: "hi", key: "search.langOptions.hindi", fallback: "Hindi" },
-  { code: "tr", key: "search.langOptions.turkish", fallback: "Turkish" },
-  { code: "ru", key: "search.langOptions.russian", fallback: "Russian" },
-];
-
-// Country options (TMDB ISO 3166-1 country codes)
-const COUNTRIES: MultiSelectOption[] = [
-  { id: "AR", label: "Argentina" },
-  { id: "AU", label: "Australia" },
-  { id: "BE", label: "Belgium" },
-  { id: "BR", label: "Brazil" },
-  { id: "CA", label: "Canada" },
-  { id: "CN", label: "China" },
-  { id: "DK", label: "Denmark" },
-  { id: "FR", label: "France" },
-  { id: "DE", label: "Germany" },
-  { id: "HK", label: "Hong Kong" },
-  { id: "IN", label: "India" },
-  { id: "IE", label: "Ireland" },
-  { id: "IT", label: "Italy" },
-  { id: "JP", label: "Japan" },
-  { id: "MX", label: "Mexico" },
-  { id: "NL", label: "Netherlands" },
-  { id: "NZ", label: "New Zealand" },
-  { id: "NO", label: "Norway" },
-  { id: "KR", label: "South Korea" },
-  { id: "ES", label: "Spain" },
-  { id: "SE", label: "Sweden" },
-  { id: "TW", label: "Taiwan" },
-  { id: "TR", label: "Turkey" },
-  { id: "GB", label: "United Kingdom" },
-  { id: "US", label: "United States" },
-];
-
-// Runtime options
-const RUNTIMES = [
-  {
-    id: "short",
-    key: "search.runtimeOptions.short",
-    fallback: "Quick Watch (< 90 min)",
-    gte: "0",
-    lte: "90",
-  },
-  {
-    id: "medium",
-    key: "search.runtimeOptions.medium",
-    fallback: "Standard (90-120 min)",
-    gte: "90",
-    lte: "120",
-  },
-  {
-    id: "long",
-    key: "search.runtimeOptions.long",
-    fallback: "Epic (2h+)",
-    gte: "120",
-    lte: "500",
-  },
-];
-
-// Streaming services (common provider IDs)
-const STREAMING_SERVICES = [
-  { id: "8",    key: "search.streamingOptions.netflix",      fallback: "Netflix",     logo: "t2yyOgLhmQRz6xQs8eoxSRCCGnj.jpg" },
-  { id: "9",    key: "search.streamingOptions.amazonPrime",  fallback: "Amazon Prime",logo: "ifhbNuuVnlwYy5oXA5VIb2YR8AZ.jpg" },
-  { id: "337",  key: "search.streamingOptions.disneyPlus",  fallback: "Disney+",     logo: "7rwgEs15tFwyR9NPzi8FMC6odC9e.jpg" },
-  { id: "1899", key: "search.streamingOptions.max",          fallback: "Max",         logo: "Ajqn9O2dF6MERf7Z4mTWuDFjEJR.jpg" },
-  { id: "15",   key: "search.streamingOptions.hulu",         fallback: "Hulu",        logo: "zxrVdFjIjLqkfnwyghnveA7fAfk.jpg" },
-  { id: "350",  key: "search.streamingOptions.appleTv",      fallback: "Apple TV+",  logo: "6uhKBfmtzFqOcLousHwZuzcrScK.jpg" },
-  { id: "531",  key: "search.streamingOptions.paramount",    fallback: "Paramount+", logo: "fi83B1oztoS47xxcemFdPHqDL9K.jpg" },
-  { id: "387",  key: "search.streamingOptions.peacock",      fallback: "Peacock",    logo: "8VCV78prwd9IPHfl8O6OlmKrmq7.jpg" },
-];
-
-const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 50 }, (_, i) =>
-  (currentYear - i).toString(),
-);
 
 const PENDING_SEARCH_QUERY_KEY = "cinetrekker_pending_search_query";
 const logger = createLogger("search");
 
-type SearchSortOption =
-  | "popularity.desc"
-  | "vote_average.desc"
-  | "primary_release_date.desc"
-  | "original_title.asc";
-
-const ALLOWED_SORTS = new Set<SearchSortOption>([
-  "popularity.desc",
-  "vote_average.desc",
-  "primary_release_date.desc",
-  "original_title.asc",
-]);
-
-function normalizeSortBy(value: string): SearchSortOption {
-  const normalized = value.trim().toLowerCase();
-
-  // Backward compatibility for legacy sort aliases used in older links.
-  const aliases: Record<string, SearchSortOption> = {
-    popularity: "popularity.desc",
-    top_rated: "vote_average.desc",
-    rating: "vote_average.desc",
-    newest: "primary_release_date.desc",
-    latest: "primary_release_date.desc",
-    title_asc: "original_title.asc",
-  };
-
-  if (normalized in aliases) {
-    return aliases[normalized];
-  }
-
-  return ALLOWED_SORTS.has(normalized as SearchSortOption)
-    ? (normalized as SearchSortOption)
-    : "popularity.desc";
-}
-
-function getMediaYear(item: Media): string {
-  const date = item.release_date || item.first_air_date;
-  return typeof date === "string" && date.length >= 4 ? date.slice(0, 4) : "";
-}
-
-function getMediaCountries(item: Media): string[] {
-  return Array.from(
-    new Set([
-      ...(item.origin_country ?? []),
-      ...(item.production_countries?.map((country) => country.iso_3166_1) ?? []),
-    ]),
-  );
-}
-
-function getMediaDateValue(item: Media): number {
-  return new Date(
-    item.release_date || item.first_air_date || "1900-01-01",
-  ).getTime();
-}
-
-function sortClientResults(items: Media[], sortBy: SearchSortOption): Media[] {
-  const sorted = [...items];
-
-  switch (sortBy) {
-    case "vote_average.desc":
-      sorted.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
-      break;
-    case "primary_release_date.desc":
-      sorted.sort((a, b) => getMediaDateValue(b) - getMediaDateValue(a));
-      break;
-    case "original_title.asc":
-      sorted.sort((a, b) =>
-        (a.title || a.name || "").localeCompare(
-          b.title || b.name || "",
-          undefined,
-          { sensitivity: "base" },
-        ),
-      );
-      break;
-    case "popularity.desc":
-    default:
-      sorted.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
-      break;
-  }
-
-  return sorted;
-}
-
-function getDiscoverSort(
-  sortBy: SearchSortOption,
-  mediaType: "movie" | "tv",
-): string {
-  if (sortBy === "primary_release_date.desc") {
-    return mediaType === "tv"
-      ? "first_air_date.desc"
-      : "primary_release_date.desc";
-  }
-  if (sortBy === "original_title.asc") {
-    return mediaType === "tv" ? "name.asc" : "original_title.asc";
-  }
-  return sortBy;
-}
-
-type MultiSelectOption = {
-  id: string;
-  label: string;
-  logo?: string;
-};
-
-function parseMultiValue(value: string | null): string[] {
-  if (!value) return [];
-  return Array.from(
-    new Set(
-      value
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean),
-    ),
-  );
-}
-
-function serializeMultiValue(values: string[]): string {
-  return values.join(",");
-}
-
-function toggleMultiValue(values: string[], value: string): string[] {
-  return values.includes(value)
-    ? values.filter((item) => item !== value)
-    : [...values, value];
-}
-
-function dedupeMedia(items: Media[]): Media[] {
-  const seen = new Set<string>();
-  return items.filter((item) => {
-    const mediaType = item.media_type || ("title" in item ? "movie" : "tv");
-    const key = `${mediaType}-${item.id}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-function SearchMultiSelect({
-  label,
-  options,
-  selectedValues,
-  onChange,
-  allLabel,
-  t,
-}: {
-  label: string;
-  options: MultiSelectOption[];
-  selectedValues: string[];
-  onChange: (values: string[]) => void;
-  allLabel: string;
-  t: TFunction;
-}) {
-  const selectedLabels = options
-    .filter((option) => selectedValues.includes(option.id))
-    .map((option) => option.label);
-
-  const summary =
-    selectedLabels.length === 0
-      ? allLabel
-      : selectedLabels.length <= 2
-        ? selectedLabels.join(", ")
-        : `${selectedLabels.slice(0, 2).join(", ")} +${selectedLabels.length - 2}`;
-
-  return (
-    <div className="space-y-1">
-      <label className="text-xs font-medium text-muted-foreground">{label}</label>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full justify-between bg-background/50 px-3 font-normal"
-            aria-label={t("search.openMultiSelect", "Choose {{label}} filters", { label })}
-          >
-            {selectedValues.length > 0 ? (
-              <span className="flex items-center gap-1.5 flex-wrap">
-                {options
-                  .filter(o => selectedValues.includes(o.id))
-                  .slice(0, 3)
-                  .map(o => o.logo ? (
-                    <img
-                      key={o.id}
-                      src={`https://image.tmdb.org/t/p/w45/${o.logo}`}
-                      alt={o.label}
-                      className="h-5 w-5 rounded-sm object-cover"
-                    />
-                  ) : (
-                    <span key={o.id} className="text-xs">{o.label}</span>
-                  ))}
-                {selectedValues.length > 3 && <span className="text-xs text-muted-foreground">+{selectedValues.length - 3}</span>}
-              </span>
-            ) : (
-              <span className="truncate text-left text-muted-foreground">{summary}</span>
-            )}
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-[min(20rem,calc(100vw-2rem))] p-0">
-          <div className="border-b border-border/60 px-4 py-3">
-            <p className="text-sm font-semibold text-foreground">{label}</p>
-            <p className="text-xs text-muted-foreground">
-              {t("search.multiSelectHint", "Select one or more options.")}
-            </p>
-          </div>
-          <div className="max-h-72 space-y-1 overflow-y-auto p-2">
-            <button
-              type="button"
-              onClick={() => onChange([])}
-              aria-pressed={selectedValues.length === 0}
-              className={cn(
-                "flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
-                selectedValues.length === 0 ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
-              )}
-            >
-              <div className="flex h-4 w-4 items-center justify-center rounded border border-border">
-                {selectedValues.length === 0 && <Check className="h-3 w-3" />}
-              </div>
-              <span>{allLabel}</span>
-            </button>
-            {options.map((option) => {
-              const checked = selectedValues.includes(option.id);
-              return (
-                <label
-                  key={option.id}
-                  className={cn(
-                    "flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                    checked ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
-                  )}
-                >
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={() =>
-                      onChange(toggleMultiValue(selectedValues, option.id))
-                    }
-                    aria-label={
-                      checked
-                        ? t("search.removeOptionAria", "Remove {{label}}", {
-                            label: option.label,
-                          })
-                        : t("search.selectOptionAria", "Select {{label}}", {
-                            label: option.label,
-                          })
-                    }
-                  />
-                  {option.logo ? (
-                    <img
-                      src={`https://image.tmdb.org/t/p/w45/${option.logo}`}
-                      alt={option.label}
-                      className="h-6 w-6 rounded-md object-cover flex-shrink-0"
-                    />
-                  ) : null}
-                  <span className="flex-1">{option.label}</span>
-                </label>
-              );
-            })}
-          </div>
-        </PopoverContent>
-      </Popover>
-    </div>
-  );
-}
 
 export default function Search() {
   const { t, i18n } = useTranslation();
@@ -1088,176 +734,37 @@ export default function Search() {
   // Card click navigates via the card's Link; quick preview removed
 
   // Filters markup shared by the desktop panel and the mobile drawer.
-  // NOTE: this is a plain JSX *element*, not a `() => (...)` component. Defining a
+  // NOTE: this is a plain JSX *element* of a module-level component, not a `() => (...)` component. Defining a
   // component inside render gives it a new function identity on every keystroke
   // (setQuery re-renders Search), which made React unmount/remount the whole
   // filter subtree — closing open dropdowns and dropping focus. An element keeps
   // stable child types, so React reconciles it in place.
   const filtersContent = (
-    <>
-      <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-primary" />
-            <span className="font-semibold">{safeT(t, "search.filters", "Filters")}</span>
-          {activeFiltersCount > 0 && (
-            <Badge
-              variant="secondary"
-              className="ml-2 bg-primary/10 text-primary border-0"
-            >
-              {activeFiltersCount} {t("search.active")}
-            </Badge>
-          )}
-        </div>
-        {activeFiltersCount > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearFilters}
-            className="text-muted-foreground md:hover:text-primary active:text-primary focus-visible:text-primary"
-          >
-            <X className="w-4 h-4 mr-1" />
-            {t("search.clearFilters")}
-          </Button>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6">
-        {/* Type Filter */}
-        <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">
-            {t("filters.type")}
-          </label>
-          <Select
-            value={mediaTypeFilter}
-            onValueChange={(v) => setMediaTypeFilter(v as MediaType)}
-          >
-            <SelectTrigger className="bg-background/50">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("common.all")}</SelectItem>
-              <SelectItem value="movie">{t("common.movies")}</SelectItem>
-              <SelectItem value="tv">{t("common.tvShows")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Genre Filter */}
-        <SearchMultiSelect
-          label={t("filters.genre")}
-          options={genreOptions}
-          selectedValues={genreFilters}
-          onChange={setGenreFilters}
-          allLabel={t("common.all")}
-          t={t}
-        />
-
-        {/* Runtime Filter */}
-        <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">
-            {t("filters.runtime") || "Runtime"}
-          </label>
-          <Select
-            value={runtimeFilter || "__all__"}
-            onValueChange={(v) => setRuntimeFilter(v === "__all__" ? "" : v)}
-          >
-            <SelectTrigger className="bg-background/50">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__">{t("common.all")}</SelectItem>
-              {RUNTIMES.map((runtime) => (
-                <SelectItem key={runtime.id} value={runtime.id}>
-                  {t(runtime.key, runtime.fallback)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Streaming Service Filter */}
-        <SearchMultiSelect
-          label={t("filters.streaming") || "Streaming"}
-          options={streamingOptions}
-          selectedValues={streamingFilters}
-          onChange={setStreamingFilters}
-          allLabel={t("common.all")}
-          t={t}
-        />
-
-        {/* Year Filter */}
-        <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">
-            {t("filters.year")}
-          </label>
-          <Select
-            value={yearFilter || "__all__"}
-            onValueChange={(v) => setYearFilter(v === "__all__" ? "" : v)}
-          >
-            <SelectTrigger className="bg-background/50">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__">{t("common.all")}</SelectItem>
-              {YEARS.map((year) => (
-                <SelectItem key={year} value={year}>
-                  {year}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Language Filter */}
-        <SearchMultiSelect
-          label={t("filters.language")}
-          options={languageOptions}
-          selectedValues={languageFilters}
-          onChange={setLanguageFilters}
-          allLabel={t("common.all")}
-          t={t}
-        />
-
-        {/* Country Filter */}
-        <SearchMultiSelect
-          label={t("filters.country", "Country")}
-          options={countryOptions}
-          selectedValues={countryFilters}
-          onChange={setCountryFilters}
-          allLabel={t("common.all")}
-          t={t}
-        />
-
-        {/* Sort */}
-        <div className="space-y-1 sm:col-span-1">
-          <label className="text-xs font-medium text-muted-foreground">
-            {t("filters.sort")}
-          </label>
-          <Select
-            value={sortBy}
-            onValueChange={(v) => setSortBy(normalizeSortBy(v))}
-          >
-            <SelectTrigger className="bg-background/50">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="popularity.desc">
-                {t("filters.sortOptions.popularity")}
-              </SelectItem>
-              <SelectItem value="vote_average.desc">
-                {t("filters.sortOptions.rating")}
-              </SelectItem>
-              <SelectItem value="primary_release_date.desc">
-                {t("filters.sortOptions.newest")}
-              </SelectItem>
-              <SelectItem value="original_title.asc">
-                {t("filters.sortOptions.title")}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-    </>
+    <SearchFiltersPanel
+      t={t}
+      activeFiltersCount={activeFiltersCount}
+      clearFilters={clearFilters}
+      mediaTypeFilter={mediaTypeFilter}
+      setMediaTypeFilter={setMediaTypeFilter}
+      genreOptions={genreOptions}
+      genreFilters={genreFilters}
+      setGenreFilters={setGenreFilters}
+      runtimeFilter={runtimeFilter}
+      setRuntimeFilter={setRuntimeFilter}
+      streamingOptions={streamingOptions}
+      streamingFilters={streamingFilters}
+      setStreamingFilters={setStreamingFilters}
+      yearFilter={yearFilter}
+      setYearFilter={setYearFilter}
+      languageOptions={languageOptions}
+      languageFilters={languageFilters}
+      setLanguageFilters={setLanguageFilters}
+      countryOptions={countryOptions}
+      countryFilters={countryFilters}
+      setCountryFilters={setCountryFilters}
+      sortBy={sortBy}
+      setSortBy={setSortBy}
+    />
   );
 
   return (
@@ -1481,55 +988,18 @@ export default function Search() {
         </p>
       </div>
 
-      {activeFilterPills.length > 0 ? (
-        <div className="mb-5 flex flex-wrap items-center gap-2">
-          {activeFilterPills.map((pill) => (
-            <button
-              key={pill.key}
-              type="button"
-              onClick={pill.clear}
-              aria-label={pill.ariaLabel}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-border/60 bg-card/70 px-3 py-2 text-sm text-foreground transition-colors hover:border-primary/30 hover:bg-accent/50"
-            >
-              <span>{pill.label}</span>
-              <X className="h-3.5 w-3.5 text-muted-foreground" />
-            </button>
-          ))}
-          <Button variant="ghost" size="sm" onClick={clearFilters}>
-            {t("search.clearFilters")}
-          </Button>
-        </div>
-      ) : null}
+      <SearchActiveFilterPills
+        pills={activeFilterPills}
+        clearFilters={clearFilters}
+        t={t}
+      />
 
       {!normalizedQuery && activeFiltersCount === 0 && recentSearches.length > 0 ? (
-        <div className="mb-6 rounded-[1.5rem] border border-border/60 bg-card/55 px-4 py-4 shadow-[0_14px_35px_rgba(0,0,0,0.12)] backdrop-blur-md">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                {t("search.recentSearches", "Recent Searches")}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t(
-                  "search.recentSearchesHint",
-                  "Jump back into something you were already exploring.",
-                )}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {recentSearches.map((item) => (
-                <button
-                  key={`${item.query}-${item.timestamp}`}
-                  type="button"
-                  onClick={() => setQuery(item.query)}
-                  aria-label={t("search.searchRecentQuery", "Search for {{query}}", { query: item.query })}
-                  className="rounded-full border border-border/60 bg-background/60 px-3 py-2 text-sm text-foreground transition-colors hover:border-primary/30 hover:bg-accent/50"
-                >
-                  {item.query}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <SearchRecentSearches
+          recentSearches={recentSearches}
+          setQuery={setQuery}
+          t={t}
+        />
       ) : null}
 
       {/* Results */}
