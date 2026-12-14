@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Add Android App Links association metadata at `public/.well-known/assetlinks.json` for `com.cinetrekker.android`, using the signer verified against the published v1.1.8 APK.
+
 ### Security
 - **AI recommendation endpoint (`api/recommend.js`)**: Require authenticated requests (`401` on missing/invalid Bearer token), enforce per-user and IP rate limits, validate language parameters, and enforce a 10-second OpenAI request timeout (`504` on abort).
 - **Distributed rate limiting (`api/_lib/requestSecurity.js`)**: Integrate Upstash Redis REST `INCR`/`PTTL` pipeline with safe in-memory fallback.

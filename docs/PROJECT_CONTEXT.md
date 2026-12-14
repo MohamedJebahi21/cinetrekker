@@ -1,7 +1,7 @@
 # CineTrekker Project Context & System Map
 
 > **Canonical Current-State Specification**  
-> *Last Updated: 2026-11-02*
+> *Last Updated: 2026-12-14*
 > This file describes the actual operational state, architecture, database schemas, business rules, design tokens, security boundaries, and navigation map for CineTrekker.
 
 ---
@@ -276,3 +276,9 @@ Defined in `tailwind.config.ts` and `src/index.css`:
 | **Routes & Page Loading** | `src/AppRoutes.tsx`, `src/App.tsx`, `src/components/ErrorBoundary.tsx` |
 | **Security & Rate Limiting** | `api/_lib/requestSecurity.js`, `api/_lib/supabaseAdmin.js`, `tests/security-api.test.mjs` |
 | **Internationalization (i18n)** | `src/i18n.ts`, `src/locales/`, `scripts/check-i18n-keys.mjs` |
+
+---
+
+## 10. Android App Links Association
+
+The site serves Android App Links association metadata at `public/.well-known/assetlinks.json` for `com.cinetrekker.android`. Keep its SHA-256 fingerprint aligned with the APK signing certificate used for direct releases. If Play App Signing is enabled, include its app-signing certificate fingerprint too and verify the association after deployment.
