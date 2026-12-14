@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.cinetrekker.android",
+      "sha256_cert_fingerprints": [
+        "EB:BC:B0:2C:0D:7D:CF:FF:F7:59:FC:56:DE:02:26:6C:5B:9C:7C:5A:49:7A:13:A0:00:6A:C7:C1:B0:43:45:1B"
+      ]
+    }
+  }
+]
