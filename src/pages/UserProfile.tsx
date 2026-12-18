@@ -116,7 +116,7 @@ function FavoritePosterCard({
           alt={title}
           width={185}
           height={278}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-full object-cover group-hover:brightness-110 transition-[filter] duration-300"
         />
       ) : (
         <div className="flex items-center justify-center h-full">
@@ -129,7 +129,7 @@ function FavoritePosterCard({
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {title && (
-        <p className="absolute bottom-0 left-0 right-0 px-2 py-2 text-[10px] font-medium text-white line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <p className="absolute bottom-0 left-0 right-0 px-2 py-2 text-xs font-medium text-white line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity">
           {title}
         </p>
       )}
@@ -146,7 +146,7 @@ function CommentActivityCard({ comment }: { comment: PublicComment }) {
       className="group block rounded-2xl border border-border/50 bg-card/60 p-4 hover:border-primary/30 hover:bg-card/80 transition-all"
     >
       <div className="flex items-center gap-2 mb-2">
-        <Badge variant="secondary" className="text-[10px] uppercase tracking-wide">
+        <Badge variant="secondary" className="text-xs uppercase tracking-wide">
           {comment.media_type === "movie" ? (
             <Film className="h-3 w-3 mr-1" />
           ) : (
@@ -161,7 +161,7 @@ function CommentActivityCard({ comment }: { comment: PublicComment }) {
               e.preventDefault();
               setRevealed((r) => !r);
             }}
-            className="flex items-center gap-1 text-[10px] text-amber-500 hover:text-amber-400 transition-colors"
+            className="flex items-center gap-1 text-xs text-amber-500 hover:text-amber-400 transition-colors"
           >
             {revealed ? (
               <EyeOff className="h-3 w-3" />
@@ -171,7 +171,7 @@ function CommentActivityCard({ comment }: { comment: PublicComment }) {
             Spoiler
           </button>
         )}
-        <span className="ml-auto text-[10px] text-muted-foreground">
+        <span className="ml-auto text-xs text-muted-foreground">
           {new Date(comment.created_at).toLocaleDateString(undefined, {
             month: "short",
             day: "numeric",
@@ -188,7 +188,7 @@ function CommentActivityCard({ comment }: { comment: PublicComment }) {
         {comment.content}
       </p>
       {comment.likes_count > 0 && (
-        <div className="flex items-center gap-1 mt-2 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
           <Star className="h-3 w-3 text-amber-400" />
           {comment.likes_count} {comment.likes_count === 1 ? "like" : "likes"}
         </div>
@@ -217,7 +217,7 @@ function ConnectionCard({ profile }: { profile: ConnectionProfile }) {
             {profile.bio}
           </p>
         )}
-        <p className="text-[10px] text-muted-foreground mt-0.5">
+        <p className="text-xs text-muted-foreground mt-0.5">
           {profile.followers_count} followers
         </p>
       </div>
@@ -354,7 +354,7 @@ export default function UserProfile() {
               <EyeOff className="h-7 w-7" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight">{displayName}</h1>
-            <Badge variant="secondary" className="mt-3 text-[10px] uppercase tracking-[0.12em]">
+            <Badge variant="secondary" className="mt-3 text-xs uppercase tracking-wider">
               Private profile
             </Badge>
             <p className="mx-auto mt-5 max-w-sm text-sm leading-6 text-muted-foreground">
@@ -420,7 +420,7 @@ export default function UserProfile() {
                   {displayName}
                 </h1>
                 {resolvedProfile.is_public && (
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-xs">
                     Public
                   </Badge>
                 )}

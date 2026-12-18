@@ -70,7 +70,7 @@ function NotificationBellComponent() {
       variant="ghost"
       size="icon"
       className={cn(
-        "relative !h-11 !min-h-11 !w-11 !min-w-11 overflow-visible rounded-full border border-border/40 bg-foreground/5 text-foreground/90 backdrop-blur transition-all duration-200 hover:bg-foreground/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/50 md:!h-9 md:!min-h-9 md:!w-9 md:!min-w-9",
+        "relative !h-11 !min-h-11 !w-11 !min-w-11 overflow-visible rounded-full border border-border/40 bg-foreground/5 text-foreground/90 transition-all duration-200 hover:bg-foreground/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/50 md:!h-9 md:!min-h-9 md:!w-9 md:!min-w-9",
         unreadCount > 0 && "border-primary/30 bg-primary/10 text-primary shadow-[0_0_14px_hsl(var(--primary)/0.15)]",
       )}
       type="button"
@@ -78,7 +78,7 @@ function NotificationBellComponent() {
     >
       <Bell className={cn("relative h-5 w-5", unreadCount > 0 && "text-primary")} />
       {unreadCount > 0 && (
-        <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-background bg-primary px-1 text-[10px] font-black text-primary-foreground shadow-sm">
+        <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-background bg-primary px-1 text-xs font-black text-primary-foreground shadow-sm">
           {unreadCount > 9 ? "9+" : unreadCount}
         </span>
       )}
@@ -152,7 +152,7 @@ function NotificationBellComponent() {
                         locale: relativeTimeLocale,
                       })}
                     </span>
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-primary">
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-primary">
                       {t("notifications.new")}
                     </span>
                   </span>
@@ -264,7 +264,7 @@ function NotificationBellComponent() {
       <PopoverContent
         align="end"
         sideOffset={12}
-        className="w-[25rem] overflow-hidden rounded-[1.5rem] border-border/60 bg-popover p-0 shadow-[0_26px_80px_hsl(var(--background)/0.5)] ring-1 ring-border/40"
+        className="w-[25rem] overflow-hidden rounded-2xl border-border/60 bg-popover p-0 shadow-[0_26px_80px_hsl(var(--background)/0.5)] ring-1 ring-border/40"
       >
         <div className="relative border-b border-border/60 bg-card px-4 py-4">
           <div className="flex items-start justify-between gap-3">

@@ -41,7 +41,7 @@ const sizeClasses = {
     iconBox: 'h-8 w-8',
     value: 'text-xl sm:text-2xl',
     label: 'text-xs',
-    description: 'text-[11px]',
+    description: 'text-xs',
   },
   md: {
     container: 'p-4 sm:p-5',

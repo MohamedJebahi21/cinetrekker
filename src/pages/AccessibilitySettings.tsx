@@ -137,7 +137,7 @@ export default function AccessibilitySettings() {
             <div className="absolute inset-0 bg-gradient-to-br from-red-900/10 via-transparent to-red-500/5 pointer-events-none" />
             <CardContent className="pt-8 pb-6 relative z-10">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-red-700/20 flex items-center justify-center backdrop-blur-sm">
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500/20 to-red-700/20 flex items-center justify-center">
                   <Accessibility className="w-7 h-7 text-red-400" />
                 </div>
                 <div>
@@ -153,10 +153,6 @@ export default function AccessibilitySettings() {
 
         {/* Font Size */}
         <motion.div variants={itemVariants} className="mb-6">
-          <p className="ct-kicker mb-3 inline-flex items-center gap-2">
-            <Type className="h-3.5 w-3.5 text-red-400" />
-            {t("accessibility.textSizeKicker", "Text Size")}
-          </p>
           <Card className="ct-panel">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
@@ -218,10 +214,6 @@ export default function AccessibilitySettings() {
 
         {/* Theme & Motion */}
         <motion.div variants={itemVariants} className="mb-6">
-          <p className="ct-kicker mb-3 inline-flex items-center gap-2">
-            <Accessibility className="h-3.5 w-3.5 text-red-400" />
-            {t("accessibility.displayPreferencesKicker", "Display Preferences")}
-          </p>
           <Card className="ct-panel">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
@@ -356,10 +348,6 @@ export default function AccessibilitySettings() {
 
         {/* Built-in Features Info */}
         <motion.div variants={itemVariants} className="mb-6">
-          <p className="ct-kicker mb-3 inline-flex items-center gap-2">
-            <Accessibility className="h-3.5 w-3.5 text-red-400" />
-            {t("accessibility.featuresKicker", "Built-in Features")}
-          </p>
           <Card className="ct-panel">
             <CardContent className="px-5 py-4 space-y-2">
               {[

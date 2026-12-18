@@ -117,7 +117,7 @@ export function WatchedStatusDialog({
                   onClick={() => setRating(star)}
                   onMouseEnter={() => setHoveredStar(star)}
                   onMouseLeave={() => setHoveredStar(0)}
-                  className="flex h-11 w-full items-center justify-center rounded transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="flex h-11 w-full items-center justify-center rounded transition-[filter] hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-primary"
                   aria-label={t('watchedStatusDialog.rateOutOfTen', 'Rate {{star}} out of 10', { star })}
                 >
                   <Star

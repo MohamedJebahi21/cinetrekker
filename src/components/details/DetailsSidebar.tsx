@@ -74,10 +74,10 @@ export function DetailsSidebar({
     <div className="min-w-0 space-y-4">
       {cast && cast.length > 0 && (
         <Reveal>
-          <div className="rounded-2xl border border-white/8 bg-card/40 p-5 backdrop-blur-sm">
+          <div className="rounded-2xl border border-white/8 bg-card/40 p-5">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Cast</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Cast</p>
                 <p className="mt-1 text-xs text-muted-foreground">Explore the people behind the story.</p>
               </div>
               <button
@@ -118,10 +118,10 @@ export function DetailsSidebar({
                       </div>
                     )}
                   </div>
-                  <p className="mt-1.5 line-clamp-2 text-[11px] font-semibold leading-tight text-foreground group-hover/cast:text-primary">
+                  <p className="mt-1.5 line-clamp-2 text-xs font-semibold leading-tight text-foreground group-hover/cast:text-primary">
                     {person.name}
                   </p>
-                  <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                     {person.character || "Cast"}
                   </p>
                 </Link>
@@ -133,15 +133,15 @@ export function DetailsSidebar({
 
       {/* Watch options */}
       <Reveal>
-        <div className="details-panel rounded-2xl border border-white/8 bg-card/40 backdrop-blur-sm p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground mb-4">
+        <div className="details-panel rounded-2xl border border-white/8 bg-card/40 p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">
             {t("details.whereToWatch", "Where to Watch")}
           </p>
           {flatrateProviders.length > 0 || rentProviders.length > 0 || buyProviders.length > 0 ? (
             <div className="space-y-3">
               {flatrateProviders.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
                     {t("details.streaming", "Streaming")}
                   </p>
                   <div className="flex flex-wrap gap-2">{flatrateProviders.map(renderProvider)}</div>
@@ -149,17 +149,17 @@ export function DetailsSidebar({
               )}
               {rentProviders.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Rent</p>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Rent</p>
                   <div className="flex flex-wrap gap-2">{rentProviders.map(renderProvider)}</div>
                 </div>
               )}
               {buyProviders.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Buy</p>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Buy</p>
                   <div className="flex flex-wrap gap-2">{buyProviders.map(renderProvider)}</div>
                 </div>
               )}
-              <p className="text-[10px] text-muted-foreground pt-1">Watch options data by JustWatch</p>
+              <p className="text-xs text-muted-foreground pt-1">Watch options data by JustWatch</p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
@@ -171,8 +171,8 @@ export function DetailsSidebar({
 
       {/* Facts */}
       <Reveal>
-        <div className="details-panel rounded-2xl border border-white/8 bg-card/40 backdrop-blur-sm p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground mb-4">Details</p>
+        <div className="details-panel rounded-2xl border border-white/8 bg-card/40 p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">Details</p>
           <dl className="space-y-2.5 text-sm">
             {status && statusConfig && (
               <div className="flex min-w-0 justify-between gap-2 items-center">
@@ -280,22 +280,22 @@ export function DetailsSidebar({
       {/* TV personal stats */}
       {showPersonalStats && personalStats && mediaType === "tv" && (
         <Reveal>
-          <div className="details-panel rounded-2xl border border-white/8 bg-card/40 backdrop-blur-sm p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground mb-4">
+          <div className="details-panel rounded-2xl border border-white/8 bg-card/40 p-5">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">
               {t("details.yourStats", "Your Progress")}
             </p>
             <div className="details-progress-grid grid grid-cols-3 gap-3 mb-4">
               <div className="text-center rounded-xl bg-white/5 p-3">
                 <p className="text-xl font-black text-foreground">{personalStats.episodesWatched}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Episodes</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Episodes</p>
               </div>
               <div className="text-center rounded-xl bg-white/5 p-3">
                 <p className="text-xl font-black text-foreground">{personalStats.totalHours}h</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Watched</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Watched</p>
               </div>
               <div className="text-center rounded-xl bg-white/5 p-3">
                 <p className="text-xl font-black text-primary">{personalStats.percentageComplete}%</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Done</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Done</p>
               </div>
             </div>
             <div className="w-full bg-muted/60 rounded-full h-2 overflow-hidden">

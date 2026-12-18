@@ -4,18 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { toast } from "sonner";
-import {
-  Heart,
-  Search,
-  Trash2,
-  Share2,
-  Film,
-  Tv,
-  Calendar,
-  Clock,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Heart, Search, Trash2, Share2, Film, Tv, Calendar, Clock, X } from "lucide-react";
 import { useTitleFollows } from "@/hooks/useTitleFollows";
 import { getImageUrl, getMediaTitle, getBackdropUrl } from "@/services/tmdb";
 import { Media, MediaDetails } from "@/types/media";
@@ -215,7 +204,7 @@ export default function Following() {
     if (isMovie) {
       if (status === "Released") {
         return (
-          <span className="flex items-center gap-1 rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-blue-400 border border-blue-500/30 backdrop-blur-md">
+          <span className="flex items-center gap-1 rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-400 border border-blue-500/30">
             <Film className="h-3 w-3" />
             Released
           </span>
@@ -223,13 +212,13 @@ export default function Following() {
       }
       if (status === "Canceled") {
         return (
-          <span className="flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-red-400 border border-red-500/30 backdrop-blur-md">
+          <span className="flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-semibold text-red-400 border border-red-500/30">
             Canceled
           </span>
         );
       }
       return (
-        <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-400 border border-amber-500/30 backdrop-blur-md">
+        <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-400 border border-amber-500/30">
           <Clock className="h-3 w-3 animate-pulse" />
           Upcoming
         </span>
@@ -239,7 +228,7 @@ export default function Following() {
       if (nextEp?.air_date) {
         const label = formatAirDate(nextEp.air_date, language);
         return (
-          <span className="flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/40 backdrop-blur-md shadow-[0_0_10px_rgba(16,185,129,0.1)]">
+          <span className="flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.1)]">
             <Calendar className="h-3 w-3 animate-pulse" />
             {`Next Ep: ${label}`}
           </span>
@@ -247,7 +236,7 @@ export default function Following() {
       }
       if (status === "Returning Series" || status === "In Production") {
         return (
-          <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/30 backdrop-blur-md">
+          <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">
             <Tv className="h-3 w-3" />
             Returning
           </span>
@@ -255,20 +244,20 @@ export default function Following() {
       }
       if (status === "Ended") {
         return (
-          <span className="flex items-center gap-1 rounded-full bg-slate-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400 border border-slate-500/30 backdrop-blur-md">
+          <span className="flex items-center gap-1 rounded-full bg-slate-500/15 px-2.5 py-0.5 text-xs font-semibold text-slate-400 border border-slate-500/30">
             Ended
           </span>
         );
       }
       if (status === "Canceled") {
         return (
-          <span className="flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-red-400 border border-red-500/30 backdrop-blur-md">
+          <span className="flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-semibold text-red-400 border border-red-500/30">
             Canceled
           </span>
         );
       }
       return (
-        <span className="flex items-center gap-1 rounded-full bg-slate-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400 border border-slate-500/30 backdrop-blur-md">
+        <span className="flex items-center gap-1 rounded-full bg-slate-500/15 px-2.5 py-0.5 text-xs font-semibold text-slate-400 border border-slate-500/30">
           {status || "TV Series"}
         </span>
       );
@@ -388,7 +377,7 @@ export default function Following() {
 
           {/* Search, filters, controls bar */}
           {followedTitles.length > 0 && (
-            <div className="mb-8 rounded-3xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-4 md:p-5 backdrop-blur-md space-y-4 shadow-xl">
+            <div className="mb-8 rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-4 md:p-5 space-y-4 shadow-xl">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                 {/* Search query field */}
                 <div className="relative flex-1">
@@ -398,7 +387,7 @@ export default function Following() {
                     placeholder={t("following.searchPlaceholder", "Search tracked titles...")}
                     value={searchQuery}
                     onChange={(e) => updateParam("q", e.target.value)}
-                    className="pl-10 pr-9 bg-white/5 border-white/10 rounded-xl h-10 backdrop-blur-md focus-visible:ring-primary/50 text-sm"
+                    className="pl-10 pr-9 bg-white/5 border-white/10 rounded-xl h-10 focus-visible:ring-primary/50 text-sm"
                   />
                   {searchQuery && (
                     <button
@@ -417,10 +406,10 @@ export default function Following() {
                       value={selectedFormat}
                       onValueChange={(val) => updateParam("format", val)}
                     >
-                      <SelectTrigger className="w-full bg-white/5 border-white/10 text-xs rounded-xl backdrop-blur-md h-10">
+                      <SelectTrigger className="w-full bg-white/5 border-white/10 text-xs rounded-xl h-10">
                         <SelectValue placeholder={t("following.formatAll", "All Formats")} />
                       </SelectTrigger>
-                      <SelectContent className="bg-background/95 border-white/10 backdrop-blur-md">
+                      <SelectContent className="bg-background/95 border-white/10">
                         <SelectItem value="all">{t("following.formatAll", "All Formats")}</SelectItem>
                         <SelectItem value="movie">{t("following.formatMovies", "Movies")}</SelectItem>
                         <SelectItem value="tv">{t("following.formatTv", "TV Shows")}</SelectItem>
@@ -434,10 +423,10 @@ export default function Following() {
                       value={selectedStatus}
                       onValueChange={(val) => updateParam("status", val)}
                     >
-                      <SelectTrigger className="w-full bg-white/5 border-white/10 text-xs rounded-xl backdrop-blur-md h-10">
+                      <SelectTrigger className="w-full bg-white/5 border-white/10 text-xs rounded-xl h-10">
                         <SelectValue placeholder={t("following.statusAll", "All Statuses")} />
                       </SelectTrigger>
-                      <SelectContent className="bg-background/95 border-white/10 backdrop-blur-md">
+                      <SelectContent className="bg-background/95 border-white/10">
                         <SelectItem value="all">{t("following.statusAll", "All Statuses")}</SelectItem>
                         <SelectItem value="upcoming">{t("following.statusUpcoming", "Upcoming / Active")}</SelectItem>
                         <SelectItem value="released_ended">{t("following.statusReleasedEnded", "Released / Ended")}</SelectItem>
@@ -451,10 +440,10 @@ export default function Following() {
                       value={sortBy}
                       onValueChange={(val) => updateParam("sort", val)}
                     >
-                      <SelectTrigger className="w-full bg-white/5 border-white/10 text-xs rounded-xl backdrop-blur-md h-10">
+                      <SelectTrigger className="w-full bg-white/5 border-white/10 text-xs rounded-xl h-10">
                         <SelectValue placeholder={t("following.sortBy", "Sort By")} />
                       </SelectTrigger>
-                      <SelectContent className="bg-background/95 border-white/10 backdrop-blur-md">
+                      <SelectContent className="bg-background/95 border-white/10">
                         <SelectItem value="followed_at">{t("following.sortByDateAdded", "Date Added")}</SelectItem>
                         <SelectItem value="title">{t("following.sortByTitle", "Title (A-Z)")}</SelectItem>
                         <SelectItem value="release_date">{t("following.sortByReleaseDate", "Release Date")}</SelectItem>
@@ -516,7 +505,7 @@ export default function Following() {
                     key={show.id}
                     variants={itemVariants}
                     whileHover={{ y: -4 }}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-white/[0.02] backdrop-blur-md transition-all duration-300 hover:border-primary/40 hover:shadow-[0_12px_30px_-10px_rgba(239,68,68,0.25)]"
+                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-white/[0.02] transition-all duration-300 hover:border-primary/40 hover:shadow-[0_12px_30px_-10px_rgba(239,68,68,0.25)]"
                   >
                     {/* Image Container */}
                     <div className="relative aspect-[2/3] w-full overflow-hidden">
@@ -528,13 +517,13 @@ export default function Following() {
                           alt={`${title} poster`}
                           width={342}
                           height={513}
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                          className="h-full w-full object-cover transition-[filter] duration-500 ease-out group-hover:brightness-110"
                           loading="lazy"
                           showSkeleton
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/10 to-primary/5">
-                          <span className="text-4xl text-primary/40">{show.media_type === "movie" ? "🎬" : "📺"}</span>
+                          {show.media_type === "movie" ? <Film className="h-10 w-10 text-muted-foreground/50" aria-hidden="true" /> : <Tv className="h-10 w-10 text-muted-foreground/50" aria-hidden="true" />}
                         </div>
                       )}
 
@@ -544,7 +533,7 @@ export default function Following() {
                           variant="secondary"
                           size="icon"
                           onClick={(e) => handleUnfollow(e, show.id, show.media_type as "movie" | "tv")}
-                          className="h-11 w-11 rounded-full border border-white/10 bg-black/60 text-destructive backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-destructive hover:text-destructive-foreground md:h-8 md:w-8"
+                          className="h-11 w-11 rounded-full border border-white/10 bg-black/60 text-destructive transition-all duration-200 hover:brightness-110 hover:bg-destructive hover:text-destructive-foreground md:h-8 md:w-8"
                           aria-label={t("following.unfollowTitle", "Unfollow {{title}}", { title })}
                         >
                           <Trash2 className="h-5 w-5 md:h-4 md:w-4" />
@@ -553,7 +542,7 @@ export default function Following() {
 
                       {/* Top Left Media Type Indicator */}
                       <div className="absolute left-2 top-2 z-10">
-                        <span className="flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-md border border-white/5">
+                        <span className="flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-white border border-white/5">
                           {show.media_type === "movie" ? <Film className="h-2.5 w-2.5" /> : <Tv className="h-2.5 w-2.5" />}
                           {show.media_type}
                         </span>
@@ -587,7 +576,7 @@ export default function Following() {
                       </div>
 
                       <div className="mt-auto pt-3 border-t border-white/5 flex items-center justify-between">
-                        <span className="text-[10px] text-muted-foreground font-medium flex items-center gap-1">
+                        <span className="text-xs text-muted-foreground font-medium flex items-center gap-1">
                           <Clock className="h-3 w-3 text-primary/60" />
                           {show.followedAt ? new Date(show.followedAt).toLocaleDateString(undefined, {
                             month: "short",

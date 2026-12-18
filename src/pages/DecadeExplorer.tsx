@@ -2,16 +2,7 @@ import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  Calendar,
-  ArrowUpDown,
-  Layers,
-  Globe,
-  Clock,
-  X,
-  Sparkles,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Calendar, ArrowUpDown, Layers, Globe, Clock, X, Clapperboard, SlidersHorizontal } from "lucide-react";
 import {
   discoverMovies,
   discoverTV,
@@ -217,9 +208,6 @@ export default function DecadeExplorer() {
               <Calendar className="h-6 w-6 animate-pulse" />
             </span>
             <div>
-              <p className="ct-kicker mb-1">
-                {t("decades.kicker", "Browse by era")}
-              </p>
               <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                 {t("decades.title", "Explore by Decade")}
               </h1>
@@ -254,9 +242,9 @@ export default function DecadeExplorer() {
         </div>
 
         {/* Premium Era Grid Picker */}
-        <section className="ct-panel p-5 rounded-3xl border border-border/40 bg-card/20 backdrop-blur-md">
+        <section className="ct-panel p-5 rounded-2xl border border-border/40 bg-card/20">
           <p className="mb-4 text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+            <Clapperboard className="h-4 w-4 text-primary animate-pulse" />
             {t("decades.pickEra", "Choose an era to open its collection")}
           </p>
 
@@ -318,7 +306,7 @@ export default function DecadeExplorer() {
                     <SelectValue placeholder="Sort By" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   <SelectItem value="popularity.desc">Most Popular</SelectItem>
                   <SelectItem value="vote_average.desc">Top Rated</SelectItem>
                   <SelectItem value="primary_release_date.desc">Recently Released</SelectItem>
@@ -336,7 +324,7 @@ export default function DecadeExplorer() {
                     <SelectValue placeholder="Genres" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   <SelectItem value="all">All Genres</SelectItem>
                   {genres.map((g) => (
                     <SelectItem key={g.id} value={g.id.toString()}>
@@ -357,7 +345,7 @@ export default function DecadeExplorer() {
                     <SelectValue placeholder="Language" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   {languageOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}
@@ -377,7 +365,7 @@ export default function DecadeExplorer() {
                     <SelectValue placeholder="Duration" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   {runtimeOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}

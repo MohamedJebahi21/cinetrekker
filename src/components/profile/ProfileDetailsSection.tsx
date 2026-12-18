@@ -70,7 +70,7 @@ export function ProfileDetailsSection({
               {/* Name + Age row */}
               <div className="flex flex-wrap gap-4">
                 <div className="min-w-[120px] flex-1 rounded-xl border border-border/50 bg-background/50 px-4 py-3">
-                  <p className="mb-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <p className="mb-0.5 text-xs font-bold uppercase tracking-widest text-muted-foreground">
                     {text("profile.displayName", "Display Name")}
                   </p>
                   <p className="text-base font-semibold text-foreground">
@@ -79,7 +79,7 @@ export function ProfileDetailsSection({
                 </div>
                 {userAge !== null && (
                   <div className="min-w-[80px] rounded-xl border border-border/50 bg-background/50 px-4 py-3">
-                    <p className="mb-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <p className="mb-0.5 text-xs font-bold uppercase tracking-widest text-muted-foreground">
                       {text("profile.age", "Age")}
                     </p>
                     <p className="text-base font-semibold text-foreground">{userAge}</p>
@@ -123,7 +123,7 @@ export function ProfileDetailsSection({
                     value={profileCompletion}
                     className="h-1.5"
                   />
-                  <p className="mt-1.5 text-[10px] text-muted-foreground">
+                  <p className="mt-1.5 text-xs text-muted-foreground">
                     {text("profile.addPhotoNameBio", "Add a photo, name, age, bio, and select genre preferences to complete your profile.")}
                   </p>
                 </div>
@@ -150,7 +150,7 @@ export function ProfileDetailsSection({
                     maxLength={50}
                     className="h-11 border-border bg-background px-4 text-sm"
                   />
-                  <p className="text-[10px] text-muted-foreground">{displayName.length}/50</p>
+                  <p className="text-xs text-muted-foreground">{displayName.length}/50</p>
                 </div>
                 <div className="space-y-1.5">
                   <Label
@@ -198,7 +198,7 @@ export function ProfileDetailsSection({
                   className="min-h-[110px] w-full resize-y rounded-lg border border-border bg-background p-4 text-base md:text-sm"
                   maxLength={500}
                 />
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   <span className={cn(bio.length > 450 && "text-destructive font-semibold")}>{bio.length}</span>/500{" "}
                   {text("profile.characters", "characters")}
                 </p>

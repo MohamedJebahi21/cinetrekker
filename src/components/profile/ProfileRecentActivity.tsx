@@ -127,12 +127,12 @@ export function ProfileRecentActivity({
                     {mediaTitle || (item.mediaType === "movie" ? text("common.movie", "Movie") : text("profile.series", "Series"))}
                   </p>
                   {typeof item.rating === "number" ? (
-                    <span className="shrink-0 rounded bg-primary/12 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                    <span className="shrink-0 rounded bg-primary/12 px-1.5 py-0.5 text-xs font-bold text-primary">
                       ★ {item.rating}
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {activityLabel} · {item.mediaType === "movie" ? text("common.movie", "Movie") : text("profile.series", "Series")}
                 </p>
                 {item.note ? (
@@ -140,7 +140,7 @@ export function ProfileRecentActivity({
                     {item.note}
                   </p>
                 ) : null}
-                <p className="mt-2 text-[10px] text-muted-foreground">{timeLabel}</p>
+                <p className="mt-2 text-xs text-muted-foreground">{timeLabel}</p>
               </div>
             </Link>
           );

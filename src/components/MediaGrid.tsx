@@ -170,7 +170,7 @@ export function LoadMoreMediaGrid({
             type="button"
             onClick={onLoadMore}
             disabled={isLoadingMore}
-            className="rounded-xl border border-border/50 bg-secondary/80 px-8 py-3 text-sm font-medium text-foreground backdrop-blur-md transition-all hover:bg-secondary hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+            className="rounded-xl border border-border/50 bg-secondary/80 px-8 py-3 text-sm font-medium text-foreground transition-all hover:bg-secondary hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
           >
             {isLoadingMore ? t('common.loading', 'Loading...') : t('search.loadMore', 'Load More')}
           </button>

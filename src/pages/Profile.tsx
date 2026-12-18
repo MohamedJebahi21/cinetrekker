@@ -11,19 +11,7 @@ import {
 } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  User,
-  Film,
-  Check,
-  Trophy,
-  BarChart3,
-  Sparkles,
-  Star,
-  TrendingUp,
-  Eye,
-  EyeOff,
-  Award,
-} from "lucide-react";
+import { User, Film, Check, Trophy, BarChart3, Clapperboard, Star, TrendingUp, Eye, EyeOff, Award } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUserLists } from "@/contexts/UserListsContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -1224,7 +1212,7 @@ export default function Profile() {
           "profile.personaCuratorDesc",
           "You are beginning your cinematic trek. Start logging and rating films to discover your true taste archetype!"
         ),
-        icon: <Sparkles className="h-7 w-7 text-muted-foreground" />,
+        icon: <Clapperboard className="h-7 w-7 text-muted-foreground" />,
         badge: "Curator",
       };
     }
@@ -1241,7 +1229,7 @@ export default function Profile() {
         return {
           title: "Cosmic Adventurer",
           description: "You thrive on massive scales, interstellar voyages, and fantastical journeys that push the boundaries of space and time.",
-          icon: <Sparkles className="h-7 w-7 text-muted-foreground" />,
+          icon: <Clapperboard className="h-7 w-7 text-muted-foreground" />,
           badge: "Sci-Fi & Action",
         };
       }
@@ -1257,7 +1245,7 @@ export default function Profile() {
       return {
         title: "Dream Weaver",
         description: "You explore alternate realities, futuristic tech, and magical realms, valuing infinite imagination and cerebral concepts.",
-        icon: <Sparkles className="h-7 w-7 text-muted-foreground" />,
+        icon: <Clapperboard className="h-7 w-7 text-muted-foreground" />,
         badge: "Sci-Fi & Fantasy",
       };
     }
@@ -1283,7 +1271,7 @@ export default function Profile() {
       return {
         title: "Joyous Spectator",
         description: "You believe cinema is a source of joy, appreciating clever banter, visual comedy, and stories that leave you with a smile.",
-        icon: <Sparkles className="h-7 w-7 text-muted-foreground" />,
+        icon: <Clapperboard className="h-7 w-7 text-muted-foreground" />,
         badge: "Comedy Enthusiast",
       };
     }
@@ -1712,7 +1700,7 @@ export default function Profile() {
       },
       {
         id: "200-ratings",
-        icon: <Sparkles className="h-5 w-5 text-muted-foreground" />,
+        icon: <Clapperboard className="h-5 w-5 text-muted-foreground" />,
         colorClass: "",
         shortLabel: text("profile.achievement200RatingsShort", "200 Ratings"),
         fullLabel: text("achievements.rate200", "200 Ratings"),
@@ -1895,7 +1883,7 @@ export default function Profile() {
                     setIsEditMode(nextTab === "edit");
                   }}
                 >
-                  <TabsList className="profile-tabs h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl border border-border/70 bg-card/50 p-1 backdrop-blur-md scrollbar-none">
+                  <TabsList className="profile-tabs h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl border border-border/70 bg-card/50 p-1 scrollbar-none">
                     <TabsTrigger value="overview" className="shrink-0 rounded-lg px-3.5 py-1.5 gap-2 text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
                       <BarChart3 className="h-3.5 w-3.5" />
                       {text("profile.overview", "Overview")}
@@ -1905,7 +1893,7 @@ export default function Profile() {
                       {text("profile.favorites", "Favorites")}
                     </TabsTrigger>
                     <TabsTrigger value="taste" className="shrink-0 rounded-lg px-3.5 py-1.5 gap-2 text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
-                      <Sparkles className="h-3.5 w-3.5" />
+                      <Clapperboard className="h-3.5 w-3.5" />
                       {text("profile.tasteAndStats", "Taste & Stats")}
                     </TabsTrigger>
                     <TabsTrigger value="edit" className="shrink-0 rounded-lg px-3.5 py-1.5 gap-2 text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
@@ -1986,7 +1974,7 @@ export default function Profile() {
                   <motion.section variants={itemVariants}>
                     <div className="mb-4 space-y-1">
                       <h2 className="flex items-center gap-2 text-xl font-bold">
-                        <Sparkles className="h-5 w-5 text-primary" />
+                        <Clapperboard className="h-5 w-5 text-primary" />
                         {t("profile.actorMatches")}
                       </h2>
                       <p className="text-sm text-muted-foreground">
@@ -2067,7 +2055,7 @@ export default function Profile() {
                   <ProfileFavoritesCarousel
                     itemVariants={itemVariants}
                     sectionId="favorite-series"
-                    icon={<Sparkles className="h-4 w-4 text-muted-foreground" />}
+                    icon={<Clapperboard className="h-4 w-4 text-muted-foreground" />}
                     title={text("profile.favoriteSeries", "Favorite Series")}
                     pinnedLabel={t("profile.seriesPinned", {
                       count: pinnedSeriesCount,

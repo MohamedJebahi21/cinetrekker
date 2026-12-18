@@ -58,7 +58,7 @@ export function ProfileTopPicks({
                 showSkeleton
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-              <p className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[10px] font-semibold leading-tight text-white sm:text-xs">
+              <p className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-xs font-semibold leading-tight text-white sm:text-xs">
                 {preview.title}
               </p>
             </div>

@@ -18,7 +18,7 @@ export function InternalLinksSection({
   if (links.length === 0) return null;
 
   return (
-    <section className="rounded-3xl border border-border/50 bg-card/70 p-6 md:p-8">
+    <section className="rounded-2xl border border-border/50 bg-card/70 p-6 md:p-8">
       <h2 className="text-2xl font-bold text-foreground md:text-3xl">
         {title}
       </h2>

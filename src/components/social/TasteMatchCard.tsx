@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { HeartHandshake, Sparkles, Tv, Film } from "lucide-react";
+import { Clapperboard, Tv, Film } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { profileService } from "@/services/profile";
@@ -106,16 +106,12 @@ export function TasteMatchCard({ target }: { target: PublicProfileSummary }) {
 
   return (
     <section
-      className="relative mb-8 overflow-hidden rounded-3xl border border-fuchsia-300/20 bg-[radial-gradient(circle_at_top_right,rgba(217,70,239,0.16),transparent_42%),linear-gradient(135deg,hsla(var(--card)/0.98),hsla(var(--background)/0.94))] p-5 md:p-6"
+      className="relative mb-8 overflow-hidden rounded-2xl border border-primary/20 bg-[radial-gradient(circle_at_top_right,rgba(217,70,239,0.16),transparent_42%),linear-gradient(135deg,hsla(var(--card)/0.98),hsla(var(--background)/0.94))] p-5 md:p-6"
       aria-labelledby="taste-match-title"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-16 h-44 w-44 rounded-full bg-fuchsia-400/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-16 h-44 w-44 rounded-full bg-primary/10 blur-3xl" />
       <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0 flex-1">
-          <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-fuchsia-300/90">
-            <HeartHandshake className="h-4 w-4" aria-hidden="true" />
-            {t("tasteMatch.eyebrow", "Taste match")}
-          </div>
           <h2 id="taste-match-title" className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
             {t("tasteMatch.title", "You and {{name}} might watch well together", { name: targetName })}
           </h2>
@@ -134,17 +130,17 @@ export function TasteMatchCard({ target }: { target: PublicProfileSummary }) {
           <SharedTitleNames keys={result.sharedTitleKeys} />
         </div>
         <div className="flex shrink-0 items-center gap-4 md:flex-col md:items-end">
-          <div className={cn("flex h-24 w-24 flex-col items-center justify-center rounded-full border-4", result.score !== null && result.score >= 70 ? "border-fuchsia-300/60 bg-fuchsia-300/12" : "border-border/60 bg-background/35")}>
+          <div className={cn("flex h-24 w-24 flex-col items-center justify-center rounded-full border-4", result.score !== null && result.score >= 70 ? "border-primary/60 bg-primary/12" : "border-border/60 bg-background/35")}>
             {result.score !== null ? (
               <>
                 <span className="text-3xl font-black text-foreground">{result.score}%</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-fuchsia-200/80">{t("tasteMatch.match", "match")}</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-primary/80">{t("tasteMatch.match", "match")}</span>
               </>
             ) : (
-              <Sparkles className="h-7 w-7 text-fuchsia-300" aria-hidden="true" />
+              <Clapperboard className="h-7 w-7 text-primary" aria-hidden="true" />
             )}
           </div>
-          <Link to={`/user/${target.user_id}`} className="text-xs font-semibold text-fuchsia-200 transition hover:text-fuchsia-100">
+          <Link to={`/user/${target.user_id}`} className="text-xs font-semibold text-primary transition hover:text-primary">
             {t("tasteMatch.viewProfile", "View profile")}
           </Link>
         </div>

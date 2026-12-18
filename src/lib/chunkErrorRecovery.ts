@@ -132,7 +132,7 @@ class ChunkErrorRecovery {
           ? error
           : (error as ErrorEvent)?.message || "";
 
-    console.warn("🔄 Chunk load error detected:", errorMessage);
+    console.warn("Chunk load error detected:", errorMessage);
 
     // Prevent infinite reload loops
     if (this.retryCount >= this.maxRetries) {
@@ -185,7 +185,7 @@ class ChunkErrorRecovery {
     sessionStorage.setItem(`${this.storageKey}_time`, Date.now().toString());
 
     logger.error(
-      `🔄 Reloading page to fetch latest chunks (attempt ${this.retryCount}/${this.maxRetries})...`,
+      `Reloading page to fetch latest chunks (attempt ${this.retryCount}/${this.maxRetries})...`,
     );
 
     // Show user-friendly notification
@@ -336,7 +336,7 @@ class ChunkErrorRecovery {
 
     const icon = document.createElement("div");
     icon.style.cssText = "font-size:44px;margin-bottom:12px;";
-    icon.textContent = "🔄";
+    icon.textContent = "↻";
 
     const heading = document.createElement("h2");
     heading.style.cssText =
@@ -433,7 +433,7 @@ export function installChunkErrorHandlers(): void {
 
   // Vite-specific dynamic import preload failure listener
   window.addEventListener("vite:preloadError", (event) => {
-    logger.warn("🔄 Vite preload error detected:", event);
+    logger.warn("Vite preload error detected:", event);
     const payload = (event as unknown as { payload?: unknown })?.payload;
     if (payload instanceof Error) {
       if (!chunkErrorRecovery.isChunkError(payload)) {

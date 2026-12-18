@@ -152,7 +152,7 @@ export function DetailsHero({
             <div className="details-hero-copy min-w-0 flex-1 space-y-3 md:pb-1">
               {/* Primary metadata */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-white/70">
-                <span className="uppercase tracking-[0.16em] text-primary">{mediaType === "movie" ? t("common.movie") : t("common.tvShow")}</span>
+                <span className="uppercase tracking-wider text-primary">{mediaType === "movie" ? t("common.movie") : t("common.tvShow")}</span>
                 {year && <><span aria-hidden="true">•</span><span>{year}</span></>}
                 {contentRatingTag && <><span aria-hidden="true">•</span><span>{contentRatingTag}</span></>}
                 {statusConfig && status && (
@@ -200,8 +200,8 @@ export function DetailsHero({
               {watchedItem || heroFacts.length > 0 ? (
                 <div className="details-hero-facts flex min-w-0 flex-wrap items-center gap-2">
                   {watchedItem && (
-                    <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-white/10 bg-black/25 px-3 py-1 text-xs text-white/80 backdrop-blur-sm">
-                      <span className="font-semibold uppercase tracking-[0.16em] text-white/55">
+                    <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-white/10 bg-black/25 px-3 py-1 text-xs text-white/80">
+                      <span className="font-semibold uppercase tracking-wider text-white/55">
                         {t("details.yourLibrary", "Your library")}
                       </span>
                       <span className="rounded-full border border-white/10 bg-black/30 px-2 py-0.5 font-medium">
@@ -225,7 +225,7 @@ export function DetailsHero({
                     return (
                       <span
                         key={fact.label}
-                        className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs font-medium text-white/78 backdrop-blur-sm"
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs font-medium text-white/78"
                       >
                         <Icon className="h-3.5 w-3.5 text-white/55" />
                         <span>{fact.value}</span>
@@ -239,25 +239,25 @@ export function DetailsHero({
               {enrichedRatings && (enrichedRatings.rottenTomatoes || enrichedRatings.metascore || enrichedRatings.imdbRating) ? (
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   {enrichedRatings.rottenTomatoes && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-950/50 px-3 py-1 text-xs font-semibold text-red-300 shadow-sm backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-950/50 px-3 py-1 text-xs font-semibold text-red-300 shadow-sm">
                       <span aria-hidden="true">🍅</span>
                       <span>{enrichedRatings.rottenTomatoes} Rotten Tomatoes</span>
                     </span>
                   )}
                   {enrichedRatings.metascore && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/50 px-3 py-1 text-xs font-semibold text-emerald-300 shadow-sm backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/50 px-3 py-1 text-xs font-semibold text-emerald-300 shadow-sm">
                       <span aria-hidden="true">Ⓜ️</span>
                       <span>{enrichedRatings.metascore} Metascore</span>
                     </span>
                   )}
                   {enrichedRatings.imdbRating && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-950/50 px-3 py-1 text-xs font-semibold text-amber-300 shadow-sm backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-950/50 px-3 py-1 text-xs font-semibold text-amber-300 shadow-sm">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                       <span>{enrichedRatings.imdbRating}/10 IMDb</span>
                     </span>
                   )}
                   {enrichedRatings.boxOffice && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs font-medium text-white/75">
                       <DollarSign className="h-3.5 w-3.5 text-emerald-400" />
                       <span>{enrichedRatings.boxOffice}</span>
                     </span>
@@ -267,7 +267,7 @@ export function DetailsHero({
 
               {/* TV Broadcast Schedule & Next Episode Countdown (TVMaze) */}
               {tvSchedule && (tvSchedule.network || tvSchedule.nextEpisode) ? (
-                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs text-white/90 shadow-sm backdrop-blur-sm">
+                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs text-white/90 shadow-sm">
                   <Tv className="h-3.5 w-3.5 text-primary shrink-0" />
                   {tvSchedule.network && (
                     <span className="font-semibold text-primary">{tvSchedule.network}</span>
@@ -289,7 +289,7 @@ export function DetailsHero({
               {featuredTrailerKey && (
                 <Button
                   size="lg"
-                  className="w-full justify-center gap-2 bg-white text-black hover:bg-white/90 font-bold shadow-xl hover:shadow-white/20 transition-all hover:scale-[1.02] active:scale-95 rounded-xl sm:w-auto"
+                  className="w-full justify-center gap-2 bg-white text-black hover:bg-white/90 font-bold shadow-xl hover:shadow-white/20 transition-all hover:brightness-110 active:scale-95 rounded-xl sm:w-auto"
                   onClick={() => onPlayVideo(featuredTrailerKey)}
                 >
                   <PlayCircle className="w-5 h-5 fill-black" />
