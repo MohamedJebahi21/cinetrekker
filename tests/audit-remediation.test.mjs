@@ -136,6 +136,9 @@ test("bundled Pages adapter returns JSON health, rejects unknown APIs and limits
     assert.equal(oversized.status, 413);
     const unknownPage = await worker.fetch(new Request(origin + "/missing", { headers: { accept: "text/html" } }), env);
     assert.equal(unknownPage.status, 404);
+    assert.equal((await worker.fetch(new Request(origin + "/missing"), env)).status, 404);
+    const pagesRoutes = JSON.parse(await readFile(new URL("../public/_routes.json", import.meta.url), "utf8"));
+    assert.deepEqual(pagesRoutes.include, ["/*"]);
     const originalFetch = globalThis.fetch;
     const originalKey = process.env.TMDB_API_KEY;
     try {

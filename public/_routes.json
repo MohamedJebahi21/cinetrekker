@@ -1,17 +1,16 @@
 {
   "version": 1,
-  "include": [
-    "/api/*",
-    "/sitemap.xml",
-    "/movie-tracker",
-    "/movie/*",
-    "/tv/*",
-    "/person/*",
-    "/movies",
-    "/tv",
-    "/upcoming",
-    "/watch-history",
-    "/enhanced-stats"
-  ],
-  "exclude": []
+  "include": ["/*"],
+  "exclude": [
+    "/assets/*",
+    "/static/*",
+    "/.well-known/*",
+    "/favicon*",
+    "/apple-touch-icon*",
+    "/og-image*",
+    "/boot-watchdog.js",
+    "/sw.js",
+    "/manifest*",
+    "/robots.txt"
+  ]
 }

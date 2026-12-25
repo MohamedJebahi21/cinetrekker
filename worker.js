@@ -375,7 +375,7 @@ export default {
       return Response.json({ error: "Not found" }, { status: 404, headers: { ...SECURITY_HEADERS, ...API_SECURITY_HEADERS } });
     }
     const knownPage = /^\/(?:|search|trending|privacy|about|feedback|terms|cookies|auth(?:\/callback)?|login|signup|discover|movie-tracker|profile|user\/[^/]+|people|settings|watchlist|collections(?:\/[^/]+)?|watched|following|notifications|recommendations|calendar|upcoming|movies|tv|stats|enhanced-stats|statistics|achievements|quests|print-watchlist|genres|decades|awards|year-in-review|watch-history|accessibility|status|trust|partnerships|measurement|\d+)\/?$/;
-    if (request.headers.get("accept")?.includes("text/html") && !knownPage.test(pathname) && !/\.[a-z0-9]+$/i.test(pathname)) {
+    if (["GET", "HEAD"].includes(request.method) && !knownPage.test(pathname) && !/\.[a-z0-9]+$/i.test(pathname)) {
       const shell = await env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
       return new Response(shell.body, { status: 404, headers: { ...Object.fromEntries(shell.headers), ...SECURITY_HEADERS } });
     }
