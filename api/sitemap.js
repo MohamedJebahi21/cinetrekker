@@ -3,7 +3,7 @@ import { fetchDynamicContentRoutes } from "./_lib/tmdbSitemap.js";
 import { getServerEnv } from "./_lib/env.js";
 import { createServerLogger } from "./_lib/logger.js";
 
-const BASE_URL = getServerEnv("APP_BASE_URL", "https://cinetrekker.vercel.app");
+const BASE_URL = getServerEnv("APP_BASE_URL", "https://cinetrekker.pages.dev");
 const logger = createServerLogger("sitemap");
 
 // Static routes that are indexable (auth-only pages and user-specific pages removed)

@@ -5,7 +5,7 @@
   "description": "A modern, cinematic movie and TV tracking web application designed for exploration, personal library management, and episode tracking.",
   "author": "Mohamed Jebahi <mohamed.jebahi21@gmail.com>",
   "license": "MIT",
-  "homepage": "https://cinetrekker.vercel.app",
+  "homepage": "https://cinetrekker.pages.dev",
   "repository": {
     "type": "git",
     "url": "https://github.com/MohamedJebahi21/cinetrekker.git"
@@ -49,6 +49,9 @@
     "audit:runtime": "node ./scripts/check-runtime-audit.mjs",
     "dev": "vite",
     "build": "vite build && npm run check:bundle",
+    "dev:cf": "npx wrangler dev",
+    "deploy:cf": "npm run build && npx wrangler pages deploy dist --project-name=cinetrekker --branch=main",
+    "deploy:cf:cron": "npx wrangler deploy",
     "check:bundle": "node ./scripts/check-bundle-budget.mjs",
     "readiness:public": "node ./scripts/check-public-readiness.mjs",
     "build:dev": "vite build --mode development",

@@ -186,7 +186,8 @@ export default async function handler(req, res) {
     return json(res, security.status, { error: security.error });
   }
 
-  const tmdbApiKey = getServerEnv("TMDB_API_KEY");
+  const rawTmdbApiKey = getServerEnv("TMDB_API_KEY");
+  const tmdbApiKey = rawTmdbApiKey.replace(/^Bearer\s+/i, "").trim();
   if (!tmdbApiKey) {
     logger.error("TMDB server configuration is missing.");
     return json(res, 503, { error: "Content data is temporarily unavailable." });

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Add Android App Links association metadata at `public/.well-known/assetlinks.json` for `com.cinetrekker.android`, using the signer verified against the published v1.1.8 APK.
+- **Navigation Phase 2 — Guest Sign In & Tracked Shows (`src/components/UnifiedNav.tsx`, `src/navigation/routes.ts`, `src/pages/Following.tsx`, `src/locales/*.json`)**:
+  - **R08:** Replaced the icon-only guest top-bar `/login` link with a visibly labeled ghost button (`<User />` + `"Sign In"`, `whitespace-nowrap shrink-0`) at `>= 768px` (`md:flex`), keeping mobile sheet behavior intact.
+  - **R13:** Renamed `"Following"` navigation terminology to `"Tracked Shows"` in `src/navigation/routes.ts`, the `/following` page `<h1>` fallback in `src/pages/Following.tsx`, and all 6 locale files (`en`, `fr`, `de`, `es`, `tr`, `ar`).
+  - Merged via PR #84 (squash commit `06cba3564060d798adba5c9f68c51b610b98e6e3`). Pre-merge Release Quality Gate CI and Vercel Preview passed; live browser screenshot/RTL/authenticated `/following` visual checks remain unverified due to browser automation quota exhaustion (HTTP 429).
 
 ### Security
 - **AI recommendation endpoint (`api/recommend.js`)**: Require authenticated requests (`401` on missing/invalid Bearer token), enforce per-user and IP rate limits, validate language parameters, and enforce a 10-second OpenAI request timeout (`504` on abort).

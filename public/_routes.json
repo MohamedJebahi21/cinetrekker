@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/sitemap.xml",
+    "/movie-tracker",
+    "/movie/*",
+    "/tv/*",
+    "/person/*",
+    "/movies",
+    "/tv",
+    "/upcoming",
+    "/watch-history",
+    "/enhanced-stats"
+  ],
+  "exclude": []
+}

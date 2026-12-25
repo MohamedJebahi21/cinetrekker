@@ -75,7 +75,7 @@ const PosterImage = React.memo(function PosterImage({
   alt: string;
 }) {
   const { t } = useTranslation();
-  const [ref, inView] = useInView<HTMLDivElement>({ rootMargin: "300px" });
+  const [ref, inView] = useInView<HTMLDivElement>({ rootMargin: "600px" });
 
   if (!posterPath) {
     return (
@@ -112,12 +112,12 @@ const PosterImage = React.memo(function PosterImage({
       {inView ? (
         tiny || small || medium ? (
             <Image
-              src={small || medium || ""}
+              src={medium || small || ""}
               srcSet={`${tiny ? `${tiny} 92w, ` : ""}${small ? `${small} 185w, ` : ""}${medium ? `${medium} 342w` : ""}`}
               sizes="(max-width: 639px) calc(50vw - 16px), (max-width: 1023px) calc(33vw - 24px), (max-width: 1279px) calc(25vw - 24px), 220px"
               alt={alt}
-              width={185}
-              height={278}
+              width={342}
+              height={513}
               className="w-full h-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-105"
               loading="lazy"
               fetchPriority="low"

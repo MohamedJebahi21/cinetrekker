@@ -135,7 +135,7 @@ cinetrekker/
 | `/profile` | `Profile` | **Protected** | Authenticated user profile, statistics summary, favorite genres/titles, taste radar. |
 | `/user/:userId`| `UserProfile` | Public | View public community member profiles via sanitized RPC. Honors user `is_public` setting. |
 | `/people` | `People` | Public | Community member directory and user search (filtered to public profiles). |
-| `/following` | `Following` | **Protected** | Management view of followed movies and TV shows with alert controls. |
+| `/following` | `Following` | **Protected** | Management view of tracked movies and TV shows (UI label: **"Tracked Shows"**) with alert controls and filter/search. Navigation label updated from "Following" to "Tracked Shows" in all 6 locales. |
 | `/notifications`| `Notifications`| Public/Auth | Notification center for episode air-dates, release reminders, and announcements. |
 | `/recommendations`| `Recommendations`| **Protected**| Custom recommendation rails derived from high-rated watched titles. |
 | `/stats` | `EnhancedStats` | **Protected** | Detailed analytics on watched hours, format breakdowns, genre distribution. |
@@ -279,6 +279,28 @@ Defined in `tailwind.config.ts` and `src/index.css`:
 
 ---
 
-## 10. Android App Links Association
+## 10. Navigation Improvement History
+
+### Phase 2 — R08 + R13 (Merged 2026-11-26, PR #84, commit `06cba3564060d798adba5c9f68c51b610b98e6e3`)
+
+**R08 — Guest top-bar Sign In button:**
+- Replaced icon-only guest top-bar element with a labeled ghost `Button` (`<User /> + "Sign In"` text).
+- Applied `whitespace-nowrap shrink-0` to prevent clipping at responsive boundaries.
+- Visible at ≥ 768px (`md:flex`); mobile sheet retains its own labeled Sign In CTA (`min-h-[44px]`).
+- Modified: `src/components/UnifiedNav.tsx`.
+- Playwright test: `tests/navigation-menu.spec.ts` (768×1024 and 1280×800 viewports).
+
+**R13 — "Following" renamed to "Tracked Shows":**
+- Navigation label, page H1 fallback, and all 6 locale files updated.
+- Modified: `src/navigation/routes.ts`, `src/pages/Following.tsx`, `src/locales/{en,fr,de,es,tr,ar}.json`.
+- Locale values: en=`Tracked Shows`, fr=`Séries suivies`, de=`Verfolgte Serien`, es=`Series seguidas`, tr=`Takip Edilen Diziler`, ar=`المسلسلات المتابَعة`.
+
+**CI results:** Release Quality Gate — SUCCESS. Vercel Preview — SUCCESS (Ready).  
+**Known non-blocking issues:** `h-9.5` non-standard Tailwind token (falls back to `h-10`); SEO title key `following.seoTitle` not updated (out of R13 scope).  
+**Visual verification:** Source and Playwright CI verified; live browser screenshots and Arabic RTL live rendering not verified (browser quota exhausted at verification time).
+
+---
+
+## 11. Android App Links Association
 
 The site serves Android App Links association metadata at `public/.well-known/assetlinks.json` for `com.cinetrekker.android`. Keep its SHA-256 fingerprint aligned with the APK signing certificate used for direct releases. If Play App Signing is enabled, include its app-signing certificate fingerprint too and verify the association after deployment.

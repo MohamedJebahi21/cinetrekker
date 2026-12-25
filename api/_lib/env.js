@@ -22,7 +22,8 @@ const SERVER_ENV_ALIASES = {
 
 function readRawEnv(name) {
   const value = process.env[name];
-  return typeof value === "string" ? value.trim() : "";
+  if (typeof value !== "string") return "";
+  return value.trim().replace(/^['"]+|['"]+$/g, "").trim();
 }
 
 function getAliasNames(name) {

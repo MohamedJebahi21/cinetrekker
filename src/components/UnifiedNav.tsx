@@ -293,13 +293,13 @@ export function UnifiedNav() {
           </span>
         </Link>
 
-        <div className="topbar-context hidden items-center md:flex">
+        <div className="topbar-context hidden items-center md:flex lg:hidden">
           <span className="max-w-[9rem] truncate border-l border-primary/35 pl-3 text-xs font-medium text-muted-foreground sm:max-w-none sm:text-sm">
             {currentPageLabel}
           </span>
         </div>
 
-        <nav aria-label={t("nav.primary", "Primary navigation")} className="hidden shrink-0 items-center gap-1 lg:flex">
+        <nav aria-label={t("nav.primary", "Primary navigation")} className="hidden shrink-0 items-center gap-1 md:flex">
           {[
             { path: "/discover", labelKey: "nav.discover", defaultLabel: "Discover" },
             { path: "/watchlist", labelKey: "nav.watchlist", defaultLabel: "Watchlist" },

@@ -421,7 +421,7 @@ export default function Discover() {
               <p className="ct-kicker">Browse</p>
               <p className="hidden text-xs text-muted-foreground sm:block">Start with a category</p>
             </div>
-            <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1 sm:pb-0" aria-label="Browse discovery categories">
+            <div className="hide-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" aria-label="Browse discovery categories">
               {CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 return (
@@ -464,7 +464,7 @@ export default function Discover() {
                 {t("discover.streamOn", "Stream On Your Services")}
               </p>
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0" aria-label="Filter by streaming service">
+            <div className="hide-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" aria-label="Filter by streaming service">
               {STREAMING_PROVIDERS.map((provider) => (
                 <Link
                   key={provider.id}

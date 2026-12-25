@@ -585,14 +585,6 @@ export default function Details() {
       });
     }
 
-    if (details.vote_average) {
-      facts.push({
-        label: t("details.score", "Score"),
-        value: `${details.vote_average.toFixed(1)}/10`,
-        icon: Star,
-      });
-    }
-
     return facts.slice(0, 4);
   })();
 
@@ -804,12 +796,6 @@ export default function Details() {
               <Button variant={isPinnedFavorite ? "secondary" : "outline"} className="gap-2" onClick={handleTogglePinnedFavorite}>
                 <Pin className="w-4 h-4" />{isPinnedFavorite ? "Pinned" : "Pin"}
               </Button>
-
-              {featuredTrailerKey && (
-                <Button variant="outline" className="gap-2" onClick={() => handlePlayVideo(featuredTrailerKey)}>
-                  <PlayCircle className="w-4 h-4" />{t("details.watchTrailer", "Trailer")}
-                </Button>
-              )}
 
               <Button variant="outline" className="gap-2" onClick={handleShare}>
                 <Share2 className="w-4 h-4" />{t("details.share", "Share")}

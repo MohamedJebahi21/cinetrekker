@@ -107,10 +107,23 @@ export function isAllowedOrigin(origin, method = "GET") {
   const allowedOrigins = new Set([
     "https://cinetrekker.vercel.app",
     "https://www.cinetrekker.vercel.app",
+    "https://cinetrekker.cinetrekker.workers.dev",
+    "https://cinetrekker.pages.dev",
   ]);
 
+  const configuredBaseUrl = process.env.APP_BASE_URL?.trim();
+  if (configuredBaseUrl) {
+    try {
+      allowedOrigins.add(new URL(configuredBaseUrl).origin);
+    } catch {
+      // Ignore malformed APP_BASE_URL
+    }
+  }
+
   const isPreview =
-    /^https:\/\/cinetrekker-[a-zA-Z0-9-]+\.vercel\.app$/.test(origin);
+    /^https:\/\/cinetrekker-[a-zA-Z0-9-]+\.vercel\.app$/.test(origin) ||
+    /^https:\/\/[a-zA-Z0-9-]+\.cinetrekker\.pages\.dev$/.test(origin) ||
+    /^https:\/\/[a-zA-Z0-9-]+\.cinetrekker\.workers\.dev$/.test(origin);
   const isLocal =
     process.env.NODE_ENV !== "production" &&
     /^http:\/\/localhost:(5173|5174|8080|4173)$/.test(origin);

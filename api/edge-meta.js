@@ -18,11 +18,11 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { getRequiredServerEnv } from "./_lib/env.js";
+import { getRequiredServerEnv, getServerEnv } from "./_lib/env.js";
 import { createServerLogger } from "./_lib/logger.js";
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
-const BASE_URL = "https://cinetrekker.vercel.app";
+const BASE_URL = getServerEnv("APP_BASE_URL", "https://cinetrekker.pages.dev");
 
 const logger = createServerLogger("edge-meta");
 
@@ -37,6 +37,11 @@ let spaShellTemplateCache = null;
 
 function getSpaShellTemplate() {
   if (spaShellTemplateCache) return spaShellTemplateCache;
+
+  if (typeof globalThis.__CINETREKKER_SPA_SHELL__ === "string" && globalThis.__CINETREKKER_SPA_SHELL__) {
+    spaShellTemplateCache = globalThis.__CINETREKKER_SPA_SHELL__;
+    return spaShellTemplateCache;
+  }
 
   try {
     spaShellTemplateCache = fs.readFileSync(
@@ -56,10 +61,13 @@ function getEntryAssets() {
 
   const result = { headTags: "", scriptTag: "" };
   try {
-    const html = fs.readFileSync(
-      path.join(process.cwd(), "dist/index.html"),
-      "utf8",
-    );
+    const html =
+      typeof globalThis.__CINETREKKER_SPA_SHELL__ === "string" && globalThis.__CINETREKKER_SPA_SHELL__
+        ? globalThis.__CINETREKKER_SPA_SHELL__
+        : fs.readFileSync(
+            path.join(process.cwd(), "dist/index.html"),
+            "utf8",
+          );
     const linkTags = html.match(/<link\b[^>]*\bhref="\/assets\/[^"]*"[^>]*>/g) || [];
     const scriptTags = html.match(/<script\b[^>]*\bsrc="\/assets\/[^"]*"[^>]*>[\s\S]*?<\/script>/g) || [];
     result.headTags = linkTags.join("\n    ");
