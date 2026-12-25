@@ -133,7 +133,8 @@
     "insightsAwards": "Perspectives et récompenses",
     "accountOnly": "Votre compte",
     "accountOnlyDescription": "Connectez-vous pour déverrouiller votre liste de surveillance, vos progrès, vos collections, vos recommandations et vos statistiques d'affichage.",
-    "preferences": "Préférences"
+    "preferences": "Préférences",
+    "people": "Personnes"
   },
   "home": {
     "trending": "Tendances",
@@ -538,7 +539,9 @@
     "searchRecentQuery": "Rechercher {{query}}",
     "showFilters": "Afficher les filtres",
     "startJourney": "Votre voyage commence ici",
-    "timeout": "La recherche a pris trop de temps. Veuillez réessayer."
+    "timeout": "La recherche a pris trop de temps. Veuillez réessayer.",
+    "streamingRegionNote": "La disponibilité est vérifiée aux États-Unis.",
+    "filterDataUnavailable": "Certains titres n’ont pas pu être vérifiés avec les filtres sélectionnés."
   },
   "stats": {
     "signInToView": "Connectez-vous pour voir vos statistiques de visionnage",
@@ -713,7 +716,8 @@
     "markUnwatchedTitle": "Marquer {{title}} comme non surveillé",
     "markWatchedTitle": "Marquer {{title}} comme regardé",
     "removeFromWatchlistTitle": "Supprimer {{title}} de la liste de surveillance",
-    "watchedAddedGuest": "Marqué comme regardé sur cet appareil. Connectez-vous plus tard pour le synchroniser avec votre compte."
+    "watchedAddedGuest": "Marqué comme regardé sur cet appareil. Connectez-vous plus tard pour le synchroniser avec votre compte.",
+    "guestImportPending": "Certaines entrées locales restent sur cet appareil. Les entrées du compte ont été conservées."
   },
   "watchlist": {
     "title": "Ma liste à voir",
@@ -1363,7 +1367,8 @@
       "activity": "Activite",
       "topRated": "Mieux notes"
     },
-    "discoverTitles": "Découvrez les titres"
+    "discoverTitles": "Découvrez les titres",
+    "runtimeCoverage": "Estimation à partir des durées disponibles des films et des épisodes enregistrés."
   },
   "calendar": {
     "unknownTitle": "Titre inconnu",
@@ -2068,7 +2073,44 @@
   "discover": {
     "preparingPicks": "Je prépare d’autres choix frais…",
     "seoDescription": "Découvrez des films tendance, des sélections prêtes à être diffusées en streaming et des titres acclamés dans CineTrekker.",
-    "seoTitle": "Découvrez les films et la télévision | CineTrekker"
+    "seoTitle": "Découvrez les films et la télévision | CineTrekker",
+    "todaySpotlight": "À la une aujourd’hui",
+    "weekSpotlight": "À la une cette semaine",
+    "newSpotlight": "Nouvelles sorties à la une",
+    "exploreAll": "Tout explorer",
+    "goToSlide": "Aller à la diapositive {{number}}",
+    "curated": "Sélection éditoriale",
+    "heading": "Découvrir",
+    "today": "Aujourd’hui",
+    "week": "Semaine",
+    "forYou": "Pour vous",
+    "new": "Nouveau",
+    "browse": "Parcourir",
+    "startCategory": "Commencez par une catégorie",
+    "moodPicks": "Suggestions par humeur",
+    "moodQuestion": "Quelle est votre humeur ?",
+    "moodDescription": "Trouvez un titre adapté à votre humeur",
+    "showingMood": "Suggestions {{mood}}",
+    "allResults": "Voir tous les résultats",
+    "tasteEngine": "Suggestions personnalisées",
+    "personalized": "Selon vos goûts",
+    "personalizedDescription": "Découvrez des recommandations selon votre liste, vos notes et votre historique, avec des filtres de durée, d’humeur et de diffusion.",
+    "launchRecs": "Voir les recommandations",
+    "trendingToday": "Tendances du jour",
+    "trendingWeek": "Tendances de la semaine",
+    "nowPlaying": "À l’affiche",
+    "comingSoon": "Bientôt disponible",
+    "airingToday": "À la télévision aujourd’hui",
+    "currentlyAiring": "Séries en cours de diffusion",
+    "topMovies": "Films les mieux notés",
+    "topTV": "Séries les mieux notées",
+    "popularMovies": "Films populaires",
+    "popularTV": "Séries populaires",
+    "featuredTitle": "Titre à la une",
+    "views": "Vues de découverte",
+    "controls": "Commandes de découverte",
+    "categories": "Catégories de découverte",
+    "providers": "Diffusion par service"
   },
   "emptyState": {
     "nothingHereYet": "Rien ici encore"
@@ -2253,5 +2295,27 @@
     "exclusionsCopy": "Le contrat exclut les noms et identifiants de titres, le texte de recherche, les notes, les messages libres, les adresses e-mail, les identifiants utilisateur et les informations de profil. Les rapports opérationnels d’incident n’acceptent également que des catégories générales autorisées.",
     "reviewCookies": "Consulter les choix de cookies",
     "backToTrust": "Retour au Centre de confiance"
+  },
+  "discoverMood": {
+    "Funny": "Drôle",
+    "Scary": "Effrayant",
+    "Mind-bending": "Complexe",
+    "Romantic": "Romantique",
+    "Action": "Action",
+    "Emotional": "Émouvant",
+    "Family": "Famille",
+    "Mystery": "Mystère",
+    "Drama": "Drame",
+    "Sci-Fi": "Science-fiction"
+  },
+  "discoverCategory": {
+    "Trending": "Tendances",
+    "Movies": "Films",
+    "TV Shows": "Séries",
+    "Top Rated": "Mieux notés",
+    "New Releases": "Nouveautés",
+    "Genres": "Genres",
+    "By Decade": "Par décennie",
+    "Award Winners": "Récompenses"
   }
 }

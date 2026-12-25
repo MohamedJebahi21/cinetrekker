@@ -10,6 +10,7 @@ import type { User, Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured } from "@/lib/envValidation";
 import { createLogger } from "@/lib/logger";
 import { loadSupabaseModule } from "@/lib/loadSupabaseModule";
+import { clearLegacyAccountLibraryCaches } from "@/lib/accountLibraryCache";
 
 export interface AuthContextType {
   user: User | null;
@@ -76,6 +77,9 @@ export function useAuth(): AuthContextType {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    clearLegacyAccountLibraryCaches();
+  }, []);
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -113,8 +117,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const {
           data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+        } = supabase.auth.onAuthStateChange((event, nextSession) => {
           applySession(nextSession);
+          if (event === "SIGNED_OUT") {
+            window.dispatchEvent(new Event("cinetrekker:sign-out"));
+          }
           if (isMounted) {
             setLoading(false);
           }
@@ -259,8 +266,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
     } catch (error) {
-      logger.warn("Sign out failed on the auth server; clearing the local session.", toAuthError(error));
+      logger.warn("Server sign out failed; attempting local sign out.", toAuthError(error));
+      try {
+        const { supabase } = await loadSupabaseModule();
+        const { error: localError } = await supabase.auth.signOut({ scope: "local" });
+        if (localError) logger.warn("Local sign out reported an error.", localError);
+      } catch (localError) {
+        logger.warn("Local sign out failed.", localError);
+      }
     } finally {
+      clearLegacyAccountLibraryCaches();
       if (signedOutUserId && typeof window !== "undefined") {
         window.localStorage.removeItem(`cinetrekker_profile_${signedOutUserId}`);
       }

@@ -14,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { trackProductEvent } from "@/lib/analytics";
 import { getImageUrl } from "@/services/tmdb";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 const ONBOARDING_QUICKSTART_KEY = "cinetrekker_onboarding_quickstart_dismissed";
 
@@ -46,6 +47,7 @@ export function OnboardingQuickStart() {
   const { watchlist, watched, addToWatched } = useUserLists();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [failedPosters, setFailedPosters] = useState<Set<number>>(new Set());
 
@@ -94,7 +96,6 @@ export function OnboardingQuickStart() {
       next.delete(item.id);
     } else {
       next.add(item.id);
-      void addToWatched(item.id, item.type, 9);
       trackProductEvent("onboarding_title_picked", {
         media_id: String(item.id),
         media_type: item.type,
@@ -103,7 +104,22 @@ export function OnboardingQuickStart() {
     setSelectedIds(next);
   };
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
+    if (saving) return;
+    setSaving(true);
+    const remaining = new Set(selectedIds);
+    try {
+      for (const item of STARTER_TITLES.filter((title) => selectedIds.has(title.id))) {
+        await addToWatched(item.id, item.type, 9);
+        remaining.delete(item.id);
+        setSelectedIds(new Set(remaining));
+      }
+    } catch {
+      toast.error(t("common.error"));
+      return;
+    } finally {
+      setSaving(false);
+    }
     trackProductEvent("onboarding_quickstart_completed", {
       titles_selected: String(selectedIds.size),
     });
@@ -112,7 +128,7 @@ export function OnboardingQuickStart() {
 
   return (
     <>
-      <Dialog open={isOpen} onOpenChange={(open) => !open && handleDismiss()}>
+      <Dialog open={isOpen} onOpenChange={(open) => !open && !saving && handleDismiss()}>
         <DialogContent className="max-w-2xl bg-card/95 backdrop-blur-xl border-border/60 max-h-[90vh] overflow-y-auto p-5 sm:p-6">
           <DialogHeader className="text-start space-y-2">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
@@ -150,6 +166,7 @@ export function OnboardingQuickStart() {
                   <button
                     key={title.id}
                     type="button"
+                    disabled={saving}
                     onClick={() => togglePick(title)}
                     className={cn(
                       "group relative aspect-[2/3] rounded-lg overflow-hidden border text-start transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary bg-muted/40",
@@ -204,10 +221,10 @@ export function OnboardingQuickStart() {
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t border-border/50 mt-2">
-            <Button variant="ghost" size="sm" onClick={handleDismiss} className="text-muted-foreground text-xs">
+            <Button variant="ghost" size="sm" disabled={saving} onClick={handleDismiss} className="text-muted-foreground text-xs">
               {t("common.skip", "I'll explore first")}
             </Button>
-            <Button size="sm" onClick={handleComplete} className="gap-1.5">
+            <Button size="sm" disabled={saving} onClick={handleComplete} className="gap-1.5">
               <span>{t("common.done", "Done")}</span>
               <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Button>

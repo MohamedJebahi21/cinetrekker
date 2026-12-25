@@ -19,12 +19,14 @@ export default async function handler(req, res) {
     if (!isAllowedOrigin(req.headers?.origin, req.method)) {
       return res.status(403).json({ error: 'Forbidden' });
     }
+    const security = await enforceRequestSecurity(req, res, "feedback-availability");
+    if (!security.ok) return res.status(security.status).json({ error: security.error });
 
     const captcha = getBotProtectionClientConfig();
     const available = Boolean(
       captcha.provider &&
         captcha.siteKey &&
-        (process.env.TURNSTILE_SECRET_KEY || process.env.RECAPTCHA_SECRET_KEY) &&
+
         process.env.RESEND_API_KEY &&
         process.env.FEEDBACK_TO_EMAIL,
     );

@@ -15,19 +15,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": [
-      "/api/*",
-      "/sitemap.xml",
-      "/movie-tracker",
-      "/movie/*",
-      "/tv/*",
-      "/person/*",
-      "/movies",
-      "/tv",
-      "/upcoming",
-      "/watch-history",
-      "/enhanced-stats"
-    ]
+    "run_worker_first": true
   },
   "triggers": {
     "crons": ["0 3 * * *"]

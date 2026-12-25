@@ -1,4 +1,5 @@
 import tmdbProxyHandler from "./api/tmdb-proxy.js";
+import healthHandler from "./api/health.js";
 import sitemapHandler from "./api/sitemap.js";
 import edgeMetaHandler from "./api/edge-meta.js";
 import followHandler from "./api/follow.ts";
@@ -8,6 +9,8 @@ import feedbackHandler from "./api/feedback.js";
 import recommendHandler from "./api/recommend.js";
 import clientErrorsHandler from "./api/client-errors.js";
 import checkFollowedUpdatesHandler from "./api/jobs/check-followed-updates.js";
+import { enforceRequestSecurity } from "./api/_lib/requestSecurity.js";
+import { safeRequestPath } from "./api/_lib/safeRequestPath.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -15,7 +18,7 @@ const SECURITY_HEADERS = {
   "X-XSS-Protection": "1; mode=block",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://cloud.umami.is https://static.cloudflareinsights.com; script-src-elem 'self' https://challenges.cloudflare.com https://cloud.umami.is https://static.cloudflareinsights.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://image.tmdb.org https://www.themoviedb.org https://*.supabase.co https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.themoviedb.org https://cloud.umami.is https://gateway.umami.is https://cloudflareinsights.com; media-src 'self' blob: data:; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; require-trusted-types-for 'script'; trusted-types cinetrekker default dompurify; upgrade-insecure-requests; block-all-mixed-content",
+    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://cloud.umami.is https://static.cloudflareinsights.com https://www.google.com https://www.gstatic.com; script-src-elem 'self' https://challenges.cloudflare.com https://cloud.umami.is https://static.cloudflareinsights.com https://www.google.com https://www.gstatic.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://image.tmdb.org https://www.themoviedb.org https://*.supabase.co https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.themoviedb.org https://cloud.umami.is https://gateway.umami.is https://cloudflareinsights.com https://www.google.com https://www.gstatic.com; media-src 'self' blob: data:; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://challenges.cloudflare.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; require-trusted-types-for 'script'; trusted-types cinetrekker default dompurify; upgrade-insecure-requests; block-all-mixed-content",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy":
     "geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
@@ -83,30 +86,40 @@ function buildQueryObject(url, extraQuery = {}) {
   return { ...query, ...extraQuery };
 }
 
+const MAX_REQUEST_BODY_BYTES = 64 * 1024;
+
 async function parseRequestBody(request) {
   const method = request.method.toUpperCase();
   if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
     return undefined;
   }
 
+  const length = Number(request.headers.get("content-length"));
+  if (length > MAX_REQUEST_BODY_BYTES) throw Object.assign(new Error("Request too large"), { status: 413 });
+  if (!request.body) return undefined;
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_REQUEST_BODY_BYTES) {
+      await reader.cancel();
+      throw Object.assign(new Error("Request too large"), { status: 413 });
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const text = new TextDecoder().decode(bytes);
   const contentType = request.headers.get("content-type") || "";
   if (contentType.includes("application/json")) {
-    try {
-      return await request.json();
-    } catch {
-      return {};
-    }
+    try { return JSON.parse(text); }
+    catch { throw Object.assign(new Error("Invalid JSON"), { status: 400 }); }
   }
-
-  if (contentType.includes("text/")) {
-    try {
-      return await request.text();
-    } catch {
-      return "";
-    }
-  }
-
-  return undefined;
+  return contentType.includes("text/") ? text : undefined;
 }
 
 function normalizeHeadersObject(headers) {
@@ -114,14 +127,17 @@ function normalizeHeadersObject(headers) {
   for (const [key, value] of headers.entries()) {
     obj[key.toLowerCase()] = value;
   }
-  // Forward Cloudflare's authoritative client IP to requestSecurity.js
-  if (obj["cf-connecting-ip"] && !obj["x-forwarded-for"]) {
+  // Cloudflare supplies this header at its network boundary.
+  if (obj["cf-connecting-ip"]) {
     obj["x-forwarded-for"] = obj["cf-connecting-ip"];
   }
   return obj;
 }
 
 function resolveRoute(pathname) {
+  if (pathname === "/api/health") {
+    return { handler: healthHandler, extraQuery: {}, isApi: true };
+  }
   if (pathname === "/sitemap.xml") {
     return { handler: sitemapHandler, extraQuery: {}, isApi: false };
   }
@@ -195,7 +211,6 @@ function resolveRoute(pathname) {
 }
 
 async function runNodeHandler(handler, request, url, extraQuery = {}, isApi = false) {
-  const body = await parseRequestBody(request);
   const headersObj = normalizeHeadersObject(request.headers);
 
   const req = {
@@ -203,7 +218,7 @@ async function runNodeHandler(handler, request, url, extraQuery = {}, isApi = fa
     url: url.pathname + url.search,
     headers: headersObj,
     query: buildQueryObject(url, extraQuery),
-    body,
+    body: undefined,
     socket: {
       remoteAddress: headersObj["cf-connecting-ip"] || "unknown",
     },
@@ -215,6 +230,20 @@ async function runNodeHandler(handler, request, url, extraQuery = {}, isApi = fa
   const responseHeaders = new Headers(
     isApi ? { ...SECURITY_HEADERS, ...API_SECURITY_HEADERS } : { ...SECURITY_HEADERS },
   );
+
+  const cronRequest = url.pathname === "/api/jobs/check-followed-updates";
+  if (isApi && !cronRequest && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    const security = await enforceRequestSecurity(req, {
+      setHeader: (name, value) => responseHeaders.set(name, value),
+    }, "worker-body");
+    if (!security.ok) return Response.json({ error: security.error }, { status: security.status, headers: responseHeaders });
+  }
+  try {
+    req.body = cronRequest ? undefined : await parseRequestBody(request);
+  } catch (error) {
+    if (error.status) return Response.json({ error: error.message }, { status: error.status, headers: responseHeaders });
+    throw error;
+  }
 
   // Match vercel.json cache policy for private/mutating API routes
   if (
@@ -328,7 +357,7 @@ export default {
           route.isApi,
         );
       } catch (error) {
-        console.error("[worker] Unhandled route error:", pathname, error?.message || error);
+        console.error("[worker] Unhandled route error:", safeRequestPath(pathname));
         return new Response(JSON.stringify({ error: "Internal server error." }), {
           status: 500,
           headers: {
@@ -342,6 +371,14 @@ export default {
     }
 
     // 3. Fallback to static assets / SPA shell
+    if (pathname === "/api" || pathname.startsWith("/api/")) {
+      return Response.json({ error: "Not found" }, { status: 404, headers: { ...SECURITY_HEADERS, ...API_SECURITY_HEADERS } });
+    }
+    const knownPage = /^\/(?:|search|trending|privacy|about|feedback|terms|cookies|auth(?:\/callback)?|login|signup|discover|movie-tracker|profile|user\/[^/]+|people|settings|watchlist|collections(?:\/[^/]+)?|watched|following|notifications|recommendations|calendar|upcoming|movies|tv|stats|enhanced-stats|statistics|achievements|quests|print-watchlist|genres|decades|awards|year-in-review|watch-history|accessibility|status|trust|partnerships|measurement|\d+)\/?$/;
+    if (request.headers.get("accept")?.includes("text/html") && !knownPage.test(pathname) && !/\.[a-z0-9]+$/i.test(pathname)) {
+      const shell = await env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
+      return new Response(shell.body, { status: 404, headers: { ...Object.fromEntries(shell.headers), ...SECURITY_HEADERS } });
+    }
     return env.ASSETS.fetch(request);
   },
 
@@ -361,8 +398,8 @@ export default {
         .then((res) => {
           console.info("[worker] Scheduled cron completed with status:", res.status);
         })
-        .catch((error) => {
-          console.error("[worker] Scheduled cron failed:", error?.message || error);
+        .catch(() => {
+          console.error("[worker] Scheduled cron failed.");
         }),
     );
   },

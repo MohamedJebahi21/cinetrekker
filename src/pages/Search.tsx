@@ -27,6 +27,8 @@ import {
   discoverMovies,
   discoverTV,
   getTrending,
+  searchPeople,
+  getMediaFilterDetails,
 } from "@/services/tmdb";
 import { LoadMoreMediaGrid } from "@/components/MediaGrid";
 import SkeletonCard from "@/components/ui/SkeletonCard";
@@ -40,6 +42,7 @@ import { FAQSection } from "@/components/FAQSection";
 import { InternalLinksSection } from "@/components/InternalLinksSection";
 import {
   buildCanonicalUrl,
+  buildPersonPath,
   toBreadcrumbJsonLd,
   toFaqJsonLd,
 } from "@/lib/seo";
@@ -51,6 +54,7 @@ import {
   type PagedDiscoverMedia,
 } from "@/lib/discoverResults";
 import { createLogger } from "@/lib/logger";
+import { mapWithConcurrency } from "@/lib/mapWithConcurrency";
 import { SearchFiltersPanel } from "@/components/search/SearchFiltersPanel";
 import { SearchActiveFilterPills } from "@/components/search/SearchActiveFilterPills";
 import { SearchRecentSearches } from "@/components/search/SearchRecentSearches";
@@ -293,19 +297,46 @@ export default function Search() {
 
   // Text search query (infinite)
   const searchQuery = useInfiniteQuery({
-    queryKey: ["search", normalizedQuery, language, includeAdult],
-    queryFn: ({ pageParam = 1 }) =>
-      searchCatalogTitles(
+    queryKey: ["search", normalizedQuery, language, includeAdult, runtimeFilter, streamingFilters],
+    queryFn: async ({ pageParam = 1 }) => {
+      const page = await searchCatalogTitles(
         normalizedQuery,
         pageParam as number,
         language,
         includeAdult,
-      ),
+      );
+      if (!runtimeConfig && !streamingFilters.length) return page;
+      let filterUnavailable = false;
+      const matches = await mapWithConcurrency(page.results, 5, async (item) => {
+        if (item.media_type !== "movie" && item.media_type !== "tv") return false;
+        try {
+          const detail = await getMediaFilterDetails(item.media_type, item.id, language);
+          const runtime = detail.runtime ?? detail.episode_run_time?.[0];
+          if (runtimeConfig && (!runtime || runtime < Number(runtimeConfig.gte) || runtime > Number(runtimeConfig.lte))) return false;
+          if (streamingFilters.length) {
+            const providers = detail["watch/providers"]?.results?.US?.flatrate ?? [];
+            if (!providers.some((provider) => streamingFilters.includes(String(provider.provider_id)))) return false;
+          }
+          return true;
+        } catch {
+          filterUnavailable = true;
+          return false;
+        }
+      });
+      return { ...page, filterUnavailable, results: page.results.filter((_, index) => matches[index]) };
+    },
     enabled: Boolean(useSearchMode),
     retry: 1,
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.total_pages ? lastPage.page + 1 : undefined,
+  });
+
+  const { data: people } = useQuery({
+    queryKey: ["search-people", normalizedQuery, language],
+    queryFn: () => searchPeople(normalizedQuery, 1, language),
+    enabled: useSearchMode,
+    retry: 1,
   });
 
   // Discover query (combined movies + TV when needed)
@@ -994,6 +1025,26 @@ export default function Search() {
         t={t}
       />
 
+      {streamingFilters.length > 0 && (
+        <p className="text-sm text-muted-foreground">{t("search.streamingRegionNote")}</p>
+      )}
+      {useSearchMode && searchQuery.data?.pages.some((page) => "filterUnavailable" in page && page.filterUnavailable) && (
+        <p role="status" className="text-sm text-muted-foreground">{t("search.filterDataUnavailable")}</p>
+      )}
+
+      {useSearchMode && Boolean(people?.results.length) && (
+        <section className="my-5" aria-label={t("nav.people", "People")}>
+          <h2 className="mb-3 text-lg font-semibold">{t("nav.people", "People")}</h2>
+          <div className="flex flex-wrap gap-2">
+            {people?.results.slice(0, 8).map((person) => (
+              <Button key={person.id} asChild variant="outline">
+                <Link to={buildPersonPath(person.id, person.name)}>{person.name}</Link>
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {!normalizedQuery && activeFiltersCount === 0 && recentSearches.length > 0 ? (
         <SearchRecentSearches
           recentSearches={recentSearches}
@@ -1066,6 +1117,11 @@ export default function Search() {
                   "Search for movies, TV shows, or use the genre chips above to discover something new.",
                 )}
           </p>
+          {hasMore && (
+            <Button variant="outline" onClick={handleLoadMore} disabled={activeQuery.isFetchingNextPage}>
+              {t("common.next")}
+            </Button>
+          )}
           {(hasFilters || normalizedQuery) && (
             <Button
               variant="default"

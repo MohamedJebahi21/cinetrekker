@@ -314,10 +314,8 @@ export const MediaCard = React.memo(function MediaCard({
   return (
     <>
       <div className="h-full">
-        <Link
-          to={buildMediaPath(mediaType, media.id, title)}
+        <div
           className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-white/5 shadow-card transition-all duration-300 glass-card-hover md:hover:border-primary/20 active:scale-[0.98] active:border-primary/30 focus-ring focus-visible:border-primary/35"
-          tabIndex={0}
         >
           {/* Poster with gradient overlay for text readability */}
           <div className="aspect-[2/3] relative overflow-hidden rounded-t-xl bg-surface-dark-3">
@@ -373,7 +371,7 @@ export const MediaCard = React.memo(function MediaCard({
               </div>
             ) : null}
             {showInlineActions ? (
-              <div className="absolute inset-x-3 bottom-3 z-20 hidden translate-y-2 flex-col gap-2 opacity-0 transition-all duration-200 md:flex md:group-hover:translate-y-0 md:group-hover:opacity-100">
+              <div className="absolute inset-x-3 bottom-3 z-20 hidden translate-y-2 flex-col gap-2 opacity-0 transition-all duration-200 md:flex md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100">
                 <Button
                   type="button"
                   size="sm"
@@ -568,7 +566,13 @@ export const MediaCard = React.memo(function MediaCard({
               )}
             </div>
           </div>
-        </Link>
+          <Link
+            to={buildMediaPath(mediaType, media.id, title)}
+            className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span className="sr-only">{title}</span>
+          </Link>
+        </div>
       </div>
 
       {/* Media preview removed */}

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Audit remediation
+- Preserve guest and account library data, remove persistent account caches, and stage Quick Start changes until completion.
+- Repair Pages health routing, metadata authentication, sitemap recovery and request protection.
+- Improve search filters and people results, Discover accessibility and localization, annual estimates and canonical URLs.
+- Update dependencies and bundle checks. Track production verification in `CINETREKKER_AUDIT_TODO.md`.
+
 ### Changed
 - Add Android App Links association metadata at `public/.well-known/assetlinks.json` for `com.cinetrekker.android`, using the signer verified against the published v1.1.8 APK.
 - **Navigation Phase 2 — Guest Sign In & Tracked Shows (`src/components/UnifiedNav.tsx`, `src/navigation/routes.ts`, `src/pages/Following.tsx`, `src/locales/*.json`)**:

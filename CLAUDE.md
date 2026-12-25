@@ -36,3 +36,7 @@ Before working on CineTrekker, you must read and follow the canonical repository
 ## Android App Links Association
 - Keep `public/.well-known/assetlinks.json` aligned with the Android package and actual release-signing certificate.
 - Verify the deployed file and Android host association after website deployment. Add the Play App Signing fingerprint if applicable.
+
+## Audit remediation
+
+Track the 29 findings in `CINETREKKER_AUDIT_TODO.md`. Run `npm run test:audit` for bundled Pages adapter and privacy tests. Production verification and configuration are documented in `docs/audit-remediation.md`.

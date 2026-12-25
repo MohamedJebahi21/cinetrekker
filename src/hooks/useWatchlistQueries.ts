@@ -8,7 +8,6 @@ import { logSupabaseIssue } from '@/lib/supabaseRuntime';
 
 const WATCHLIST_QUERY_ID = 'watchlist';
 const WATCHLIST_STORAGE_ID = 'mywatch_watchlist';
-const WATCHLIST_OFFLINE_CACHE_PREFIX = 'mywatch_watchlist_cache_';
 
 /**
  * Hook to fetch watchlist items from Supabase or localStorage
@@ -27,11 +26,7 @@ export function useWatchlistQuery() {
             .select('id,user_id,media_id,media_type,added_at')
             .eq('user_id', user.id);
 
-          if (error) {
-            logSupabaseIssue("watchlist query fallback", error);
-            const cached = localStorage.getItem(`${WATCHLIST_OFFLINE_CACHE_PREFIX}${user.id}`);
-            return cached ? (JSON.parse(cached) as UserMediaItem[]) : [];
-          }
+          if (error) throw error;
 
           const mapped = (data || []).map(item => ({
             id: item.id,
@@ -41,16 +36,10 @@ export function useWatchlistQuery() {
             addedAt: item.added_at,
           })) as UserMediaItem[];
 
-          localStorage.setItem(
-            `${WATCHLIST_OFFLINE_CACHE_PREFIX}${user.id}`,
-            JSON.stringify(mapped),
-          );
-
           return mapped;
         } catch (err) {
           logSupabaseIssue("watchlist fetch fallback", err);
-          const cached = localStorage.getItem(`${WATCHLIST_OFFLINE_CACHE_PREFIX}${user.id}`);
-          return cached ? (JSON.parse(cached) as UserMediaItem[]) : [];
+          throw err;
         }
       } else {
         // Fetch from localStorage

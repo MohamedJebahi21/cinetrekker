@@ -3,7 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUserLists } from "@/contexts/UserListsContext";
-import { getMovieDetails, getTVDetails, getImageUrl } from "@/services/tmdb";
+import { getMovieDetails, getTVDetails, getTVSeasonDetails, getImageUrl } from "@/services/tmdb";
+import { useWatchedEpisodes } from "@/hooks/useFollowedShows";
+import { mapWithConcurrency } from "@/lib/mapWithConcurrency";
+import { absoluteSiteUrl } from "@/lib/siteUrl";
 import SEO from "@/components/SEO";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -57,12 +60,12 @@ const CINEMATIC_CHART_COLORS = [
 type MovieDetails = Awaited<ReturnType<typeof getMovieDetails>>;
 type TVDetails = Awaited<ReturnType<typeof getTVDetails>>;
 type DetailItem = MovieDetails | TVDetails;
-type SeasonSummary = { episode_count?: number };
 type GenreSummary = { name: string };
 
 export default function YearInReview() {
   const { t, i18n } = useTranslation();
   const { watched } = useUserLists();
+  const { watchedEpisodes, isLoading: episodesLoading } = useWatchedEpisodes();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // 1. Calculate all years user has logged watch history
@@ -77,13 +80,17 @@ export default function YearInReview() {
         }
       }
     });
+    watchedEpisodes.forEach((episode) => {
+      const year = new Date(episode.watched_at).getFullYear();
+      if (Number.isFinite(year)) yearsSet.add(year);
+    });
 
     if (yearsSet.size === 0) {
       yearsSet.add(new Date().getFullYear());
     }
 
     return Array.from(yearsSet).sort((a, b) => b - a);
-  }, [watched]);
+  }, [watched, watchedEpisodes]);
 
   // Sync active year with searchParams
   const currentYear = useMemo(() => {
@@ -116,24 +123,20 @@ export default function YearInReview() {
 
   // Fetch details (limited to avoid too many concurrent requests)
   const { data: movieDetails = [], isLoading: loadingMovies } = useQuery({
-    queryKey: ["year-review-movies-enhanced", currentYear, thisYearMovies.length],
+    queryKey: ["year-review-movies-enhanced", currentYear, thisYearMovies.map((item) => item.mediaId).sort()],
     queryFn: async () => {
-      const promises = thisYearMovies.slice(0, 40).map((item) =>
-        getMovieDetails(item.mediaId).catch(() => null),
-      );
-      const results = await Promise.all(promises);
+      const results = await mapWithConcurrency(thisYearMovies, 5, (item) =>
+        getMovieDetails(item.mediaId).catch(() => null));
       return results.filter((item): item is MovieDetails => item !== null);
     },
     enabled: thisYearMovies.length > 0,
   });
 
   const { data: tvDetails = [], isLoading: loadingTV } = useQuery({
-    queryKey: ["year-review-tv-enhanced", currentYear, thisYearTV.length],
+    queryKey: ["year-review-tv-enhanced", currentYear, thisYearTV.map((item) => item.mediaId).sort()],
     queryFn: async () => {
-      const promises = thisYearTV.slice(0, 40).map((item) =>
-        getTVDetails(item.mediaId).catch(() => null),
-      );
-      const results = await Promise.all(promises);
+      const results = await mapWithConcurrency(thisYearTV, 5, (item) =>
+        getTVDetails(item.mediaId).catch(() => null));
       return results.filter((item): item is TVDetails => item !== null);
     },
     enabled: thisYearTV.length > 0,
@@ -143,28 +146,30 @@ export default function YearInReview() {
     return [...movieDetails, ...tvDetails] as DetailItem[];
   }, [movieDetails, tvDetails]);
 
-  // Calculation of total runtime metrics
-  const totalRuntime = useMemo(() => {
-    return allDetails.reduce((acc, item) => {
-      if (!item) return acc;
-      if ("runtime" in item && item.runtime) {
-        return acc + item.runtime;
-      }
-      if ("episode_run_time" in item && item.episode_run_time?.[0]) {
-        const avgRuntime = item.episode_run_time[0];
-        const totalEpisodes =
-          item.seasons?.reduce(
-            (sum: number, season: SeasonSummary) => sum + (season.episode_count || 0),
-            0,
-          ) || 0;
-        return acc + avgRuntime * totalEpisodes;
-      }
-      return acc;
-    }, 0);
-  }, [allDetails]);
+  const yearEpisodes = watchedEpisodes.filter((episode) =>
+    new Date(episode.watched_at).getFullYear() === currentYear);
+  const episodeGroups = new Map<string, typeof yearEpisodes>();
+  for (const episode of yearEpisodes) {
+    const key = `${episode.show_id}-${episode.season_number}`;
+    episodeGroups.set(key, [...(episodeGroups.get(key) ?? []), episode]);
+  }
+  const { data: episodeMinutes } = useQuery({
+    queryKey: ["year-review-episodes", currentYear, yearEpisodes.map((ep) => `${ep.show_id}-${ep.season_number}-${ep.episode_number}`).sort()],
+    enabled: yearEpisodes.length > 0,
+    queryFn: async () => {
+      const totals = await mapWithConcurrency(Array.from(episodeGroups.values()), 5, async (group) => {
+        const first = group[0];
+        const season = await getTVSeasonDetails(first.show_id, first.season_number).catch(() => null);
+        return group.reduce((sum, episode) =>
+          sum + (season?.episodes.find((ep) => ep.episode_number === episode.episode_number)?.runtime || 0), 0);
+      });
+      return totals.reduce((sum, minutes) => sum + minutes, 0);
+    },
+  });
+  const totalRuntime = movieDetails.reduce((sum, item) => sum + (item.runtime || 0), 0) + (episodeMinutes || 0);
+  const hasRuntime = totalRuntime > 0;
 
-  const totalHours = Math.round(totalRuntime / 60);
-  const totalDays = Math.round(totalHours / 24);
+  const totalHours = (totalRuntime / 60).toLocaleString(i18n.language, { maximumFractionDigits: 1 });
 
   // Genre breakdown
   const genreData = useMemo(() => {
@@ -213,10 +218,10 @@ export default function YearInReview() {
     );
   }, [monthlyData]);
 
-  const isLoading = loadingMovies || loadingTV;
+  const isLoading = loadingMovies || loadingTV || episodesLoading;
 
   // Empty state rendering
-  if (totalWatched === 0) {
+  if (totalWatched === 0 && yearEpisodes.length === 0 && !episodesLoading) {
     return (
       <>
         <SEO title={t("yearInReview.seoTitle", "{{year}} Year in Review", { year: currentYear })} />
@@ -282,7 +287,7 @@ export default function YearInReview() {
           "Your {{year}} watching statistics and highlights",
           { year: currentYear },
         )}
-        canonical="https://cinetrekker.vercel.app/year-in-review"
+        canonical={absoluteSiteUrl("/year-in-review")}
       />
 
       <div className="ct-page-shell min-h-screen px-4 pb-24 pt-20 sm:pb-10">
@@ -361,11 +366,9 @@ export default function YearInReview() {
                 </div>
               </div>
               <div className="space-y-1">
-                <p className="text-3xl font-bold tracking-tight text-foreground">{totalHours}h</p>
+                <p className="text-3xl font-bold tracking-tight text-foreground">{hasRuntime ? `${totalHours} h` : "—"}</p>
                 <p className="text-xs text-muted-foreground">
-                  {t("yearInReview.daysOfContent", "≈ {{days}} days of content", {
-                    days: totalDays,
-                  })}
+                  {hasRuntime ? t("yearInReview.runtimeCoverage") : t("common.unknown")}
                 </p>
               </div>
             </Card>
@@ -385,9 +388,9 @@ export default function YearInReview() {
                   {genreData[0]?.name || "—"}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {t("yearInReview.titlesCount", "{{count}} titles", {
+                  {genreData.length ? t("yearInReview.titlesCount", "{{count}} titles", {
                     count: genreData[0]?.value || 0,
-                  })}
+                  }) : t("common.unknown")}
                 </p>
               </div>
             </Card>

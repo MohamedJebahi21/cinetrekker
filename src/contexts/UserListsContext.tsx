@@ -166,9 +166,7 @@ function GuestUserListsProvider({ children }: { children: React.ReactNode }) {
     [guestWatched, t],
   );
 
-  const updateWatchedItem = useCallback(() => {
-    // Guest watched updates are not persisted beyond add/remove today.
-  }, []);
+  const updateWatchedItem = guestWatched.updateGuestWatched;
 
   const watchlistSet = useMemo(() => {
     return new Set(guestWatchlist.items.map((item) => `${item.mediaType}-${item.mediaId}`));

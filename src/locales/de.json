@@ -133,7 +133,8 @@
     "insightsAwards": "Einblicke und Auszeichnungen",
     "accountOnly": "Ihr Konto",
     "accountOnlyDescription": "Melden Sie sich an, um Ihre Beobachtungsliste, Fortschritte, Sammlungen, Empfehlungen und Anzeigestatistiken freizuschalten.",
-    "preferences": "Präferenzen"
+    "preferences": "Präferenzen",
+    "people": "Personen"
   },
   "home": {
     "trending": "Im Trend",
@@ -538,7 +539,9 @@
     "searchRecentQuery": "Suchen Sie nach {{query}}",
     "showFilters": "Filter anzeigen",
     "startJourney": "Ihre Reise beginnt hier",
-    "timeout": "Die Suche hat zu lange gedauert. Bitte versuchen Sie es erneut."
+    "timeout": "Die Suche hat zu lange gedauert. Bitte versuchen Sie es erneut.",
+    "streamingRegionNote": "Die Verfügbarkeit wird für die USA geprüft.",
+    "filterDataUnavailable": "Einige Titel konnten nicht anhand der gewählten Filter geprüft werden."
   },
   "stats": {
     "signInToView": "Melde dich an, um deine Sehstatistiken zu sehen",
@@ -713,7 +716,8 @@
     "markUnwatchedTitle": "Markieren Sie {{title}} als nicht beobachtet",
     "markWatchedTitle": "Markieren Sie {{title}} als beobachtet",
     "removeFromWatchlistTitle": "Entfernen Sie {{title}} von der Beobachtungsliste",
-    "watchedAddedGuest": "Auf diesem Gerät als angesehen markiert. Melden Sie sich später an, um es mit Ihrem Konto zu synchronisieren."
+    "watchedAddedGuest": "Auf diesem Gerät als angesehen markiert. Melden Sie sich später an, um es mit Ihrem Konto zu synchronisieren.",
+    "guestImportPending": "Einige lokale Einträge bleiben auf diesem Gerät. Bestehende Kontoeinträge wurden beibehalten."
   },
   "watchlist": {
     "title": "Meine Merkliste",
@@ -1359,7 +1363,8 @@
       "activity": "Aktivitat",
       "topRated": "Top bewertet"
     },
-    "discoverTitles": "Entdecken Sie Titel"
+    "discoverTitles": "Entdecken Sie Titel",
+    "runtimeCoverage": "Schätzung anhand verfügbarer Laufzeiten von Filmen und erfassten Episoden."
   },
   "calendar": {
     "unknownTitle": "Unbekannter Titel",
@@ -2068,7 +2073,44 @@
   "discover": {
     "preparingPicks": "Wir bereiten weitere frische Picks vor…",
     "seoDescription": "Entdecken Sie angesagte Filme, Streaming-fähige Tipps und gefeierte Titel in CineTrekker.",
-    "seoTitle": "Entdecken Sie Filme und Fernsehen | CineTrekker"
+    "seoTitle": "Entdecken Sie Filme und Fernsehen | CineTrekker",
+    "todaySpotlight": "Heute im Fokus",
+    "weekSpotlight": "Diese Woche im Fokus",
+    "newSpotlight": "Neue Veröffentlichungen im Fokus",
+    "exploreAll": "Alles entdecken",
+    "goToSlide": "Zu Folie {{number}} wechseln",
+    "curated": "Kuratierte Auswahl",
+    "heading": "Entdecken",
+    "today": "Heute",
+    "week": "Woche",
+    "forYou": "Für dich",
+    "new": "Neu",
+    "browse": "Stöbern",
+    "startCategory": "Mit einer Kategorie starten",
+    "moodPicks": "Stimmungsauswahl",
+    "moodQuestion": "Wie fühlst du dich?",
+    "moodDescription": "Finde etwas, das zu deiner Stimmung passt",
+    "showingMood": "Auswahl: {{mood}}",
+    "allResults": "Alle Ergebnisse ansehen",
+    "tasteEngine": "Persönliche Empfehlungen",
+    "personalized": "Nach deinem Geschmack",
+    "personalizedDescription": "Entdecke Empfehlungen anhand deiner Liste, Bewertungen und Historie mit Filtern für Laufzeit, Stimmung und Streaming.",
+    "launchRecs": "Empfehlungen ansehen",
+    "trendingToday": "Heute im Trend",
+    "trendingWeek": "Diese Woche im Trend",
+    "nowPlaying": "Jetzt im Kino",
+    "comingSoon": "Demnächst",
+    "airingToday": "Heute im Fernsehen",
+    "currentlyAiring": "Derzeit ausgestrahlte Serien",
+    "topMovies": "Bestbewertete Filme",
+    "topTV": "Bestbewertete Serien",
+    "popularMovies": "Beliebte Filme",
+    "popularTV": "Beliebte Serien",
+    "featuredTitle": "Vorgestellter Titel",
+    "views": "Entdeckungsansichten",
+    "controls": "Entdeckungssteuerung",
+    "categories": "Entdeckungskategorien",
+    "providers": "Nach Dienst ansehen"
   },
   "emptyState": {
     "nothingHereYet": "Hier ist noch nichts"
@@ -2253,5 +2295,27 @@
     "exclusionsCopy": "Der Vertrag schließt Titelnamen und IDs, Suchtext, Bewertungen, Freitextnachrichten, E-Mail-Adressen, Nutzer-IDs und Profildetails aus. Auch die operative Vorfallmeldung akzeptiert nur zugelassene grobe Kategorien.",
     "reviewCookies": "Cookie-Auswahl ansehen",
     "backToTrust": "Zurück zum Vertrauenszentrum"
+  },
+  "discoverMood": {
+    "Funny": "Lustig",
+    "Scary": "Gruselig",
+    "Mind-bending": "Vielschichtig",
+    "Romantic": "Romantisch",
+    "Action": "Action",
+    "Emotional": "Bewegend",
+    "Family": "Familie",
+    "Mystery": "Mystery",
+    "Drama": "Drama",
+    "Sci-Fi": "Science-Fiction"
+  },
+  "discoverCategory": {
+    "Trending": "Im Trend",
+    "Movies": "Filme",
+    "TV Shows": "Serien",
+    "Top Rated": "Bestbewertet",
+    "New Releases": "Neuerscheinungen",
+    "Genres": "Genres",
+    "By Decade": "Nach Jahrzehnt",
+    "Award Winners": "Preisträger"
   }
 }

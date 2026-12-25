@@ -18,10 +18,11 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { getRequiredServerEnv, getServerEnv } from "./_lib/env.js";
+import { getServerEnv } from "./_lib/env.js";
+import { fetchTmdbJson } from "./_lib/tmdbFetch.js";
+import { reportOperationalEvent } from "./_lib/operationalMonitor.js";
 import { createServerLogger } from "./_lib/logger.js";
 
-const TMDB_BASE = "https://api.themoviedb.org/3";
 const BASE_URL = getServerEnv("APP_BASE_URL", "https://cinetrekker.pages.dev");
 
 const logger = createServerLogger("edge-meta");
@@ -139,17 +140,7 @@ function parseContentPath(pathname) {
 }
 
 async function fetchTmdb(pathname, params = {}) {
-  const apiKey = getRequiredServerEnv("TMDB_API_KEY");
-  const query = new URLSearchParams({ api_key: apiKey, ...params });
-  const response = await fetch(`${TMDB_BASE}${pathname}?${query.toString()}`, {
-    headers: { Accept: "application/json" },
-  });
-
-  if (!response.ok) {
-    throw new Error(`TMDB fetch failed (${response.status}) for ${pathname}`);
-  }
-
-  return response.json();
+  return fetchTmdbJson(pathname, params);
 }
 
 /**
@@ -743,13 +734,21 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800");
     return res.status(200).send(html);
   } catch (error) {
-    logger.error(`[edge-meta] Error for ${pathname}:`, error?.message || error);
+    if (error?.status === 404) return res.status(404).send("Title not found");
+    await reportOperationalEvent({
+      event: "title_metadata_unavailable",
+      scope: "edge-meta",
+      message: "Title metadata is temporarily unavailable.",
+      details: { upstreamStatus: typeof error?.status === "number" ? error.status : null },
+      shouldAlert: true,
+    });
 
     // Fall through to SPA shell on error
     const { headTags, scriptTag } = getEntryAssets();
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-    return res.status(200).send(`
+    res.setHeader("Retry-After", "60");
+    return res.status(503).send(`
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>

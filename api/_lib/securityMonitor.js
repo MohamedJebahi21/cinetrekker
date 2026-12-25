@@ -1,20 +1,21 @@
 import { getServerEnv, isServerProduction } from "./env.js";
 import { createServerLogger } from "./logger.js";
+import { safeRequestPath } from "./safeRequestPath.js";
 
 const logger = createServerLogger("security");
 const ALERT_THROTTLE_MS = 5 * 60 * 1000;
 const alertState = new Map();
 
-function normalizeError(error) {
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: error.message,
-      stack: error.stack,
-    };
+function safeDetails(details) {
+  if (!details || typeof details !== "object" || details instanceof Error) return {};
+  const safe = {};
+  for (const key of ["limitKind", "retryAfter", "status", "provider", "hasCronHeader"]) {
+    const value = details[key];
+    if (typeof value === "number" || typeof value === "boolean" ||
+        (key === "limitKind" && ["ip", "user"].includes(value)) ||
+        (key === "provider" && ["turnstile", "recaptcha"].includes(value))) safe[key] = value;
   }
-
-  return error;
+  return safe;
 }
 
 export async function reportSecurityEvent({
@@ -37,13 +38,8 @@ export async function reportSecurityEvent({
         ? req.__cinetrekkerRequestId
         : null,
     method: req?.method || null,
-    path: req?.url || req?.headers?.["x-vercel-id"] || null,
-    ip:
-      req?.headers?.["x-forwarded-for"] ||
-      req?.headers?.["x-real-ip"] ||
-      req?.socket?.remoteAddress ||
-      null,
-    details: normalizeError(details),
+    path: safeRequestPath(req?.url),
+    details: safeDetails(details),
   };
 
   const logLine = JSON.stringify(payload);
@@ -70,6 +66,7 @@ export async function reportSecurityEvent({
   try {
     await fetch(webhook, {
       method: "POST",
+      signal: AbortSignal.timeout(3000),
       headers: {
         "Content-Type": "application/json",
       },
@@ -79,7 +76,7 @@ export async function reportSecurityEvent({
         production: isServerProduction(),
       }),
     });
-  } catch (error) {
+  } catch {
     logger.error(
       JSON.stringify({
         event: "security_alert_delivery_failed",
@@ -87,7 +84,7 @@ export async function reportSecurityEvent({
         scope,
         message: "Failed to deliver security alert webhook.",
         timestamp: new Date().toISOString(),
-        details: normalizeError(error),
+        details: { deliveryFailed: true },
       }),
     );
   }

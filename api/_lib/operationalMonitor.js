@@ -1,5 +1,6 @@
 import { getServerEnv, isServerProduction } from "./env.js";
 import { createServerLogger } from "./logger.js";
+import { safeRequestPath } from "./safeRequestPath.js";
 
 const logger = createServerLogger("operations");
 const ALERT_THROTTLE_MS = 5 * 60 * 1000;
@@ -56,7 +57,7 @@ export async function reportOperationalEvent({
         ? req.__cinetrekkerRequestId
         : null,
     method: req?.method || null,
-    path: typeof req?.url === "string" ? req.url.split("?")[0] : null,
+    path: safeRequestPath(req?.url),
     details: normalizeDetails(details),
   };
 
@@ -83,6 +84,7 @@ export async function reportOperationalEvent({
   try {
     await fetch(webhook, {
       method: "POST",
+      signal: AbortSignal.timeout(3000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         text: `[${severity.toUpperCase()}] ${scope}: ${message}`,
@@ -90,7 +92,7 @@ export async function reportOperationalEvent({
         production: isServerProduction(),
       }),
     });
-  } catch (error) {
+  } catch {
     logger.error(
       JSON.stringify({
         event: "operational_alert_delivery_failed",
@@ -99,8 +101,7 @@ export async function reportOperationalEvent({
         message: "Failed to deliver operational alert webhook.",
         timestamp: new Date().toISOString(),
         details: {
-          error:
-            error instanceof Error ? error.message.slice(0, 240) : "unknown",
+          deliveryFailed: true,
         },
       }),
     );

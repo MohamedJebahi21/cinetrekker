@@ -1,7 +1,7 @@
 # CineTrekker Project Context & System Map
 
 > **Canonical Current-State Specification**  
-> *Last Updated: 2026-12-14*
+> *Last Updated: 2026-12-25*
 > This file describes the actual operational state, architecture, database schemas, business rules, design tokens, security boundaries, and navigation map for CineTrekker.
 
 ---
@@ -304,3 +304,7 @@ Defined in `tailwind.config.ts` and `src/index.css`:
 ## 11. Android App Links Association
 
 The site serves Android App Links association metadata at `public/.well-known/assetlinks.json` for `com.cinetrekker.android`. Keep its SHA-256 fingerprint aligned with the APK signing certificate used for direct releases. If Play App Signing is enabled, include its app-signing certificate fingerprint too and verify the association after deployment.
+
+## Full audit remediation
+
+The local remediation branch addresses the 29 findings in [the audit checklist](../CINETREKKER_AUDIT_TODO.md). Production checks for metadata, sitemap, health and feedback remain pending. Release configuration and verification are documented in [audit remediation](audit-remediation.md).
