@@ -310,7 +310,7 @@ export default function YearInReview() {
 
               {/* Ceremony recap year switcher */}
               <div className="flex flex-col gap-1.5 w-36 shrink-0 text-center sm:text-left">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                <span className="text-sm font-medium text-muted-foreground">
                   Recap Year
                 </span>
                 <Select value={currentYear.toString()} onValueChange={handleYearChange}>

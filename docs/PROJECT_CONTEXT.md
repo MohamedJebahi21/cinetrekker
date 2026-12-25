@@ -222,6 +222,9 @@ cinetrekker/
 
 ## 7. Design System & Tokens
 
+The design remediation checklist in [DESIGN_REMEDIATION_TODO.md](../DESIGN_REMEDIATION_TODO.md) records the December 2026 layout changes. Library links connect Watchlist and Watched, tracked shows display available episode progress, and policy pages provide in-page contents links. The desktop menu is anchored below the header and the mobile calendar defaults to Agenda. Theme contrast checks run with the unit suite.
+
+
 Defined in `tailwind.config.ts` and `src/index.css`:
 - **Color Variables (HSL)**:
   - `--background`: Cinematic dark base (`222 47% 7%`), light (`0 0% 100%`)

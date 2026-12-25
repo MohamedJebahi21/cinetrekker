@@ -1,4 +1,5 @@
-﻿import { useTranslation } from "react-i18next";
+import { DocumentContents } from "@/components/DocumentContents";
+import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 import { Cookie, Database, Settings2, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,8 +23,8 @@ export default function Cookies() {
         )}
         canonical="https://cinetrekker.vercel.app/cookies"
       />
-      <div className="mx-auto max-w-4xl py-10 space-y-6">
-        <header className="ct-panel-strong p-6 md:p-7">
+      <div className="document-page mx-auto max-w-3xl py-6 space-y-5">
+        <header className="document-header pb-4">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15">
               <Cookie className="h-5 w-5 text-primary" />
@@ -36,7 +37,9 @@ export default function Cookies() {
           </div>
         </header>
 
-        <Card className="ct-panel">
+        <DocumentContents items={[{ id: "cookies-section-1", label: t("cookies.whatWeStore", "What We Store") }, { id: "cookies-section-2", label: t("cookies.whyWeUseIt", "Why We Use It") }, { id: "cookies-section-3", label: t("cookies.managing", "Managing Cookies and Local Storage") }]} />
+
+        <Card id="cookies-section-1" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Database className="h-5 w-5 text-primary" />{t("cookies.whatWeStore", "What We Store")}</CardTitle>
           </CardHeader>
@@ -49,14 +52,14 @@ export default function Cookies() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="cookies-section-2" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><ShieldCheck className="h-5 w-5 text-primary" />{t("cookies.whyWeUseIt", "Why We Use It")}</CardTitle>
           </CardHeader>
           <CardContent className="text-muted-foreground leading-relaxed">{t("cookies.whyWeUseItDesc", "These technologies help remember your preferences, maintain account security, and provide a consistent experience between visits.")}</CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="cookies-section-3" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Settings2 className="h-5 w-5 text-primary" />{t("cookies.managing", "Managing Cookies and Local Storage")}</CardTitle>
           </CardHeader>

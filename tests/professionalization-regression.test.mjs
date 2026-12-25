@@ -86,7 +86,7 @@ test("media cards expose focused actions and preserve visible-title semantics", 
   assert.ok(detailLink, "expected the MediaCard detail Link");
   assert.doesNotMatch(detailLink, /aria-label=/);
   assert.match(mediaCardSource, /aria-pressed=\{optimisticInWatchlist\}/);
-  assert.match(mediaCardSource, /aria-pressed=\{optimisticWatched\}/);
+  assert.match(mediaCardSource, /<DropdownMenuCheckboxItem checked=\{optimisticWatched\}/);
 });
 
 test("shared home states announce loading and recovery feedback", () => {

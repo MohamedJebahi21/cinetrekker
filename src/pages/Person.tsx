@@ -16,7 +16,7 @@ import {
   User,
 } from "lucide-react";
 import { getPersonDetails, getImageUrl } from "@/services/tmdb";
-import { MediaCard } from "@/components/MediaCard";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,7 @@ export default function Person() {
   const backdropRef = useRef<HTMLDivElement>(null);
   const [bioExpanded, setBioExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState("movies");
+  const [creditQuery, setCreditQuery] = useState("");
 
   // Parallax on scroll
   useEffect(() => {
@@ -109,8 +110,7 @@ export default function Person() {
       const dateA = a.release_date ? new Date(a.release_date).getTime() : 0;
       const dateB = b.release_date ? new Date(b.release_date).getTime() : 0;
       return dateB - dateA;
-    })
-    .slice(0, 24);
+    });
 
   const tvShows = castCredits
     .filter((c) => c.media_type === "tv")
@@ -118,16 +118,14 @@ export default function Person() {
       const dateA = a.first_air_date ? new Date(a.first_air_date).getTime() : 0;
       const dateB = b.first_air_date ? new Date(b.first_air_date).getTime() : 0;
       return dateB - dateA;
-    })
-    .slice(0, 24);
+    });
 
   // Crew credits (directing / writing)
   const directedMovies = crewCredits
     .filter((c) => c.job === "Director" && c.media_type === "movie")
     .sort((a, b) => {
       return (b.release_date ? new Date(b.release_date).getTime() : 0) - (a.release_date ? new Date(a.release_date).getTime() : 0);
-    })
-    .slice(0, 12);
+    });
 
   // Notable works — top 6 by vote_count
   const notableWorks = [...castCredits]
@@ -332,8 +330,8 @@ export default function Person() {
             BIOGRAPHY
         ═══════════════════════════════════════ */}
         {bioText && (
-          <div className="mt-8 rounded-2xl border border-white/10 bg-black/20 p-6">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/55 mb-4">Biography</h2>
+          <div className="mt-8 max-w-[75ch]">
+            <h2 className="section-title mb-4">{t("person.biography", "Biography")}</h2>
             <p className={cn("text-sm leading-8 text-foreground/80 md:text-base whitespace-pre-line", bioIsLong && !bioExpanded && "line-clamp-5")}>
               {bioText}
             </p>
@@ -397,32 +395,6 @@ export default function Person() {
         )}
 
         {/* ═══════════════════════════════════════
-            PHOTO GALLERY
-        ═══════════════════════════════════════ */}
-        {photos.length > 1 && (
-          <section className="mt-10">
-            <h2 className="section-title mb-4">Photos</h2>
-            <div className="flex gap-3 overflow-x-auto pb-3 hide-scrollbar snap-x snap-mandatory">
-              {photos.map((photo: { file_path: string }, i: number) => (
-                <div
-                  key={`photo-${i}`}
-                  className="flex-shrink-0 w-28 md:w-36 snap-start rounded-xl overflow-hidden border border-white/10 hover:border-primary/40 transition-all aspect-[2/3]"
-                >
-                  <Image
-                    src={getImageUrl(photo.file_path, "w342") || ""}
-                    alt={`${person.name} photo ${i + 1}`}
-                    width={185}
-                    height={278}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* ═══════════════════════════════════════
             FILMOGRAPHY TABS
         ═══════════════════════════════════════ */}
         {(movies.length > 0 || tvShows.length > 0 || directedMovies.length > 0) && (
@@ -450,49 +422,55 @@ export default function Person() {
                 )}
               </TabsList>
 
-              <TabsContent value="movies">
-                {movies.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                    {movies.map((movie) => (
-                      <MediaCard
-                        key={`movie-${movie.id}-${movie.credit_id}`}
-                        media={{ ...movie, media_type: "movie" }}
-                      />
+              <Input value={creditQuery} onChange={(event) => setCreditQuery(event.target.value)}
+                placeholder={t("person.filterCredits", "Filter filmography")}
+                aria-label={t("person.filterCredits", "Filter filmography")} className="mb-4 max-w-sm" />
+              {([["movies", movies, "movie"], ["tv", tvShows, "tv"], ["directed", directedMovies, "movie"]] as const).map(([tab, credits, type]) => (
+                <TabsContent key={tab} value={tab}>
+                  <div className="divide-y divide-border/60 border-y border-border/60">
+                    {credits.filter((credit) => (credit.title || credit.name || "").toLocaleLowerCase().includes(creditQuery.toLocaleLowerCase())).map((credit) => (
+                      <Link key={credit.credit_id} to={"/" + type + "/" + credit.id}
+                        className="flex min-h-16 items-center gap-3 py-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        {credit.poster_path && <img src={getImageUrl(credit.poster_path, "w92") || ""} alt="" loading="lazy" className="h-14 w-10 rounded object-cover" />}
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">{credit.title || credit.name}</span>
+                          <span className="text-sm text-muted-foreground">{("character" in credit && credit.character) || ("job" in credit && credit.job) || ""}</span>
+                        </span>
+                        <span className="text-sm text-muted-foreground">{(credit.release_date || credit.first_air_date || "").slice(0, 4)}</span>
+                      </Link>
                     ))}
-                  </div>
-                ) : (
-                  <p className="py-8 text-center text-muted-foreground">{t("person.noMovies")}</p>
-                )}
-              </TabsContent>
-
-              <TabsContent value="tv">
-                {tvShows.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                    {tvShows.map((show) => (
-                      <MediaCard
-                        key={`tv-${show.id}-${show.credit_id}`}
-                        media={{ ...show, media_type: "tv" }}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="py-8 text-center text-muted-foreground">{t("person.noTvSeries")}</p>
-                )}
-              </TabsContent>
-
-              {directedMovies.length > 0 && (
-                <TabsContent value="directed">
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                    {directedMovies.map((movie) => (
-                      <MediaCard
-                        key={`directed-${movie.id}-${movie.credit_id}`}
-                        media={{ ...movie, media_type: "movie" }}
-                      />
-                    ))}
+                    {!credits.some((credit) => (credit.title || credit.name || "").toLocaleLowerCase().includes(creditQuery.toLocaleLowerCase())) &&
+                      <p className="py-4 text-sm text-muted-foreground">{t("common.noResults", "No results found")}</p>}
                   </div>
                 </TabsContent>
-              )}
+              ))}
             </Tabs>
+          </section>
+        )}
+
+        {/* ═══════════════════════════════════════
+            PHOTO GALLERY
+        ═══════════════════════════════════════ */}
+        {photos.length > 1 && (
+          <section className="mt-10">
+            <h2 className="section-title mb-4">Photos</h2>
+            <div className="flex gap-3 overflow-x-auto pb-3 hide-scrollbar snap-x snap-mandatory">
+              {photos.map((photo: { file_path: string }, i: number) => (
+                <div
+                  key={`photo-${i}`}
+                  className="flex-shrink-0 w-28 md:w-36 snap-start rounded-xl overflow-hidden border border-white/10 hover:border-primary/40 transition-all aspect-[2/3]"
+                >
+                  <Image
+                    src={getImageUrl(photo.file_path, "w342") || ""}
+                    alt={`${person.name} photo ${i + 1}`}
+                    width={185}
+                    height={278}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
           </section>
         )}
 

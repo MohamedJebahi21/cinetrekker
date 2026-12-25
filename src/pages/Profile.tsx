@@ -1840,7 +1840,7 @@ export default function Profile() {
         animate="visible"
       >
         {/* Widescreen Cover Backdrop */}
-        <div className="absolute inset-x-0 top-0 z-0 h-[200px] md:h-[260px] w-full overflow-hidden border-b border-border">
+        <div className="absolute inset-x-0 top-0 z-0 h-36 md:h-44 w-full overflow-hidden border-b border-border">
           {profileCoverBackdrop ? (
             <img
               src={getBackdropUrl(profileCoverBackdrop, "w1280") ?? ""}
@@ -1859,7 +1859,7 @@ export default function Profile() {
 
         {!isLoadingProfile && (
           <TooltipProvider>
-            <div className="relative z-10 mt-10 md:mt-20">
+            <div className="relative z-10 mt-4 md:mt-8">
               <motion.section variants={itemVariants} className="mb-8">
                 <ProfileIdentityHero
                   profilePhoto={profilePhoto}

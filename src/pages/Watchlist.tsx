@@ -1,3 +1,4 @@
+import { LibraryTabs } from "@/components/LibraryTabs";
 import { useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -400,6 +401,7 @@ export default function Watchlist() {
 
       <div className={isContentLoading || filteredMedia.length > 0 ? "ct-page-shell min-h-screen" : "ct-page-shell min-h-0 md:min-h-screen"}>
         <div className="page-container max-w-7xl pt-20 pb-24 md:pb-10">
+          {!isSharedView && <LibraryTabs />}
           {!user ? <GuestSyncBanner /> : null}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
@@ -549,7 +551,7 @@ export default function Watchlist() {
             const stalePoster = oldestStale ? getImageUrl(oldestStale.poster_path, "w92") : null;
             const staleTitle = oldestStale ? getMediaTitle(oldestStale) : null;
             return (
-              <div className="mb-6 rounded-2xl border border-border/70 bg-card/70 p-4 sm:p-5 backdrop-blur-sm shadow-sm transition-colors hover:border-border">
+              <div className="mb-3 rounded-lg border border-border/60 bg-card/50 px-3 py-2">
                 <div className="flex items-center gap-4">
                   {stalePoster && (
                     <div className="h-14 w-10 flex-shrink-0 overflow-hidden rounded-md border border-border/60 bg-muted shadow-xs">
@@ -574,19 +576,6 @@ export default function Watchlist() {
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 rounded-lg px-3 text-xs text-foreground hover:bg-secondary"
-                      onClick={() => {
-                        const staleList = Array.from(staleQueueKeys);
-                        const randomStale = staleList[Math.floor(Math.random() * staleList.length)];
-                        const [mediaType, mediaId] = randomStale.split("-");
-                        navigate(`/${mediaType}/${mediaId}`);
-                      }}
-                    >
-                      {t("watchlistPage.pickForMe", "Pick For Me")}
-                    </Button>
-                    <Button
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-foreground"
@@ -602,32 +591,11 @@ export default function Watchlist() {
           })()}
 
           {!isSharedView && mediaDetails.length > 0 && (
-            <div className="mb-6 rounded-2xl border border-border/60 bg-card/70 p-5 sm:p-6 backdrop-blur-sm shadow-sm">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                <div>
-                  <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                    <CheckSquare className="h-4.5 w-4.5 text-primary" />
-                    {t("watchlistPage.progressHeadline", "Queue progress")}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-                    {t(
-                      "watchlistPage.progressCopy",
-                      "You've watched {{completed}} of {{total}} saved titles ({{percent}}%). Estimated watch time still in queue: about {{hours}} hours.",
-                      {
-                        completed: statusCounts.completed,
-                        total: statusCounts.all,
-                        percent: completionRate,
-                        hours: totalHoursEstimate,
-                      },
-                    )}
-                  </p>
-                </div>
-                <div className="flex md:flex-col items-baseline md:items-end justify-between md:justify-center gap-1 shrink-0">
-                  <span className="text-2xl font-black tracking-tight text-foreground">{completionRate}%</span>
-                  <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-semibold">Completed</span>
-                </div>
-              </div>
-              <Progress value={completionRate} className="h-2 rounded-full bg-secondary/80 border border-border/40 [&>div]:bg-primary" />
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{t("watchlistPage.progressHeadline", "Queue progress")}</span>
+              <span>{statusCounts.completed} / {statusCounts.all} · {completionRate}%</span>
+              <Progress value={completionRate} className="h-1.5 w-24" />
+              <span>{t("watchlistPage.estimatedHours", "About {{hours}} hours", { hours: totalHoursEstimate })}</span>
             </div>
           )}
 

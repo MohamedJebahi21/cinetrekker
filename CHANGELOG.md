@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Design remediation
+- Rework home, discovery and tracking layouts around compact headers and primary actions.
+- Add Library navigation, responsive menu improvements, policy contents links, and clearer loading and retry states.
+- Group tracked-show progress and notifications, and add browser and theme contrast regression coverage.
+
 ### Audit remediation
 - Preserve guest and account library data, remove persistent account caches, and stage Quick Start changes until completion.
 - Repair Pages health routing, metadata authentication, sitemap recovery and request protection.

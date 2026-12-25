@@ -16,7 +16,7 @@ import Trophy from "lucide-react/dist/esm/icons/trophy";
 import User from "lucide-react/dist/esm/icons/user";
 import Users from "lucide-react/dist/esm/icons/users";
 
-export type NavigationGroupId = "tracking" | "explore";
+export type NavigationGroupId = "tracking" | "explore" | "account";
 
 export interface NavigationRoute {
   path: string;
@@ -49,8 +49,8 @@ export const allRouteDefinitions: NavigationRoute[] = [
   { path: "/recommendations", labelKey: "nav.recommendations", defaultLabel: "Recommendations", icon: Sparkles, group: "explore", descKey: "navDescription.recommendations", defaultDesc: "Taste-matched suggestions for your next watch." },
   { path: "/quests", labelKey: "nav.quests", defaultLabel: "Monthly Quests", icon: Trophy, group: "explore", descKey: "navDescription.quests", defaultDesc: "Time-limited challenges and rewards." },
   { path: "/people", labelKey: "nav.people", defaultLabel: "People", icon: Users, group: "explore", descKey: "navDescription.people", defaultDesc: "Discover public profiles and follow fellow cinephiles." },
-  { path: "/profile", labelKey: "nav.profile", defaultLabel: "Profile", icon: User, group: "explore", descKey: "navDescription.profile", defaultDesc: "Manage your account, rank, and stats." },
-  { path: "/settings", labelKey: "nav.settings", defaultLabel: "Settings", icon: Settings, group: "explore", descKey: "navDescription.settings", defaultDesc: "Account, privacy, and notifications." },
+  { path: "/profile", labelKey: "nav.profile", defaultLabel: "Profile", icon: User, group: "account", descKey: "navDescription.profile", defaultDesc: "Manage your account, rank, and stats." },
+  { path: "/settings", labelKey: "nav.settings", defaultLabel: "Settings", icon: Settings, group: "account", descKey: "navDescription.settings", defaultDesc: "Account, privacy, and notifications." },
   // Standalone/deep-link routes preserved for metadata & direct URL access
   { path: "/trending", labelKey: "nav.trending", defaultLabel: "Trending", icon: Film, group: "explore", descKey: "navDescription.trending", defaultDesc: "What's popular right now." },
   { path: "/genres", labelKey: "nav.genres", defaultLabel: "Genres", icon: Layers, group: "explore", descKey: "navDescription.genres", defaultDesc: "Browse by specific film categories." },
@@ -75,11 +75,18 @@ export const authenticatedBurgerGroups: NavigationGroup[] = [
   {
     id: "explore",
     titleKey: "nav.exploreCommunity",
-    defaultTitle: "Explore & Account",
+    defaultTitle: "Explore & Community",
     links: [
       allRouteDefinitions.find((r) => r.path === "/recommendations")!,
       allRouteDefinitions.find((r) => r.path === "/quests")!,
       allRouteDefinitions.find((r) => r.path === "/people")!,
+    ],
+  },
+  {
+    id: "account",
+    titleKey: "nav.accountOnly",
+    defaultTitle: "Your account",
+    links: [
       allRouteDefinitions.find((r) => r.path === "/profile")!,
       allRouteDefinitions.find((r) => r.path === "/settings")!,
     ],

@@ -45,7 +45,7 @@ test("mobile bottom navigation exposes its visual order and visible keyboard foc
   const items = nav.getByRole("button");
   await expect(items).toHaveCount(5);
   const labels = await items.allTextContents();
-  expect(labels.map((label) => label.trim())).toEqual(["Home", "Discover", "Search", "Watchlist", "Sign In"]);
+  expect(labels.map((label) => label.trim())).toEqual(["Home", "Discover", "Search", "Library", "Sign In"]);
 
   for (let index = 0; index < 5; index += 1) {
     await items.nth(index).focus();

@@ -9,6 +9,8 @@
     "filmography": "Filmography"
   },
   "common": {
+    "loadFailed": "The spotlight could not be loaded.",
+    "contents": "Contents",
     "appName": "CineTrekker",
     "loading": "Loading...",
     "error": "An error occurred",
@@ -75,6 +77,7 @@
     "done": "Done"
   },
   "nav": {
+    "library": "Library",
     "home": "Home",
     "search": "Search",
     "watchlist": "Watchlist",
@@ -302,6 +305,8 @@
     "followShow": "Follow show"
   },
   "home": {
+    "spotlightEmpty": "No spotlight titles are available right now.",
+    "spotlight": "Weekly spotlight",
     "trending": "Trending",
     "today": "Today",
     "trendingToday": "Today",
@@ -945,6 +950,7 @@
     "watchMoreDesc": "A few more titles and your recommendations will unlock."
   },
   "following": {
+    "episodeProgress": "{{watched}} of {{total}} episodes watched",
     "followedShows": "you're tracking",
     "seoTitle": "Following - CineTrekker",
     "seoDescription": "Titles you are currently following",
@@ -2026,6 +2032,7 @@
     "topRated": "Top rated"
   },
   "discover": {
+    "spotlightEmpty": "No spotlight titles are available right now.",
     "preparingPicks": "Preparing more fresh picks…",
     "seoDescription": "Discover trending movies, streaming-ready picks, and acclaimed titles in CineTrekker.",
     "seoTitle": "Discover Movies and TV | CineTrekker",
@@ -2108,6 +2115,7 @@
     "sep": "Sep"
   },
   "quests": {
+    "endsOn": "Ends {{date}}",
     "complete": "Complete",
     "eyebrow": "Monthly quests",
     "keepGoing": "Keep going",

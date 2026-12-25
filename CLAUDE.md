@@ -40,3 +40,7 @@ Before working on CineTrekker, you must read and follow the canonical repository
 ## Audit remediation
 
 Track the 29 findings in `CINETREKKER_AUDIT_TODO.md`. Run `npm run test:audit` for bundled Pages adapter and privacy tests. Production verification and configuration are documented in `docs/audit-remediation.md`.
+
+## Design remediation
+
+See DESIGN_REMEDIATION_TODO.md for the design audit implementation and verification notes. Preserve the Library links, keyboard-accessible desktop menu, policy contents navigation and theme contrast checks when changing these surfaces. Build before running browser smoke tests because they serve the production preview.

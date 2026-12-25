@@ -1,4 +1,5 @@
-﻿import { useTranslation } from "react-i18next";
+import { DocumentContents } from "@/components/DocumentContents";
+import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 import { Scale, UserCheck, ShieldAlert, RefreshCcw, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,8 +23,8 @@ export default function Terms() {
         )}
         canonical="https://cinetrekker.vercel.app/terms"
       />
-      <div className="mx-auto max-w-4xl py-10 space-y-6">
-        <header className="ct-panel-strong p-6 md:p-7">
+      <div className="document-page mx-auto max-w-3xl py-6 space-y-5">
+        <header className="document-header pb-4">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15">
               <Scale className="h-5 w-5 text-primary" />
@@ -38,28 +39,30 @@ export default function Terms() {
           </div>
         </header>
 
-        <Card className="ct-panel">
+        <DocumentContents items={[{ id: "terms-section-1", label: t("terms.acceptableUse", "Acceptable Use") }, { id: "terms-section-2", label: t("terms.accounts", "Accounts and Security") }, { id: "terms-section-3", label: t("terms.thirdParty", "Third-Party Content and Services") }, { id: "terms-section-4", label: t("terms.changes", "Changes to These Terms") }]} />
+
+        <Card id="terms-section-1" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><ShieldAlert className="h-5 w-5 text-primary" />{t("terms.acceptableUse", "Acceptable Use")}</CardTitle>
           </CardHeader>
           <CardContent className="text-muted-foreground leading-relaxed">{t("terms.acceptableUseDesc", "You agree not to misuse CineTrekker, attempt unauthorized access, interfere with platform operation, or use the service for unlawful activity.")}</CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="terms-section-2" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><UserCheck className="h-5 w-5 text-primary" />{t("terms.accounts", "Accounts and Security")}</CardTitle>
           </CardHeader>
           <CardContent className="text-muted-foreground leading-relaxed">{t("terms.accountsDesc", "You are responsible for account credentials and activity under your account. Keep your sign-in details secure and notify support if you suspect unauthorized access.")}</CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="terms-section-3" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><AlertCircle className="h-5 w-5 text-primary" />{t("terms.thirdParty", "Third-Party Content and Services")}</CardTitle>
           </CardHeader>
           <CardContent className="text-muted-foreground leading-relaxed">{t("terms.thirdPartyDesc", "CineTrekker uses third-party data providers, including TMDB, for title metadata and imagery. Availability, accuracy, and content are subject to those providers and their terms.")}</CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="terms-section-4" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><RefreshCcw className="h-5 w-5 text-primary" />{t("terms.changes", "Changes to These Terms")}</CardTitle>
           </CardHeader>

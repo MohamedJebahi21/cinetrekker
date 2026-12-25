@@ -31,7 +31,7 @@ const TitleStatus = () => {
         robots="noindex,follow"
       />
 
-      <div className="flex min-h-[100dvh] items-center justify-center">
+      <div className="flex min-h-[55dvh] items-center justify-center">
         <div className="page-container py-24 pb-24 text-center md:pb-0">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-border/60 bg-card/60 text-primary">
             <Film className="h-8 w-8" aria-hidden="true" />

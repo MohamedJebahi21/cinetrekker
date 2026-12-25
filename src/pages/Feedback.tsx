@@ -254,7 +254,7 @@ export default function Feedback() {
           )}
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-xl border border-border/40 bg-card/50 p-6">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5 border-t border-border/60 pt-6">
           {feedbackAvailability !== 'available' && (
             <div
               className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-100"

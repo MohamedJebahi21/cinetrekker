@@ -46,7 +46,7 @@ export function MobileBottomNav() {
     >
       <div className="mx-auto flex min-h-[4rem] w-full max-w-lg items-stretch px-1">
         {mobileBottomRoutes.map(({ path, labelKey, defaultLabel, icon: Icon }) => {
-          const isActive = path === "/" ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
+          const isActive = (path === "/watchlist" && pathname === "/watched") || (path === "/" ? pathname === path : pathname === path || pathname.startsWith(path + "/"));
 
           return (
             <button
@@ -57,11 +57,11 @@ export function MobileBottomNav() {
                 "flex min-h-[4rem] min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[0.7rem] font-semibold leading-none transition-colors active:scale-[0.97]",
                 isActive ? "bg-primary/10 text-primary" : "text-muted-foreground",
               )}
-              aria-label={t(labelKey, defaultLabel)}
+              aria-label={(path === "/watchlist" ? t("nav.library", "Library") : t(labelKey, defaultLabel))}
               aria-current={isActive ? "page" : undefined}
             >
               <Icon className={cn("h-5 w-5 transition-transform", isActive && "scale-110")} strokeWidth={isActive ? 2.5 : 2} />
-              <span>{t(labelKey, defaultLabel)}</span>
+              <span>{(path === "/watchlist" ? t("nav.library", "Library") : t(labelKey, defaultLabel))}</span>
             </button>
           );
         })}

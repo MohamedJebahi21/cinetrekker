@@ -593,27 +593,13 @@ export default function Settings() {
 
       <div className="page-container ct-page-shell max-w-5xl pt-20 pb-28 md:pb-12">
 
-        {/* ── Mobile Sticky Category Rail ──────────────────────────────── */}
-        <div className="sticky top-14 z-20 -mx-4 mb-6 flex items-center gap-1.5 overflow-x-auto border-b border-border/60 bg-background/95 px-4 py-2.5 backdrop-blur-md scrollbar-none lg:hidden">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = activeSection === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => scrollTo(id)}
-                className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                  active
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                <Icon className="h-3 w-3" />
-                {label}
-              </button>
-            );
-          })}
+        <div className="mb-4 lg:hidden">
+          <Select value={activeSection} onValueChange={scrollTo}>
+            <SelectTrigger aria-label={text("settings.sections", "Settings sections")}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {NAV_ITEMS.map(({ id, label }) => <SelectItem key={id} value={id}>{label}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
 
         {/* ── Page heading ──────────────────────────────────────────────── */}
@@ -652,29 +638,6 @@ export default function Settings() {
             )}
           </AnimatePresence>
         </motion.div>
-
-        {/* ── Prominent Segmented Category Rail (tablet/mobile only — sidebar handles desktop) ─ */}
-        <div className="mb-8 hidden w-full items-center gap-2 overflow-x-auto rounded-2xl border border-border/80 bg-card/90 p-2 shadow-lg backdrop-blur-xl ring-1 ring-white/10 scrollbar-none md:flex lg:hidden">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = activeSection === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => scrollTo(id)}
-                className={cn(
-                  "flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150",
-                  active
-                    ? "bg-primary text-primary-foreground shadow-md"
-                    : "text-muted-foreground hover:bg-accent/80 hover:text-foreground",
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
-              </button>
-            );
-          })}
-        </div>
 
         {/* ── Layout ─────────────────────────────────────────────────────── */}
         <div className="flex gap-10 lg:items-start">

@@ -9,6 +9,7 @@ import {
   Share2,
   MessageSquare,
   Flame,
+  MoreHorizontal,
 } from "lucide-react";
 import { Media } from "@/types/media";
 import {
@@ -22,11 +23,7 @@ import { useUserLists } from "@/contexts/UserListsContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { TVWatchStatusModal } from "@/components/TVWatchStatusModal";
 import { useWatchedEpisodes } from "@/hooks/useFollowedShows";
 import { Image } from "@/components/ui/Image";
@@ -370,124 +367,34 @@ export const MediaCard = React.memo(function MediaCard({
                 </Button>
               </div>
             ) : null}
-            {showInlineActions ? (
-              <div className="absolute inset-x-3 bottom-3 z-20 hidden translate-y-2 flex-col gap-2 opacity-0 transition-all duration-200 md:flex md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={cn(
-                    "h-10 w-full justify-center gap-2 backdrop-blur-md",
-                    optimisticInWatchlist
-                      ? "border-red-500/70 bg-red-600 text-white hover:bg-red-700"
-                      : "border-white/20 bg-background/80 text-foreground",
-                  )}
+            {showInlineActions && (
+              <div className="absolute inset-x-2 bottom-2 z-20 flex items-center justify-between">
+                <Button type="button" size="icon" variant="outline"
+                  className={cn("h-11 w-11 rounded-full border-white/25 bg-black/65 text-white hover:bg-black/80",
+                    optimisticInWatchlist && "border-primary bg-primary text-primary-foreground")}
                   onClick={(event) => void handleWatchlistClick(event)}
-                  aria-pressed={optimisticInWatchlist}
-                  aria-label={
-                    optimisticInWatchlist
-                      ? t("mediaCard.removeFromWatchlist", "Remove {{title}} from watchlist", { title })
-                      : t("mediaCard.addToWatchlist", "Add {{title}} to watchlist", { title })
-                  }
-                >
-                  {isWatchlistPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Bookmark className="h-4 w-4" />
-                  )}
-                  {t("actions.watchlist", "Watchlist")}
+                  disabled={isWatchlistPending} aria-pressed={optimisticInWatchlist}
+                  aria-label={optimisticInWatchlist
+                    ? t("mediaCard.removeFromWatchlist", "Remove {{title}} from watchlist", { title })
+                    : t("mediaCard.addToWatchlist", "Add {{title}} to watchlist", { title })}>
+                  {isWatchlistPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bookmark className={cn("h-4 w-4", optimisticInWatchlist && "fill-current")} />}
                 </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={cn(
-                    "h-10 w-full justify-center gap-2 backdrop-blur-md",
-                    optimisticWatched
-                      ? "border-emerald-500/70 bg-emerald-600 text-white hover:bg-emerald-700"
-                      : "border-white/20 bg-background/70 text-foreground",
-                  )}
-                  onClick={(event) => void handleWatchedClick(event)}
-                  aria-pressed={optimisticWatched}
-                  aria-label={
-                    optimisticWatched
-                      ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
-                      : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })
-                  }
-                >
-                  {isWatchedPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Check className="h-4 w-4" />
-                  )}
-                  {t("actions.watched", "Watched")}
-                </Button>
-              </div>
-            ) : null}
-
-            {showInlineActions ? (
-              <div className="absolute left-2 top-12 z-20 flex flex-col gap-2 md:hidden">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="outline"
-                      className={cn(
-                        "h-11 w-11 rounded-full border-white/15 bg-black/55 text-white shadow-[0_10px_24px_rgba(0,0,0,0.3)] backdrop-blur-xl",
-                        optimisticInWatchlist &&
-                          "border-red-500/70 bg-red-600 text-white hover:bg-red-700",
-                      )}
-                      onClick={(event) => void handleWatchlistClick(event)}
-                      aria-label={
-                        optimisticInWatchlist
-                          ? t("mediaCard.removeFromWatchlist", "Remove {{title}} from watchlist", { title })
-                          : t("mediaCard.addToWatchlist", "Add {{title}} to watchlist", { title })
-                      }
-                    >
-                      {isWatchlistPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Bookmark className="h-4 w-4" />
-                      )}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button type="button" size="icon" variant="outline"
+                      className="h-11 w-11 rounded-full border-white/25 bg-black/65 text-white hover:bg-black/80"
+                      aria-label={t("mediaCard.moreActions", "More actions for {{title}}", { title })}>
+                      <MoreHorizontal className="h-4 w-4" />
                     </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {t("actions.watchlist", "Watchlist")}
-                  </TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="outline"
-                      className={cn(
-                        "h-11 w-11 rounded-full border-white/15 bg-black/55 text-white shadow-[0_10px_24px_rgba(0,0,0,0.3)] backdrop-blur-xl",
-                        optimisticWatched &&
-                          "border-emerald-500/70 bg-emerald-600 text-white hover:bg-emerald-700",
-                      )}
-                      onClick={(event) => void handleWatchedClick(event)}
-                      aria-label={
-                        optimisticWatched
-                          ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
-                          : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })
-                      }
-                    >
-                      {isWatchedPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Check className="h-4 w-4" />
-                      )}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {t("actions.watched", "Watched")}
-                  </TooltipContent>
-                </Tooltip>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuCheckboxItem checked={optimisticWatched} disabled={isWatchedPending} onSelect={() => void handleWatchedClick({ preventDefault() {}, stopPropagation() {} })}>
+                      {optimisticWatched ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title }) : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}
+                    </DropdownMenuCheckboxItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
-            ) : null}
+            )}
 
             {/* Status Badges - positioned above gradient */}
             <div className="absolute top-2 left-2 right-2 flex justify-start items-start z-10">

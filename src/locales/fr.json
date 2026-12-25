@@ -1,5 +1,7 @@
 {
   "common": {
+    "loadFailed": "Impossible de charger la sélection à la une.",
+    "contents": "Sommaire",
     "appName": "CineTrekker",
     "loading": "Chargement...",
     "error": "Une erreur s'est produite",
@@ -66,6 +68,7 @@
     "done": "Terminé"
   },
   "nav": {
+    "library": "Bibliothèque",
     "home": "Accueil",
     "search": "Rechercher",
     "watchlist": "À voir",
@@ -137,6 +140,8 @@
     "people": "Personnes"
   },
   "home": {
+    "spotlightEmpty": "Aucun titre à la une pour le moment.",
+    "spotlight": "À la une cette semaine",
     "trending": "Tendances",
     "trendingToday": "Tendances du jour",
     "trendingWeek": "Tendances de la semaine",
@@ -1602,6 +1607,7 @@
     "yearBucket": "Année"
   },
   "following": {
+    "episodeProgress": "{{watched}} épisodes vus sur {{total}}",
     "followedShows": "tu surveilles",
     "seoTitle": "Suivant - CineTrekker",
     "seoDescription": "Titres que vous suivez actuellement",
@@ -2071,6 +2077,7 @@
     "topRated": "Les mieux notés"
   },
   "discover": {
+    "spotlightEmpty": "Aucun titre à la une pour le moment.",
     "preparingPicks": "Je prépare d’autres choix frais…",
     "seoDescription": "Découvrez des films tendance, des sélections prêtes à être diffusées en streaming et des titres acclamés dans CineTrekker.",
     "seoTitle": "Découvrez les films et la télévision | CineTrekker",
@@ -2153,6 +2160,7 @@
     "sep": "Sep"
   },
   "quests": {
+    "endsOn": "Se termine le {{date}}",
     "complete": "Complet",
     "eyebrow": "Quêtes mensuelles",
     "keepGoing": "Continue",

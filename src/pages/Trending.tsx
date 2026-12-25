@@ -1,3 +1,4 @@
+import { BrowseHeader } from "@/components/BrowseHeader";
 import { useQuery } from "@tanstack/react-query";
 import { Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -59,15 +60,8 @@ export default function Trending() {
       />
 
       <div className="page-container pt-20 pb-24 md:pb-0">
-        <div className="mb-8">
-          <h1 className="section-title flex items-center gap-3">
-            <Flame className="w-8 h-8 text-primary" />
-            {t("nav.trending")}
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            {t("trending.subtitle", "What everyone is watching right now.")}
-          </p>
-        </div>
+        <BrowseHeader icon={<Flame className="h-5 w-5" />} title={t("nav.trending", "Trending")}
+          description={t("trending.subtitle", "What everyone is watching right now.")} />
 
         <section className="mb-10">
           <h2 className="text-xl md:text-2xl font-bold mb-4">{t("trending.movies", "Trending Movies")}</h2>

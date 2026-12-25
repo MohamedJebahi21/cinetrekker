@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Compass, Flame, Layers, Sparkles, Trophy, Tv, Film, Star, ChevronRight, Play, TrendingUp, Clock, Popcorn } from "lucide-react";
+import { Info, Compass, Flame, Layers, Sparkles, Trophy, Tv, Film, Star, ChevronRight, TrendingUp, Clock, Popcorn } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -152,7 +152,7 @@ function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
           {/* CTAs */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button asChild size="lg" className="gap-2 bg-white font-semibold text-black shadow-lg hover:bg-white/90">
-              <Link to={href}><Play className="w-4 h-4 fill-black" />{t("common.details")}</Link>
+              <Link to={href}><Info className="w-4 h-4" />{t("common.details")}</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="gap-2 border-white/20 bg-black/20 font-medium text-white hover:bg-white/15 backdrop-blur-sm">
               <Link to="/search">
@@ -164,7 +164,7 @@ function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
 
         {/* Pagination dots */}
         {items.length > 1 && (
-          <div className="mt-4 flex flex-wrap items-center justify-end gap-1.5 sm:mt-2">
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-1.5 sm:mt-2 xl:hidden">
             {items.slice(0, 5).map((_, i) => (
               <button
                 key={i}
@@ -189,6 +189,7 @@ function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
               key={it.id}
               onClick={() => cycle(i)}
               className={cn("h-16 w-11 shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", i === active ? "border-white opacity-100 shadow-lg" : "border-white/20 opacity-55 hover:border-white/50 hover:opacity-90")}
+              aria-pressed={i === active}
               aria-label={it.title || it.name}
             >
               {it.poster_path ? (
@@ -319,6 +320,9 @@ export default function Discover() {
   });
 
   const spotlightItems = (activeTab === "week" ? trendingWeek?.results : activeTab === "new" ? nowPlayingMovies?.results : trendingNow?.results)?.slice(0, 5) ?? [];
+  const spotlightLoading = activeTab === "week" ? trendingWeekLoading : activeTab === "new" ? nowPlayingMoviesLoading : trendingNowLoading;
+  const spotlightError = activeTab === "week" ? trendingWeekError : activeTab === "new" ? nowPlayingMoviesError : trendingNowError;
+  const retrySpotlight = activeTab === "week" ? retryTrendingWeek : activeTab === "new" ? retryNowPlayingMovies : retryTrendingNow;
 
   return (
     <div className="ct-page-shell min-h-screen">
@@ -409,10 +413,15 @@ export default function Discover() {
 
         {/* ── Spotlight Hero ── */}
         <div
-          aria-busy={spotlightItems.length === 0 || undefined}
+          aria-busy={spotlightLoading || undefined}
           style={{ minHeight: "clamp(370px, 52vh, 560px)" }}
         >
-          {spotlightItems.length > 0 ? <SpotlightHero items={spotlightItems} view={activeTab} /> : <SpotlightHeroSkeleton />}
+          {spotlightItems.length > 0 ? <SpotlightHero items={spotlightItems} view={activeTab} /> : spotlightLoading ? <SpotlightHeroSkeleton /> : (
+            <div className="flex min-h-[370px] flex-col items-center justify-center gap-3 rounded-2xl border border-border/60 bg-card p-6 text-center">
+              <p role="status" className="text-muted-foreground">{spotlightError ? t("common.loadFailed", "The spotlight could not be loaded.") : t("discover.spotlightEmpty", "No spotlight titles are available right now.")}</p>
+              {spotlightError && <Button variant="outline" onClick={() => void retrySpotlight()}>{t("common.retry", "Retry")}</Button>}
+            </div>
+          )}
         </div>
 
         {/* ── Compact discovery controls ── */}
@@ -457,7 +466,9 @@ export default function Discover() {
 
         
         {/* ── Streaming Providers Rail ── */}
-        <section className="ct-panel px-4 py-3 sm:px-5" aria-label={t("discover.providers")}>
+        <details className="rounded-lg border border-border/60 px-4 py-3">
+          <summary className="cursor-pointer text-sm font-semibold">{t("discover.providers", "Streaming services")}</summary>
+        <section className="mt-3" aria-label={t("discover.providers")}>
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <Tv className="h-4 w-4 text-primary" />
@@ -476,13 +487,14 @@ export default function Discover() {
                     provider.text
                   )}
                 >
-                  <Play className="h-3 w-3 fill-current" />
+                  <Tv className="h-3 w-3" />
                   {provider.label}
                 </Link>
               ))}
             </div>
           </div>
         </section>
+        </details>
 
         {/* ── Mood / Vibe filter ── */}
         {(moodPickerOpen || activeMood !== null) && (

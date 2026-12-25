@@ -507,16 +507,16 @@ export function UnifiedNav() {
             >
               <button
                 type="button"
-                className="absolute inset-0 z-10 bg-black/40"
+                className="absolute inset-0 z-10 bg-transparent"
                 aria-label={t("common.close", "Close")}
                 onClick={() => setIsDesktopMenuOpen(false)}
               />
 
-              <div className="relative z-20 h-full w-full overflow-y-auto border-t border-border bg-background px-4 py-6 shadow-none motion-safe:animate-fade-in sm:px-6 sm:py-8">
-                <div className="desktop-menu-shell mx-auto flex min-h-full max-w-[56rem] items-center">
+              <div className="absolute end-4 top-2 z-20 max-h-[calc(100dvh-5rem)] w-[min(58rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-background p-4 shadow-xl motion-safe:animate-fade-in lg:end-[max(1rem,calc((100vw-80rem)/2))]">
+                <div className="desktop-menu-shell">
                   <nav aria-label={t("nav.main", "Main navigation")} className={cn(
                     "desktop-menu-grid grid w-full gap-5",
-                    user ? "md:grid-cols-2" : "max-w-md mx-auto"
+                    user ? "md:grid-cols-3" : "max-w-md mx-auto"
                   )}>
                     {activeBurgerGroups.map((group) => (
                       <section key={group.titleKey} className="desktop-menu-group min-w-0 self-stretch rounded-2xl border border-border/60 bg-card/75 p-5 shadow-sm backdrop-blur-md transition-all">

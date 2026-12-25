@@ -1,5 +1,7 @@
 {
   "common": {
+    "loadFailed": "No se pudo cargar la selección destacada.",
+    "contents": "Contenido",
     "appName": "CineTrekker",
     "loading": "Cargando...",
     "error": "Se produjo un error",
@@ -66,6 +68,7 @@
     "done": "Listo"
   },
   "nav": {
+    "library": "Biblioteca",
     "home": "Inicio",
     "search": "Buscar",
     "watchlist": "Mi lista",
@@ -137,6 +140,8 @@
     "people": "Personas"
   },
   "home": {
+    "spotlightEmpty": "No hay títulos destacados disponibles ahora.",
+    "spotlight": "Selección semanal",
     "trending": "Tendencias",
     "trendingToday": "Tendencias de hoy",
     "trendingWeek": "Tendencias de la semana",
@@ -1581,6 +1586,7 @@
     "yearBucket": "Año cubo"
   },
   "following": {
+    "episodeProgress": "{{watched}} de {{total}} episodios vistos",
     "followedShows": "estás rastreando",
     "seoTitle": "Siguiendo - CineTrekker",
     "seoDescription": "Títulos que estás siguiendo actualmente",
@@ -2071,6 +2077,7 @@
     "topRated": "Mejor valorados"
   },
   "discover": {
+    "spotlightEmpty": "No hay títulos destacados disponibles ahora.",
     "preparingPicks": "Preparando más selecciones frescas…",
     "seoDescription": "Descubra películas de moda, selecciones listas para transmitir y títulos aclamados en CineTrekker.",
     "seoTitle": "Descubra películas y TV | CineTrekker",
@@ -2153,6 +2160,7 @@
     "sep": "Sep"
   },
   "quests": {
+    "endsOn": "Termina el {{date}}",
     "complete": "Completo",
     "eyebrow": "Misiones mensuales",
     "keepGoing": "Sigue adelante",

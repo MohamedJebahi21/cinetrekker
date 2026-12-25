@@ -2039,3 +2039,33 @@ select:focus {
     radial-gradient(circle at 72% 25%, hsl(var(--primary) / 0.14), transparent 26%),
     linear-gradient(125deg, hsl(32 22% 97%) 0%, hsl(32 26% 91%) 55%, hsl(356 34% 90%) 100%);
 }
+
+/* Readable policy sections and in-page navigation. */
+.document-section {
+  scroll-margin-top: 5rem;
+  border: 0;
+  border-bottom: 1px solid hsl(var(--border) / 0.7);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.document-section > :first-child { padding: 1rem 0 0.75rem; }
+.document-section > :last-child { padding: 0 0 1.25rem; line-height: 1.75; }
+.document-section h3 { font-size: 1.25rem; line-height: 1.4; }
+.document-header { border-bottom: 1px solid hsl(var(--border) / 0.7); }
+.ct-kicker {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  scroll-margin-block: 5rem;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .topbar-inner { gap: 0.5rem; }
+  .topbar-brand { min-width: 0; }
+  .topbar-brand > span, .topbar-context { display: none; }
+  .topbar-search { margin-inline: 0; }
+  .topbar-actions { flex-shrink: 0; }
+}

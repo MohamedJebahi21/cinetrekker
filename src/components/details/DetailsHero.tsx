@@ -64,6 +64,7 @@ export interface DetailsHeroProps {
   } | null;
   featuredTrailerKey?: string | null;
   onPlayVideo: (key: string) => void;
+  primaryActions?: React.ReactNode;
 }
 
 export function DetailsHero({
@@ -95,6 +96,7 @@ export function DetailsHero({
   tvSchedule,
   featuredTrailerKey,
   onPlayVideo,
+  primaryActions,
 }: DetailsHeroProps) {
   const { t } = useTranslation();
 
@@ -285,11 +287,12 @@ export function DetailsHero({
                 </div>
               ) : null}
 
+              <div className="flex flex-wrap gap-2">{primaryActions}</div>
               {/* Hero CTA */}
               {featuredTrailerKey && (
                 <Button
                   size="lg"
-                  className="w-full justify-center gap-2 bg-white text-black hover:bg-white/90 font-bold shadow-xl hover:shadow-white/20 transition-all hover:scale-[1.02] active:scale-95 rounded-xl sm:w-auto"
+                  className="w-full justify-center gap-2 border border-white/30 bg-black/40 text-white hover:bg-black/60 font-semibold transition-all hover:scale-[1.02] active:scale-95 rounded-xl sm:w-auto"
                   onClick={() => onPlayVideo(featuredTrailerKey)}
                 >
                   <Play className="w-4 h-4 fill-current" />

@@ -80,11 +80,19 @@ export function CineQuestHub({
             </Link>
           </div>
         ) : null}
-        <div className="grid gap-3 lg:grid-cols-2">
-          {displayedQuests.map((quest) => (
-            <CineQuestCard key={quest.id} quest={quest} showAction={!isStarterPreview} />
-          ))}
-        </div>
+        {([false, true] as const).map(completed => {
+          const group = displayedQuests.filter(quest => quest.completed === completed);
+          return group.length > 0 && (
+            <section key={String(completed)} className="mb-5">
+              <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
+                {completed ? t("quests.completed", "Completed") : t("quests.active", "Active quests")}
+              </h3>
+              <div className="grid gap-3 lg:grid-cols-2">
+                {group.map(quest => <CineQuestCard key={quest.id} quest={quest} showAction={!isStarterPreview} />)}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </section>
   );
