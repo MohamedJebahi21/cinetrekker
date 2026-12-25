@@ -6,19 +6,19 @@ Source [full audit](CINETREKKER_FULL_AUDIT.md). Checked items have local impleme
 
 Node 22 passed `npm run test:ci`, `npm run test:unit` (174 tests), `npm run test:smoke` (20 tests), `npm run build` and `npm audit` with zero advisories. The initial static JavaScript graph measured 975.1 KiB raw and 311.2 KiB gzip.
 
-Production verification requires a deployment and configured provider credentials. Follow [the release checks](docs/audit-remediation.md) before closing the remaining items.
+Cloudflare production checks on 2026-12-25 confirmed title metadata, sitemap catalog URLs, JSON health and HTML 404 responses. Health remains degraded because scheduled jobs are not configured, and rate limits are instance-local. Follow [the release checks](docs/audit-remediation.md) before closing the remaining items.
 
 - [x] **CT-01 — Guest import can overwrite account history**
   Guest import uses conflict-ignore inserts, removes only acknowledged unchanged snapshots, and retains conflicting entries locally. `AuthenticatedUserListsProvider.tsx` and `useGuestMediaLists.ts`.
 
-- [ ] **CT-02 — Title pages are served as noindex fallbacks**
-  Shared TMDB authentication and timeouts now serve title metadata. Mocked Worker tests cover movie, TV and person HTML. Production verification remains pending.
+- [x] **CT-02 — Title pages are served as noindex fallbacks**
+  Shared TMDB authentication and timeouts now serve title metadata. Mocked Worker tests and live movie, TV and person pages were verified.
 
-- [ ] **CT-03 — Sitemap omits catalog pages**
-  Sitemap generation uses the shared TMDB client, retains the last good result and returns 503 when unavailable. Mocked Worker tests cover the index and chunk. Production verification remains pending.
+- [x] **CT-03 — Sitemap omits catalog pages**
+  Sitemap generation uses the shared TMDB client, retains the last good result and returns 503 when unavailable. The live index and catalog chunk contain movie and TV URLs.
 
-- [ ] **CT-04 — Health route is missing from the Pages adapter**
-  The Pages adapter registers the health handler and returns JSON for unknown APIs. Bundled Worker tests pass. Production verification remains pending.
+- [x] **CT-04 — Health route is missing from the Pages adapter**
+  The Pages adapter registers the health handler and returns JSON for unknown APIs. The live health endpoint returns JSON with HTTP 503 and reports degraded dependencies.
 
 - [ ] **CT-05 — Feedback is unavailable in production**
   CAPTCHA configuration now requires a matching provider key pair. Production secrets and controlled email delivery still require verification. See `docs/audit-remediation.md`.
