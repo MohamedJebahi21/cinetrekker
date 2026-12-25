@@ -134,15 +134,15 @@ export function UnifiedNav() {
     let nextMilestone = 50;
     let prevMilestone = 0;
 
-    if (moviesWatchedCount <= 50) {
+    if (moviesWatchedCount < 50) {
       name = t("profile.levelCasualViewer", "Casual Viewer");
       nextMilestone = 50;
       prevMilestone = 0;
-    } else if (moviesWatchedCount <= 150) {
+    } else if (moviesWatchedCount < 150) {
       name = t("profile.levelMovieBuff", "Movie Buff");
       nextMilestone = 150;
       prevMilestone = 50;
-    } else if (moviesWatchedCount <= 300) {
+    } else if (moviesWatchedCount < 300) {
       name = t("profile.levelCinephile", "Cinephile");
       nextMilestone = 300;
       prevMilestone = 150;

@@ -1185,16 +1185,16 @@ export default function Profile() {
   }, [favoriteMovies, favoriteSeries]);
 
   const levelProgress = useMemo(() => {
-    if (moviesWatched <= 50) return (moviesWatched / 50) * 100;
-    if (moviesWatched <= 150) return ((moviesWatched - 50) / 100) * 100;
-    if (moviesWatched <= 300) return ((moviesWatched - 150) / 150) * 100;
+    if (moviesWatched < 50) return (moviesWatched / 50) * 100;
+    if (moviesWatched < 150) return ((moviesWatched - 50) / 100) * 100;
+    if (moviesWatched < 300) return ((moviesWatched - 150) / 150) * 100;
     return 100;
   }, [moviesWatched]);
 
   const nextLevelRequirement = useMemo(() => {
-    if (moviesWatched <= 50) return { name: text("profile.levelMovieBuff", "Movie Buff"), count: 50 };
-    if (moviesWatched <= 150) return { name: text("profile.levelCinephile", "Cinephile"), count: 150 };
-    if (moviesWatched <= 300) return { name: text("profile.levelFilmHistorian", "Film Historian"), count: 300 };
+    if (moviesWatched < 50) return { name: text("profile.levelMovieBuff", "Movie Buff"), count: 50 };
+    if (moviesWatched < 150) return { name: text("profile.levelCinephile", "Cinephile"), count: 150 };
+    if (moviesWatched < 300) return { name: text("profile.levelFilmHistorian", "Film Historian"), count: 300 };
     return null;
   }, [moviesWatched, text]);
 

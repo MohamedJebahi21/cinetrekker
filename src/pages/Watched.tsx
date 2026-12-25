@@ -161,7 +161,7 @@ export default function Watched() {
           "watchedPage.seoDescription",
           "Movies and TV shows you have watched with ratings and notes",
         )}
-        canonical="https://cinetrekker.vercel.app/watched"
+        canonical="https://cinetrekker.pages.dev/watched"
       />
 
       <div className={cn("ct-page-shell", !isLoading && filteredMedia.length === 0 ? "min-h-0 md:min-h-screen" : "min-h-screen")}>
@@ -365,7 +365,7 @@ export default function Watched() {
             <div className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 { label: t("watched.title", "Watched"), value: stats.total },
-                { label: t("actions.rateTitle", "Rated"), value: stats.rated },
+                { label: t("watchedPage.ratedLabel", "Rated"), value: stats.rated },
                 { label: t("common.movie", "Movies"), value: stats.movies },
                 { label: t("common.tvShow", "TV Shows"), value: stats.tv },
               ].map((stat) => (
@@ -422,9 +422,11 @@ export default function Watched() {
                       </h2>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {t("watchedPage.titlesCount", "{{count}} titles", {
-                        count: items.length,
-                      })}
+                      {items.length === 1
+                        ? t("watchedPage.titleCountOne", "1 title")
+                        : t("watchedPage.titlesCount", "{{count}} titles", {
+                            count: items.length,
+                          })}
                     </p>
                   </div>
 

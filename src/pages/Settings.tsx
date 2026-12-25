@@ -588,7 +588,7 @@ export default function Settings() {
       <SEO
         title={text("settings.seoTitle", "Settings - CineTrekker")}
         description={text("settings.seoDescription", "Manage your account settings and preferences")}
-        canonical="https://cinetrekker.vercel.app/settings"
+        canonical="https://cinetrekker.pages.dev/settings"
       />
 
       <div className="page-container ct-page-shell max-w-5xl pt-20 pb-28 md:pb-12">
@@ -653,8 +653,8 @@ export default function Settings() {
           </AnimatePresence>
         </motion.div>
 
-        {/* ── Prominent Segmented Category Rail (visible across all screens) ─ */}
-        <div className="mb-8 flex w-full items-center gap-2 overflow-x-auto rounded-2xl border border-border/80 bg-card/90 p-2 shadow-lg backdrop-blur-xl ring-1 ring-white/10 scrollbar-none">
+        {/* ── Prominent Segmented Category Rail (tablet/mobile only — sidebar handles desktop) ─ */}
+        <div className="mb-8 hidden w-full items-center gap-2 overflow-x-auto rounded-2xl border border-border/80 bg-card/90 p-2 shadow-lg backdrop-blur-xl ring-1 ring-white/10 scrollbar-none md:flex lg:hidden">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const active = activeSection === id;
             return (
