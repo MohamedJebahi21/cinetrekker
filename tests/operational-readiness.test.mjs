@@ -51,6 +51,8 @@ test("the public status route and localized support label remain available", () 
 test("the public readiness probe checks only safe read-only routes", () => {
   const probe = read("scripts/check-public-readiness.mjs");
 
+  assert.match(probe, /CINETREKKER_PUBLIC_URL \|\| "https:\/\/cinetrekker\.pages\.dev"/);
+
   for (const route of ["/api/health", "/status", "/notifications", "/trust", "/measurement", "/partnerships"]) {
     assert.match(probe, new RegExp(route));
   }
