@@ -392,11 +392,11 @@ export default function UserProfile() {
 
       <div className="min-h-screen">
         {/* ── Hero / cover ─────────────────────────────────────────────── */}
-        <div className="relative h-40 md:h-56 bg-gradient-to-br from-primary/20 via-primary/10 to-transparent overflow-hidden">
+        <div className="relative h-28 md:h-36 bg-gradient-to-br from-primary/20 via-primary/10 to-transparent overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background" />
         </div>
 
-        <div className="page-container relative -mt-16 md:-mt-20 pb-24 md:pb-12">
+        <div className="page-container relative -mt-10 pb-24 md:pb-12">
           {/* ── Identity block ───────────────────────────────────────────── */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}

@@ -1,5 +1,3 @@
-import { supabase } from "@/integrations/supabase/client";
-
 export async function loadSupabaseModule() {
-  return { supabase };
+  return import("@/integrations/supabase/client");
 }

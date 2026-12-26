@@ -4,6 +4,11 @@ import test from "node:test";
 
 const localeCodes = ["ar", "fr", "tr", "es", "de"];
 const intentionallyEquivalentKeys = new Set([
+  // These words share their spelling in at least one supported language.
+  "discoverMood.Action",
+  "discoverMood.Drama",
+  "discoverMood.Mystery",
+  "discoverCategory.Genres",
   "common.appName",
   "auth.appName",
   "auth.valueEyebrow",

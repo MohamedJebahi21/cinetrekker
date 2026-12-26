@@ -1,4 +1,4 @@
-const baseUrl = (process.env.CINETREKKER_PUBLIC_URL || "https://cinetrekker.vercel.app").replace(/\/+$/, "");
+const baseUrl = (process.env.CINETREKKER_PUBLIC_URL || "https://cinetrekker.pages.dev").replace(/\/+$/, "");
 const timeoutMs = Number(process.env.READINESS_TIMEOUT_MS || 10000);
 
 const checks = [

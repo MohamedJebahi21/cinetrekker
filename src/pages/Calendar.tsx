@@ -114,7 +114,7 @@ export default function Calendar() {
 
   // Navigation State
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [viewMode, setViewMode] = useState<'week' | 'month' | 'agenda'>('week');
+  const [viewMode, setViewMode] = useState<'week' | 'month' | 'agenda'>(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'agenda' : 'week');
   const [calendarRange, setCalendarRange] = useState<'week' | 'month'>('week');
 
   // Filters State
@@ -571,6 +571,7 @@ export default function Calendar() {
                 <button
                   key={mode}
                   type="button"
+                  aria-pressed={viewMode === mode}
                   onClick={() => {
                     setViewMode(mode);
                     if (mode === 'week' || mode === 'month') {
@@ -578,7 +579,7 @@ export default function Calendar() {
                     }
                   }}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all",
+                    "flex items-center gap-1.5 min-h-11 rounded-xl px-3 py-2 text-sm font-semibold transition-all",
                     viewMode === mode
                       ? "bg-primary text-primary-foreground shadow-md"
                       : "text-muted-foreground hover:text-foreground"
@@ -591,47 +592,11 @@ export default function Calendar() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
-              <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Visible releases</p>
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <span className="text-3xl font-black tracking-tight text-foreground tabular-nums">{calendarSummary.totalCount}</span>
-                  <span className="text-xs text-muted-foreground">{calendarRange === 'month' ? 'This month' : 'This week'}</span>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
-              <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Movies</p>
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <span className="text-3xl font-black tracking-tight text-primary tabular-nums">{calendarSummary.movieCount}</span>
-                  <span className="text-xs text-muted-foreground">Theatrical releases</span>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
-              <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">TV episodes</p>
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <span className="text-3xl font-black tracking-tight text-amber-400 tabular-nums">{calendarSummary.tvCount}</span>
-                  <span className="text-xs text-muted-foreground">On-air and followed</span>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
-              <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Next release</p>
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <span className="text-3xl font-black tracking-tight text-emerald-400 tabular-nums">
-                    {calendarSummary.nextRelease ? format(parseISO(calendarSummary.nextRelease.date), 'MMM d') : '—'}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {calendarSummary.savedCount} saved in this view
-                </p>
-              </CardContent>
-            </Card>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-border/60 py-3 text-sm text-muted-foreground">
+            <span><strong className="text-foreground">{calendarSummary.totalCount}</strong> {t("calendar.visibleReleases", "releases")}</span>
+            <span><strong className="text-foreground">{calendarSummary.movieCount}</strong> {t("common.movies", "Movies")}</span>
+            <span><strong className="text-foreground">{calendarSummary.tvCount}</strong> {t("calendar.tvEpisodes", "TV episodes")}</span>
+            {calendarSummary.nextRelease && <span>{t("calendar.nextRelease", "Next release")} · {format(parseISO(calendarSummary.nextRelease.date), 'MMM d')}</span>}
           </div>
 
           {/* Cinematic Spotlight Hero */}
@@ -648,8 +613,8 @@ export default function Calendar() {
                 </div>
               )}
               <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
-              <div className="relative z-10 flex flex-col md:flex-row gap-6 p-6 md:p-8">
-                <div className="relative aspect-[2/3] w-28 md:w-36 shrink-0 overflow-hidden rounded-2xl border border-border/40 shadow-xl">
+              <div className="relative z-10 flex flex-row gap-4 p-4 md:gap-5 md:p-5">
+                <div className="relative aspect-[2/3] w-16 md:w-20 shrink-0 overflow-hidden rounded-lg border border-border/40 shadow-xl">
                   <img
                     src={getImageUrl(spotlightItem.posterPath, 'w342')}
                     alt=""

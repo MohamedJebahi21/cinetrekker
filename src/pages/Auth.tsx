@@ -194,7 +194,7 @@ export default function Auth({ initialTab }: { initialTab?: string }) {
         description={t("auth.seoDescription", "Access your CineTrekker account to sync watchlists, ratings, and recommendations.")}
         canonical="https://cinetrekker.vercel.app/auth"
       />
-      <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-[max(1rem,env(safe-area-inset-top,0px))]">
+      <div className="flex min-h-[70dvh] items-center justify-center bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-[max(1rem,env(safe-area-inset-top,0px))]">
         <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-xl lg:grid-cols-[0.88fr_1.12fr]">
           <aside className="relative hidden border-r border-border bg-muted/35 p-8 lg:flex lg:flex-col">
             <div className="relative">

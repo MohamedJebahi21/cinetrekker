@@ -18,6 +18,8 @@ const ALLOWED_SCRIPT_ORIGINS = new Set([
   "https://vercel.live",
   "https://va.vercel-scripts.com",
   "https://challenges.cloudflare.com",
+  "https://www.google.com",
+  "https://www.gstatic.com",
   "https://cloud.umami.is",
 ]);
 

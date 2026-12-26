@@ -71,7 +71,7 @@ export default function ServiceStatus() {
         )}
         robots="noindex,nofollow"
       />
-      <div className="page-container py-10 sm:py-14">
+      <div className="document-page page-container py-10 sm:py-14">
         <section className="mx-auto max-w-3xl">
           <div className="rounded-[2rem] border border-border/70 bg-card/90 p-6 shadow-card sm:p-9">
             <div className="flex flex-wrap items-start justify-between gap-5">

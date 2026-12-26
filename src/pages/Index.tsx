@@ -512,11 +512,11 @@ export default function Index() {
           <AuthHomeSkeleton />
         ) : user ? (
           <>
-            <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
-              <TonightsPick />
-            </MotionRevealSection>
             <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-22">
               <ContinueWatching />
+            </MotionRevealSection>
+            <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
+              <TonightsPick />
             </MotionRevealSection>
               {!hasLibraryActivity ? (
                 <MotionRevealSection tone="soft" delayClassName="delay-150">

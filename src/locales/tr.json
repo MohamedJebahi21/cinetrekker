@@ -1,5 +1,7 @@
 {
   "common": {
+    "loadFailed": "Öne çıkan içerik yüklenemedi.",
+    "contents": "İçindekiler",
     "appName": "CineTrekker",
     "loading": "Yükleniyor...",
     "error": "Bir hata oluştu",
@@ -66,6 +68,7 @@
     "done": "Bitti"
   },
   "nav": {
+    "library": "Kitaplık",
     "home": "Ana Sayfa",
     "search": "Ara",
     "watchlist": "İzleme Listesi",
@@ -133,9 +136,12 @@
     "insightsAwards": "Analizler ve Ödüller",
     "accountOnly": "Hesabınız",
     "accountOnlyDescription": "İzleme listenizin, ilerlemenizin, koleksiyonlarınızın, önerilerinizin ve görüntüleme istatistiklerinizin kilidini açmak için oturum açın.",
-    "preferences": "Tercihler"
+    "preferences": "Tercihler",
+    "people": "Kişiler"
   },
   "home": {
+    "spotlightEmpty": "Şu anda öne çıkan başlık yok.",
+    "spotlight": "Haftanın seçkisi",
     "trending": "Trend",
     "trendingToday": "Bugün Trend",
     "trendingWeek": "Bu Hafta Trend",
@@ -538,7 +544,9 @@
     "searchRecentQuery": "{{query}}'yu arayın",
     "showFilters": "Filtreleri Göster",
     "startJourney": "Yolculuğunuz Burada Başlıyor",
-    "timeout": "Arama çok uzun sürdü. Lütfen tekrar deneyin."
+    "timeout": "Arama çok uzun sürdü. Lütfen tekrar deneyin.",
+    "streamingRegionNote": "Yayın kullanılabilirliği ABD için kontrol edilir.",
+    "filterDataUnavailable": "Bazı yapımlar seçilen filtrelere göre kontrol edilemedi."
   },
   "stats": {
     "signInToView": "İzleme istatistiklerini görmek için giriş yap",
@@ -713,7 +721,8 @@
     "markUnwatchedTitle": "{{title}}'yu izlenmedi olarak işaretleyin",
     "markWatchedTitle": "{{title}}'yu izlendi olarak işaretleyin",
     "removeFromWatchlistTitle": "{{title}}'yu izleme listesinden kaldır",
-    "watchedAddedGuest": "Bu cihazda izlendi olarak işaretlendi. Hesabınızla senkronize etmek için daha sonra oturum açın."
+    "watchedAddedGuest": "Bu cihazda izlendi olarak işaretlendi. Hesabınızla senkronize etmek için daha sonra oturum açın.",
+    "guestImportPending": "Bazı yerel kayıtlar bu cihazda kaldı. Mevcut hesap kayıtları korundu."
   },
   "watchlist": {
     "title": "İzleme Listem",
@@ -1359,7 +1368,8 @@
       "activity": "Etkinlik",
       "topRated": "En yuksek puan"
     },
-    "discoverTitles": "Başlıkları keşfedin"
+    "discoverTitles": "Başlıkları keşfedin",
+    "runtimeCoverage": "Mevcut film ve kaydedilen bölüm sürelerinden yapılan tahmin."
   },
   "calendar": {
     "unknownTitle": "Bilinmeyen baslik",
@@ -1597,6 +1607,7 @@
     "yearBucket": "Yıl Kovası"
   },
   "following": {
+    "episodeProgress": "{{total}} bölümün {{watched}} tanesi izlendi",
     "followedShows": "izliyorsun",
     "seoTitle": "Takip ediliyor - CineTrekker",
     "seoDescription": "Şu anda takip ettiğiniz başlıklar",
@@ -2066,9 +2077,47 @@
     "topRated": "En çok oy alan"
   },
   "discover": {
+    "spotlightEmpty": "Şu anda öne çıkan başlık yok.",
     "preparingPicks": "Daha yeni seçimler hazırlanıyor…",
     "seoDescription": "CineTrekker'da trend olan filmleri, yayına hazır seçimleri ve beğenilen yapımları keşfedin.",
-    "seoTitle": "Filmleri ve TV'yi Keşfedin | CineTrekker"
+    "seoTitle": "Filmleri ve TV'yi Keşfedin | CineTrekker",
+    "todaySpotlight": "Bugünün öne çıkanları",
+    "weekSpotlight": "Haftanın öne çıkanları",
+    "newSpotlight": "Yeni çıkanlar",
+    "exploreAll": "Tümünü keşfet",
+    "goToSlide": "Slayt {{number}} konumuna git",
+    "curated": "Seçkin seçkiler",
+    "heading": "Keşfet",
+    "today": "Bugün",
+    "week": "Hafta",
+    "forYou": "Sana özel",
+    "new": "Yeni",
+    "browse": "Göz at",
+    "startCategory": "Bir kategoriyle başla",
+    "moodPicks": "Ruh haline göre",
+    "moodQuestion": "Nasıl hissediyorsun?",
+    "moodDescription": "Şu anki ruh haline uygun bir şey bul",
+    "showingMood": "{{mood}} seçimleri",
+    "allResults": "Tüm sonuçları gör",
+    "tasteEngine": "Kişisel öneriler",
+    "personalized": "Zevkine göre seçildi",
+    "personalizedDescription": "Listen, puanların ve izleme geçmişine göre süre, ruh hali ve yayın hizmeti filtreleriyle önerileri keşfet.",
+    "launchRecs": "Önerileri gör",
+    "trendingToday": "Bugün popüler",
+    "trendingWeek": "Bu hafta popüler",
+    "nowPlaying": "Sinemalarda",
+    "comingSoon": "Yakında",
+    "airingToday": "Bugün televizyonda",
+    "currentlyAiring": "Şu anda yayınlanan diziler",
+    "topMovies": "En yüksek puanlı filmler",
+    "topTV": "En yüksek puanlı diziler",
+    "popularMovies": "Popüler filmler",
+    "popularTV": "Popüler diziler",
+    "featuredTitle": "Öne çıkan yapım",
+    "views": "Keşif görünümleri",
+    "controls": "Keşif kontrolleri",
+    "categories": "Keşif kategorileri",
+    "providers": "Hizmete göre izle"
   },
   "emptyState": {
     "nothingHereYet": "Henüz Burada Hiçbir Şey Yok"
@@ -2111,6 +2160,7 @@
     "sep": "Eylül"
   },
   "quests": {
+    "endsOn": "Bitiş {{date}}",
     "complete": "Tamamlamak",
     "eyebrow": "Aylık görevler",
     "keepGoing": "Devam etmek",
@@ -2253,5 +2303,27 @@
     "exclusionsCopy": "Sözleşme; başlık adlarını ve kimliklerini, arama metnini, puanları, serbest mesajları, e-posta adreslerini, kullanıcı kimliklerini ve profil ayrıntılarını hariç tutar. Operasyonel olay raporlama da yalnızca izinli genel kategorileri kabul eder.",
     "reviewCookies": "Çerez tercihlerini incele",
     "backToTrust": "Güven merkezine dön"
+  },
+  "discoverMood": {
+    "Funny": "Komik",
+    "Scary": "Korkutucu",
+    "Mind-bending": "Düşündürücü",
+    "Romantic": "Romantik",
+    "Action": "Aksiyon",
+    "Emotional": "Duygusal",
+    "Family": "Aile",
+    "Mystery": "Gizem",
+    "Drama": "Dram",
+    "Sci-Fi": "Bilim kurgu"
+  },
+  "discoverCategory": {
+    "Trending": "Popüler",
+    "Movies": "Filmler",
+    "TV Shows": "Diziler",
+    "Top Rated": "En yüksek puanlı",
+    "New Releases": "Yeni çıkanlar",
+    "Genres": "Türler",
+    "By Decade": "On yıllara göre",
+    "Award Winners": "Ödüllüler"
   }
 }

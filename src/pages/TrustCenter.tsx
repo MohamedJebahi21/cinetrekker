@@ -93,7 +93,7 @@ export default function TrustCenter() {
   ];
 
   return (
-    <div className="ct-page-shell min-h-screen">
+    <div className="ct-page-shell document-page min-h-screen">
       <SEO
         title={t("trustCenter.seoTitle", "Trust Center")}
         description={t(

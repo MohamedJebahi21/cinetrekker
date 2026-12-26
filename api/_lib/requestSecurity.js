@@ -38,6 +38,13 @@ const ENDPOINT_LIMITS = {
 
 const requestStore = new Map();
 let lastCleanupAt = 0;
+let warnedLocalLimiter = false;
+
+export function getRateLimitMode() {
+  return process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+    ? "distributed-configured"
+    : "instance-local";
+}
 
 function getEndpointConfig(prefix) {
   return ENDPOINT_LIMITS[prefix] || ENDPOINT_LIMITS.default;
@@ -107,10 +114,23 @@ export function isAllowedOrigin(origin, method = "GET") {
   const allowedOrigins = new Set([
     "https://cinetrekker.vercel.app",
     "https://www.cinetrekker.vercel.app",
+    "https://cinetrekker.cinetrekker.workers.dev",
+    "https://cinetrekker.pages.dev",
   ]);
 
+  const configuredBaseUrl = process.env.APP_BASE_URL?.trim();
+  if (configuredBaseUrl) {
+    try {
+      allowedOrigins.add(new URL(configuredBaseUrl).origin);
+    } catch {
+      // Ignore malformed APP_BASE_URL
+    }
+  }
+
   const isPreview =
-    /^https:\/\/cinetrekker-[a-zA-Z0-9-]+\.vercel\.app$/.test(origin);
+    /^https:\/\/cinetrekker-[a-zA-Z0-9-]+\.vercel\.app$/.test(origin) ||
+    /^https:\/\/[a-zA-Z0-9-]+\.cinetrekker\.pages\.dev$/.test(origin) ||
+    /^https:\/\/[a-zA-Z0-9-]+\.cinetrekker\.workers\.dev$/.test(origin);
   const isLocal =
     process.env.NODE_ENV !== "production" &&
     /^http:\/\/localhost:(5173|5174|8080|4173)$/.test(origin);
@@ -206,6 +226,17 @@ async function isRateLimitedDistributed(key, config, limit) {
 async function applyRateLimit(req, res, prefix, key, limitKind, limit) {
   const config = getEndpointConfig(prefix);
   const distributedCheck = await isRateLimitedDistributed(key, config, limit);
+  if (!distributedCheck) {
+    const configured = Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+    if (!warnedLocalLimiter) {
+      warnedLocalLimiter = true;
+      console.warn("[security] Distributed rate limiter unavailable; using local limits where permitted.");
+    }
+    if (configured && ["feedback", "recommend", "follow", "unfollow", "notifications-mark-read"].includes(prefix)) {
+      res.setHeader("Retry-After", "30");
+      return { ok: false, status: 503, error: "Request protection temporarily unavailable." };
+    }
+  }
   const limitCheck = distributedCheck ?? isRateLimitedInMemory(key, config, limit);
 
   if (!limitCheck.limited) {
@@ -222,7 +253,6 @@ async function applyRateLimit(req, res, prefix, key, limitKind, limit) {
     details: {
       limitKind,
       retryAfter: limitCheck.retryAfter,
-      key,
     },
     shouldAlert: false,
   });
@@ -341,4 +371,5 @@ export function setRateLimitDependenciesForTests() {
 export function resetRequestSecurityStateForTests() {
   requestStore.clear();
   lastCleanupAt = 0;
+  warnedLocalLimiter = false;
 }

@@ -17,11 +17,11 @@ import {
   X,
 } from "lucide-react";
 import { useTitleFollows } from "@/hooks/useTitleFollows";
-import { getImageUrl, getMediaTitle, getBackdropUrl } from "@/services/tmdb";
+import { getMediaTitle, getBackdropUrl } from "@/services/tmdb";
 import { Media, MediaDetails } from "@/types/media";
 import SEO from "@/components/SEO";
 import { EmptyState } from "@/components/EmptyStates";
-import { Image } from "@/components/ui/Image";
+import { useWatchedEpisodes } from "@/hooks/useFollowedShows";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -54,6 +54,12 @@ export default function Following() {
   const { t, i18n } = useTranslation();
   const { followedTitles, isLoading: followsLoading, unfollowTitle } = useTitleFollows();
   const navigate = useNavigate();
+  const { watchedEpisodes } = useWatchedEpisodes();
+  const episodeCounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const episode of watchedEpisodes) counts.set(episode.show_id, (counts.get(episode.show_id) || 0) + 1);
+    return counts;
+  }, [watchedEpisodes]);
   const language = i18n.language;
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -340,55 +346,18 @@ export default function Following() {
             </div>
           </div>
 
-          {/* Stats Snapshot */}
           {followedTitles.length > 0 && (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 mb-8">
-              {[
-                {
-                  label: t("following.totalTracked", "Total Tracked"),
-                  value: stats.total,
-                  icon: Heart,
-                },
-                {
-                  label: t("following.statsMovies", "Movies"),
-                  value: stats.movies,
-                  icon: Film,
-                },
-                {
-                  label: t("following.statsTv", "TV Series"),
-                  value: stats.tv,
-                  icon: Tv,
-                },
-                {
-                  label: t("following.statsUpcoming", "Upcoming / Active"),
-                  value: stats.upcoming,
-                  icon: Calendar,
-                },
-              ].map((stat) => {
-                const Icon = stat.icon;
-                return (
-                  <div
-                    key={stat.label}
-                    className="rounded-xl border border-border/60 bg-card/60 p-4 transition-colors duration-150 hover:border-border"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-muted-foreground">{stat.label}</span>
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/60 bg-background/50 text-muted-foreground">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </div>
-                    </div>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <span className="text-2xl font-bold text-foreground tracking-tight">{stat.value}</span>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 border-y border-border/60 py-3 text-sm text-muted-foreground">
+              <span><strong className="text-foreground">{stats.total}</strong> {t("following.totalTracked", "Total Tracked")}</span>
+              <span>{stats.movies} {t("common.movies", "Movies")}</span>
+              <span>{stats.tv} {t("following.statsTv", "TV Series")}</span>
+              <span>{stats.upcoming} {t("following.statsUpcoming", "Upcoming / Active")}</span>
             </div>
           )}
 
           {/* Search, filters, controls bar */}
           {followedTitles.length > 0 && (
-            <div className="mb-8 rounded-3xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-4 md:p-5 backdrop-blur-md space-y-4 shadow-xl">
+            <div className="mb-5 border-y border-border/60 py-3 space-y-3">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                 {/* Search query field */}
                 <div className="relative flex-1">
@@ -481,131 +450,31 @@ export default function Following() {
 
           {/* Results grid */}
           {isLoading ? (
-            <motion.div
-              className="media-grid"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              {Array.from({ length: 8 }).map((_, i) => (
-                <motion.div
-                  key={i}
-                  variants={itemVariants}
-                  className="flex flex-col gap-3"
-                >
-                  <div className="aspect-[2/3] w-full rounded-2xl bg-white/5 border border-white/5 animate-pulse skeleton-shimmer" />
-                  <div className="h-4 w-3/4 rounded bg-white/5 animate-pulse skeleton-shimmer" />
-                  <div className="h-3 w-1/2 rounded bg-white/5 animate-pulse skeleton-shimmer" />
-                </motion.div>
-              ))}
-            </motion.div>
-          ) : filteredAndSorted.length > 0 ? (
-            <motion.div
-              className="media-grid"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              {filteredAndSorted.map((show: Media & { followedAt?: string }) => {
+            <motion.div className="divide-y divide-border/70 border-y border-border/70"
+              variants={containerVariants} initial="hidden" animate="visible">
+              {filteredAndSorted.map((show: MediaDetails & { followedAt?: string }) => {
                 const title = getMediaTitle(show);
-                const posterUrl = getImageUrl(show.poster_path, "w342");
-                const year = show.release_date?.slice(0, 4) || show.first_air_date?.slice(0, 4);
-
+                const watchedCount = episodeCounts.get(show.id) || 0;
+                const total = show.number_of_episodes;
                 return (
-                  <motion.div
-                    key={show.id}
-                    variants={itemVariants}
-                    whileHover={{ y: -4 }}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-white/[0.02] backdrop-blur-md transition-all duration-300 hover:border-primary/40 hover:shadow-[0_12px_30px_-10px_rgba(239,68,68,0.25)]"
-                  >
-                    {/* Image Container */}
-                    <div className="relative aspect-[2/3] w-full overflow-hidden">
-                      {posterUrl ? (
-                        <Image
-                          src={posterUrl}
-                          srcSet={`${getImageUrl(show.poster_path, "w185")} 185w, ${getImageUrl(show.poster_path, "w342")} 342w`}
-                          sizes="(max-width: 639px) calc(50vw - 16px), (max-width: 1023px) calc(33vw - 24px), 220px"
-                          alt={`${title} poster`}
-                          width={342}
-                          height={513}
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          loading="lazy"
-                          showSkeleton
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/10 to-primary/5">
-                          <span className="text-4xl text-primary/40">{show.media_type === "movie" ? "🎬" : "📺"}</span>
+                  <motion.div key={show.id} variants={itemVariants} className="flex flex-wrap items-center gap-3 py-4 sm:gap-4">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <Link to={show.media_type === "tv" ? "/tv/" + show.id + "#section-episodes" : "/movie/" + show.id}
+                        className="block font-semibold text-foreground hover:text-primary"><bdi dir="auto">{title}</bdi></Link>
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{renderStatusBadge(show)}</div>
+                      {show.media_type === "tv" && total != null && total > 0 && (
+                        <div className="max-w-sm space-y-1">
+                          <p className="text-sm text-muted-foreground">{t("following.episodeProgress", "{{watched}} of {{total}} episodes watched", { watched: watchedCount, total })}</p>
+                          <progress className="h-2 w-full accent-primary" value={Math.min(watchedCount, total)} max={total}
+                            aria-label={t("following.episodeProgress", "{{watched}} of {{total}} episodes watched", { watched: watchedCount, total })} />
                         </div>
                       )}
-
-                      {/* Top Right Quick Unfollow Action */}
-                      <div className="absolute right-2 top-2 z-10 opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          onClick={(e) => handleUnfollow(e, show.id, show.media_type as "movie" | "tv")}
-                          className="h-11 w-11 rounded-full border border-white/10 bg-black/60 text-destructive backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-destructive hover:text-destructive-foreground md:h-8 md:w-8"
-                          aria-label={t("following.unfollowTitle", "Unfollow {{title}}", { title })}
-                        >
-                          <Trash2 className="h-5 w-5 md:h-4 md:w-4" />
-                        </Button>
-                      </div>
-
-                      {/* Top Left Media Type Indicator */}
-                      <div className="absolute left-2 top-2 z-10">
-                        <span className="flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-md border border-white/5">
-                          {show.media_type === "movie" ? <Film className="h-2.5 w-2.5" /> : <Tv className="h-2.5 w-2.5" />}
-                          {show.media_type}
-                        </span>
-                      </div>
-
-                      {/* Bottom Gradient Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent opacity-90 transition-opacity duration-300" />
-
-                      {/* Status Badge overlays */}
-                      <div className="absolute bottom-2 left-2 z-10">
-                        {renderStatusBadge(show)}
-                      </div>
                     </div>
-
-                    {/* Content Details */}
-                    <div className="flex flex-1 flex-col p-4">
-                      <Link
-                        to={`/${show.media_type}/${show.id}`}
-                        className="line-clamp-2 text-sm font-bold text-foreground hover:text-primary transition-colors duration-200"
-                      >
-                        <bdi dir="auto">{title}</bdi>
-                      </Link>
-
-                      <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{year || "N/A"}</span>
-                        {show.vote_average > 0 && (
-                          <span className="flex items-center gap-1 font-semibold text-amber-400">
-                            ★ {show.vote_average.toFixed(1)}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mt-auto pt-3 border-t border-white/5 flex items-center justify-between">
-                        <span className="text-[10px] text-muted-foreground font-medium flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-primary/60" />
-                          {show.followedAt ? new Date(show.followedAt).toLocaleDateString(undefined, {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          }) : "Tracked"}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={(e) => handleShare(e, show)}
-                          className="h-7 w-7 rounded-full text-muted-foreground hover:text-primary transition-all duration-200"
-                          title={t("common.share", "Share")}
-                          aria-label={t("following.shareTitle", "Share {{title}}", { title })}
-                        >
-                          <Share2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <Button variant="ghost" size="icon" className="h-11 w-11" onClick={(e) => handleShare(e, show)}
+                        aria-label={t("following.shareTitle", "Share {{title}}", { title })}><Share2 className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" className="h-11 w-11" onClick={(e) => handleUnfollow(e, show.id, show.media_type as "movie" | "tv")}
+                        aria-label={t("following.unfollowTitle", "Unfollow {{title}}", { title })}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </motion.div>
                 );

@@ -18,7 +18,6 @@ import { installChunkErrorHandlers } from "@/lib/chunkErrorRecovery";
 import "@/lib/trustedTypes";
 import { scheduleIdleTask } from "@/lib/idleCallback";
 import { createLogger } from "@/lib/logger";
-import { registerCineTrekkerServiceWorker } from "@/lib/browserPush";
 import { getTrending } from "@/services/tmdb";
 import {
   installClientIncidentReporting,
@@ -168,7 +167,7 @@ void initI18n()
     // This only installs the background notification handler. Permission is
     // requested later from the explicit Settings action, never on page load.
     scheduleIdleTask(() => {
-      void registerCineTrekkerServiceWorker().catch((error) => {
+      void import("@/lib/browserPush").then(({ registerCineTrekkerServiceWorker }) => registerCineTrekkerServiceWorker()).catch((error) => {
         logger.warn("Service worker registration failed", error);
       });
     }, { timeout: 3500 });

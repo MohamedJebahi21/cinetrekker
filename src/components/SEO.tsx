@@ -54,7 +54,7 @@ export function SEO({
     const urlValue =
       canonical ||
       url ||
-      `${siteMetadata.canonical}${location.pathname}${location.search}`;
+      `${siteMetadata.canonical}${location.pathname}`;
     const imageValue = image || DEFAULT_IMAGE;
     const imageAltValue = sanitizeMetaText(
       imageAlt || siteMetadata.twitter.imageAlt,

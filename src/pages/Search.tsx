@@ -27,6 +27,8 @@ import {
   discoverMovies,
   discoverTV,
   getTrending,
+  searchPeople,
+  getMediaFilterDetails,
 } from "@/services/tmdb";
 import { LoadMoreMediaGrid } from "@/components/MediaGrid";
 import SkeletonCard from "@/components/ui/SkeletonCard";
@@ -40,6 +42,7 @@ import { FAQSection } from "@/components/FAQSection";
 import { InternalLinksSection } from "@/components/InternalLinksSection";
 import {
   buildCanonicalUrl,
+  buildPersonPath,
   toBreadcrumbJsonLd,
   toFaqJsonLd,
 } from "@/lib/seo";
@@ -51,6 +54,7 @@ import {
   type PagedDiscoverMedia,
 } from "@/lib/discoverResults";
 import { createLogger } from "@/lib/logger";
+import { mapWithConcurrency } from "@/lib/mapWithConcurrency";
 import { SearchFiltersPanel } from "@/components/search/SearchFiltersPanel";
 import { SearchActiveFilterPills } from "@/components/search/SearchActiveFilterPills";
 import { SearchRecentSearches } from "@/components/search/SearchRecentSearches";
@@ -293,19 +297,46 @@ export default function Search() {
 
   // Text search query (infinite)
   const searchQuery = useInfiniteQuery({
-    queryKey: ["search", normalizedQuery, language, includeAdult],
-    queryFn: ({ pageParam = 1 }) =>
-      searchCatalogTitles(
+    queryKey: ["search", normalizedQuery, language, includeAdult, runtimeFilter, streamingFilters],
+    queryFn: async ({ pageParam = 1 }) => {
+      const page = await searchCatalogTitles(
         normalizedQuery,
         pageParam as number,
         language,
         includeAdult,
-      ),
+      );
+      if (!runtimeConfig && !streamingFilters.length) return page;
+      let filterUnavailable = false;
+      const matches = await mapWithConcurrency(page.results, 5, async (item) => {
+        if (item.media_type !== "movie" && item.media_type !== "tv") return false;
+        try {
+          const detail = await getMediaFilterDetails(item.media_type, item.id, language);
+          const runtime = detail.runtime ?? detail.episode_run_time?.[0];
+          if (runtimeConfig && (!runtime || runtime < Number(runtimeConfig.gte) || runtime > Number(runtimeConfig.lte))) return false;
+          if (streamingFilters.length) {
+            const providers = detail["watch/providers"]?.results?.US?.flatrate ?? [];
+            if (!providers.some((provider) => streamingFilters.includes(String(provider.provider_id)))) return false;
+          }
+          return true;
+        } catch {
+          filterUnavailable = true;
+          return false;
+        }
+      });
+      return { ...page, filterUnavailable, results: page.results.filter((_, index) => matches[index]) };
+    },
     enabled: Boolean(useSearchMode),
     retry: 1,
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.total_pages ? lastPage.page + 1 : undefined,
+  });
+
+  const { data: people } = useQuery({
+    queryKey: ["search-people", normalizedQuery, language],
+    queryFn: () => searchPeople(normalizedQuery, 1, language),
+    enabled: useSearchMode,
+    retry: 1,
   });
 
   // Discover query (combined movies + TV when needed)
@@ -820,9 +851,9 @@ export default function Search() {
         ]}
       />
       {/* Search Header */}
-      <div className="mb-5 rounded-3xl border border-border/60 bg-[linear-gradient(180deg,hsla(var(--card)/0.9),hsla(var(--card)/0.76))] px-4 py-5 shadow-[0_14px_32px_rgba(0,0,0,0.1)] backdrop-blur-md sm:px-6">
-        <div className="max-w-3xl">
-          <p className="ct-kicker mb-1">{t("search.discoveryLab", "Discovery Lab")}</p>
+      <div className="mb-4 space-y-3">
+        <div>
+          <p className="sr-only">{t("search.discoveryLab", "Discovery Lab")}</p>
           <h1 className="heading-cinematic text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
             {t("nav.search")}
           </h1>
@@ -832,17 +863,12 @@ export default function Search() {
               "Search by title, then narrow fast with genre, runtime, language, release year, and streaming filters without losing momentum.",
             )}
           </p>
-          <p className="mt-1.5 text-xs font-medium text-primary/90">
-            {t(
-              "search.internationalTitleHint",
-              "Original, translated, and alternate international titles are all supported.",
-            )}
-          </p>
+
         </div>
 
         {/* Search Input with Clear Button */}
-        <form className="relative mt-4 max-w-3xl" onSubmit={handleSearchSubmit}>
-          <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+        <form className="relative mt-3 w-full" onSubmit={handleSearchSubmit}>
+          <SearchIcon className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <Input
             type="text"
             inputMode="search"
@@ -858,13 +884,16 @@ export default function Search() {
             <button
               type="button"
               onClick={clearSearch}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-muted hover:bg-muted/80 active:scale-95 focus-visible:ring-2 focus-visible:ring-primary transition-all"
+              className="absolute end-4 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-muted hover:bg-muted/80 active:scale-95 focus-visible:ring-2 focus-visible:ring-primary transition-all"
               aria-label={t("search.clearSearch", "Clear search")}
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </form>
+        <p className="text-xs text-muted-foreground">
+          {t("search.internationalTitleHint", "You can also search using a title in its original language.")}
+        </p>
 
       </div>
       {/* Advanced Filters (desktop) */}
@@ -994,6 +1023,26 @@ export default function Search() {
         t={t}
       />
 
+      {streamingFilters.length > 0 && (
+        <p className="text-sm text-muted-foreground">{t("search.streamingRegionNote")}</p>
+      )}
+      {useSearchMode && searchQuery.data?.pages.some((page) => "filterUnavailable" in page && page.filterUnavailable) && (
+        <p role="status" className="text-sm text-muted-foreground">{t("search.filterDataUnavailable")}</p>
+      )}
+
+      {useSearchMode && Boolean(people?.results.length) && (
+        <section className="my-5" aria-label={t("nav.people", "People")}>
+          <h2 className="mb-3 text-lg font-semibold">{t("nav.people", "People")}</h2>
+          <div className="flex flex-wrap gap-2">
+            {people?.results.slice(0, 8).map((person) => (
+              <Button key={person.id} asChild variant="outline">
+                <Link to={buildPersonPath(person.id, person.name)}>{person.name}</Link>
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {!normalizedQuery && activeFiltersCount === 0 && recentSearches.length > 0 ? (
         <SearchRecentSearches
           recentSearches={recentSearches}
@@ -1066,6 +1115,11 @@ export default function Search() {
                   "Search for movies, TV shows, or use the genre chips above to discover something new.",
                 )}
           </p>
+          {hasMore && (
+            <Button variant="outline" onClick={handleLoadMore} disabled={activeQuery.isFetchingNextPage}>
+              {t("common.next")}
+            </Button>
+          )}
           {(hasFilters || normalizedQuery) && (
             <Button
               variant="default"

@@ -143,3 +143,9 @@ npm run i18n:verify           # Strict locale key parity across en, ar, de, es, 
 npm run test:unit             # Unit test suite (116 tests)
 npm run build                 # Production bundle and bundle-budget check
 ```
+
+## Audit remediation runtime changes
+
+The Pages Worker handles API requests before assets, limits mutation bodies to 64 KiB and returns JSON 404 for unknown API paths. The cron route authenticates independently and ignores request bodies. Metadata and sitemap generation share TMDB authentication. The sitemap retains successful results in memory and, where available, the Cloudflare cache.
+
+Guest imports preserve account conflicts and remove only acknowledged unchanged entries. Account libraries are held in the query cache and are no longer persisted in localStorage. Configured distributed rate-limit failures return 503 on sensitive endpoints. See [release checks](audit-remediation.md) for operational requirements.

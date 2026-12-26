@@ -9,7 +9,6 @@ import { logSupabaseIssue } from '@/lib/supabaseRuntime';
 
 const WATCHED_QUERY_ID = 'watched';
 const WATCHED_STORAGE_ID = 'mywatch_watched';
-const WATCHED_OFFLINE_CACHE_PREFIX = 'mywatch_watched_cache_';
 
 /**
  * Hook to fetch watched items from Supabase or localStorage
@@ -42,16 +41,10 @@ export function useWatchedQuery() {
             watchedAt: item.watched_at,
           })) as UserMediaItem[];
 
-          localStorage.setItem(
-            `${WATCHED_OFFLINE_CACHE_PREFIX}${user.id}`,
-            JSON.stringify(mapped),
-          );
-
           return mapped;
         } catch (error) {
           logSupabaseIssue('watched query fallback', error);
-          const cached = localStorage.getItem(`${WATCHED_OFFLINE_CACHE_PREFIX}${user.id}`);
-          return cached ? (JSON.parse(cached) as UserMediaItem[]) : [];
+          throw error;
         }
       } else {
         // Fetch from localStorage

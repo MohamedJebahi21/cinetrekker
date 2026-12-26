@@ -1,0 +1,36 @@
+name: Followed title updates
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: followed-title-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Request Cloudflare scheduled updates
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          node --input-type=module <<'NODE'
+          if (!process.env.CRON_SECRET) {
+            console.error('CRON_SECRET is not configured in GitHub Actions.');
+            process.exit(1);
+          }
+          const response = await fetch('https://cinetrekker.pages.dev/api/jobs/check-followed-updates', {
+            method: 'POST',
+            headers: { 'x-cron-secret': process.env.CRON_SECRET },
+            signal: AbortSignal.timeout(120000),
+            redirect: 'error',
+          });
+          console.log(`Scheduled update returned HTTP ${response.status}.`);
+          if (!response.ok) process.exit(1);
+          NODE

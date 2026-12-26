@@ -11,8 +11,7 @@ import {
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import {
-  clearGuestWatchlist,
-  clearGuestWatched,
+  removeImportedGuestItems,
   readGuestWatchlist,
   readGuestWatched,
   useGuestWatchlist,
@@ -123,8 +122,8 @@ export function AuthenticatedUserListsProvider({
         const guestWatchlistItems = readGuestWatchlist();
         const guestWatchedItems = readGuestWatched();
 
-        let watchlistSyncOk = true;
-        let watchedSyncOk = true;
+        let importedWatchlist: UserMediaItem[] = [];
+        let importedWatched: UserMediaItem[] = [];
 
         if (guestWatchlistItems.length > 0) {
           const rows = guestWatchlistItems.map((item) => ({
@@ -135,15 +134,17 @@ export function AuthenticatedUserListsProvider({
           }));
 
           try {
-            const { error } = await supabase
+            const { data, error } = await supabase
               .from("user_watchlist")
-              .upsert(rows, { onConflict: "user_id,media_id,media_type" });
+              .upsert(rows, { onConflict: "user_id,media_id,media_type", ignoreDuplicates: true })
+              .select("media_id,media_type");
             if (error) {
-              watchlistSyncOk = false;
               logger.error("Error upserting watchlist during sync.", error);
+            } else {
+              importedWatchlist = guestWatchlistItems.filter((item) =>
+                data?.some((row) => row.media_id === item.mediaId && row.media_type === item.mediaType));
             }
           } catch (error) {
-            watchlistSyncOk = false;
             logger.error("Watchlist sync failed.", error);
           }
         }
@@ -161,24 +162,29 @@ export function AuthenticatedUserListsProvider({
           }));
 
           try {
-            const { error } = await supabase
+            const { data, error } = await supabase
               .from("user_watched")
-              .upsert(rows, { onConflict: "user_id,media_id,media_type" });
+              .upsert(rows, { onConflict: "user_id,media_id,media_type", ignoreDuplicates: true })
+              .select("media_id,media_type");
             if (error) {
-              watchedSyncOk = false;
               logger.error("Error upserting watched during sync.", error);
+            } else {
+              importedWatched = guestWatchedItems.filter((item) =>
+                data?.some((row) => row.media_id === item.mediaId && row.media_type === item.mediaType));
             }
           } catch (error) {
-            watchedSyncOk = false;
             logger.error("Watched sync failed.", error);
           }
         }
 
-        if (watchlistSyncOk) {
-          clearGuestWatchlist();
+        if (importedWatchlist.length) {
+          removeImportedGuestItems("watchlist", importedWatchlist);
         }
-        if (watchedSyncOk) {
-          clearGuestWatched();
+        if (importedWatched.length) {
+          removeImportedGuestItems("watched", importedWatched);
+        }
+        if (importedWatchlist.length < guestWatchlistItems.length || importedWatched.length < guestWatchedItems.length) {
+          toast.warning(t("actions.guestImportPending", "Some local entries remain on this device. Existing account entries were preserved."));
         }
         await queryClient.invalidateQueries({
           queryKey: ["watchlist", user.id],
@@ -190,7 +196,7 @@ export function AuthenticatedUserListsProvider({
     };
 
     void syncLocalToServer();
-  }, [queryClient, user]);
+  }, [queryClient, t, user]);
 
   const addToWatchlist = useCallback(
     async (mediaId: number, mediaType: "movie" | "tv") => {

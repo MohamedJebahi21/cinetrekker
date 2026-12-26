@@ -70,15 +70,6 @@ export default function Notifications() {
     : unreadCount > 0
       ? t("notifications.currentStateUnread", "{{count}} update needs your attention.", { count: unreadCount })
       : t("notifications.currentStateClear", "You are all caught up.");
-  const renderCount = (value: number) =>
-    isLoading ? (
-      <span
-        className="inline-block h-7 w-8 animate-pulse rounded-md bg-muted align-middle"
-        aria-label="Loading count"
-      />
-    ) : (
-      value
-    );
 
   const filteredNotifications = useMemo(() => {
     if (filter === "unread") {
@@ -96,6 +87,16 @@ export default function Notifications() {
     () => groupNotifications(filteredNotifications),
     [filteredNotifications],
   );
+
+  const dateGroups = useMemo(() => {
+    const groups = new Map<string, DisplayNotification[]>();
+    for (const notification of visibleNotifications) {
+      const date = new Date(notification.created_at);
+      const key = date.toDateString();
+      groups.set(key, [...(groups.get(key) || []), notification]);
+    }
+    return Array.from(groups.entries());
+  }, [visibleNotifications]);
 
   const handleNotificationClick = (
     id: string,
@@ -178,38 +179,6 @@ export default function Notifications() {
                     {t("notifications.resetFilters", "Reset filters")}
                   </Button>
                 )}
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-border/60 bg-background/70 px-4 py-3.5 shadow-sm transition-all">
-                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                  {t("notifications.total", "Total")}
-                </div>
-                <div className="mt-1.5 text-2xl font-bold tracking-tight text-foreground">
-                  {renderCount(notifications.length)}
-                </div>
-              </div>
-              <div className={cn(
-                "rounded-2xl border px-4 py-3.5 transition-all shadow-sm",
-                unreadCount > 0
-                  ? "border-primary/35 bg-primary/10 shadow-[0_10px_30px_hsl(var(--primary)/0.08)]"
-                  : "border-border/60 bg-background/70"
-              )}>
-                <div className={cn("text-[11px] font-bold uppercase tracking-[0.18em]", unreadCount > 0 ? "text-primary" : "text-muted-foreground")}>
-                  {t("notifications.unread", "Unread")}
-                </div>
-                <div className={cn("mt-1.5 text-2xl font-bold tracking-tight", unreadCount > 0 ? "text-primary" : "text-foreground")}>
-                  {renderCount(unreadCount)}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-border/60 bg-background/70 px-4 py-3.5 shadow-sm transition-all">
-                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                  {t("notifications.read", "Read")}
-                </div>
-                <div className="mt-1.5 text-2xl font-bold tracking-tight text-foreground">
-                  {renderCount(readCount)}
-                </div>
               </div>
             </div>
 
@@ -313,8 +282,14 @@ export default function Notifications() {
             }}
           />
         ) : (
-          <ul className="space-y-3">
-            {visibleNotifications.map((n) => (
+          <div className="space-y-6">
+            {dateGroups.map(([date, items]) => (
+              <section key={date}>
+                <h2 className="mb-2 text-sm font-semibold text-muted-foreground">
+                  {new Date(date).toLocaleDateString(i18n.language, { weekday: "long", month: "short", day: "numeric", year: "numeric" })}
+                </h2>
+                <ul className="space-y-3">
+            {items.map((n) => (
               <li
                 key={n.id}
                 className={cn(
@@ -408,7 +383,10 @@ export default function Notifications() {
                 </div>
               </li>
             ))}
-          </ul>
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
       </div>
     </>

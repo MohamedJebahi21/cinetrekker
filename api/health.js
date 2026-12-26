@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { json } from "./_lib/http.js";
 import { getServerEnv, getMissingServerEnv } from "./_lib/env.js";
-import { ensureRequestId } from "./_lib/requestSecurity.js";
+import { enforceRequestSecurity, ensureRequestId, getRateLimitMode } from "./_lib/requestSecurity.js";
 import { reportOperationalEvent } from "./_lib/operationalMonitor.js";
 
 const REQUIRED_DEPENDENCIES = [
@@ -66,6 +66,9 @@ export default async function handler(req, res) {
     return json(res, 405, { error: "Method Not Allowed" });
   }
 
+  const security = await enforceRequestSecurity(req, res, "health");
+  if (!security.ok) return json(res, security.status, { error: security.error });
+
   const dependencies = await buildDependencies();
   const ready = Object.values(dependencies).every(Boolean);
   const payload = {
@@ -74,6 +77,7 @@ export default async function handler(req, res) {
     checkedAt: new Date().toISOString(),
     requestId: req.__cinetrekkerRequestId,
     dependencies,
+    rateLimitMode: getRateLimitMode(),
   };
 
   if (!ready) {

@@ -26,6 +26,19 @@
   - `npm run type-check` (`tsc --noEmit`)
   - `npm run lint` (`eslint .`)
 
+## Navigation — Current State (last updated 2026-11-26)
+- **Guest top-bar Sign In button (R08):** Labeled ghost button (`<User icon> + "Sign In"` text) visible at ≥ 768px. `whitespace-nowrap shrink-0` applied. File: `src/components/UnifiedNav.tsx`. PR #84.
+- **`/following` navigation label (R13):** Renamed from "Following" to "Tracked Shows" in navigation label (routes.ts), page H1 (Following.tsx), and all 6 locale files (en/fr/de/es/tr/ar). PR #84.
+- **Navigation phase:** Phase 2 (R08 + R13) merged 2026-11-26 (commit `06cba3564060d798adba5c9f68c51b610b98e6e3`). Phase 3 (R01) not yet authorized.
+
 ## Android App Links Association
 - Keep `public/.well-known/assetlinks.json` aligned with the Android package and actual release-signing certificate.
 - Verify the deployed file and Android host association after website deployment. Add the Play App Signing fingerprint if applicable.
+
+## Audit remediation
+
+Track the 29 findings in `CINETREKKER_AUDIT_TODO.md`. Run `npm run test:audit` for bundled Pages adapter and privacy tests. Follow `docs/audit-remediation.md` for release verification.
+
+## Design remediation
+
+See DESIGN_REMEDIATION_TODO.md for the design audit implementation and verification notes. Preserve the Library links, keyboard-accessible desktop menu, policy contents navigation and theme contrast checks when changing these surfaces. Build before running browser smoke tests because they serve the production preview.

@@ -585,14 +585,6 @@ export default function Details() {
       });
     }
 
-    if (details.vote_average) {
-      facts.push({
-        label: t("details.score", "Score"),
-        value: `${details.vote_average.toFixed(1)}/10`,
-        icon: Star,
-      });
-    }
-
     return facts.slice(0, 4);
   })();
 
@@ -738,6 +730,28 @@ export default function Details() {
         tvSchedule={tvSchedule}
         featuredTrailerKey={featuredTrailerKey}
         onPlayVideo={handlePlayVideo}
+        primaryActions={<>
+              <Button
+                variant={optimisticInWatchlist ? "secondary" : "default"}
+                className={cn("min-h-11 gap-2 rounded-xl font-semibold", optimisticInWatchlist ? "bg-muted text-muted-foreground hover:bg-muted/80" : "bg-primary text-primary-foreground hover:bg-primary/90")}
+                onClick={handleAddToWatchlist}
+                disabled={isWatchlistPending}
+              >
+                {isWatchlistPending ? <Loader2 className="w-4 h-4 animate-spin" /> : optimisticInWatchlist ? <Bookmark className="w-4 h-4 fill-current" /> : <Plus className="w-4 h-4" />}
+                {optimisticInWatchlist ? t("details.inWatchlist", "In Watchlist ✓") : t("details.addToWatchlist", "Add to Watchlist")}
+              </Button>
+
+              <Button
+                variant="outline"
+                className={cn("min-h-11 gap-2 rounded-xl border-white/30 bg-black/55 text-white font-semibold hover:bg-black/70", optimisticWatched ? "border-emerald-500/50 bg-emerald-600 text-white hover:bg-emerald-700" : "")}
+                onClick={handleMarkAsWatched}
+                disabled={isWatchedPending}
+              >
+                {isWatchedPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                {t("details.watched", "Watched")}
+              </Button>
+
+        </>}
       />
 
       {/* ══════════════════════════════════════════════
@@ -774,42 +788,16 @@ export default function Details() {
           <div className="details-panel rounded-2xl border border-border bg-card p-5 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{t("details.primaryActions", "Your Next Move")}</p>
+                <p className="text-sm font-semibold text-muted-foreground">{t("details.moreActions", "More actions")}</p>
                 {!user && <p className="text-xs text-muted-foreground mt-1">{t("details.guestTrackingHint", "Guest actions save locally — create an account later for sync.")}</p>}
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant={optimisticInWatchlist ? "secondary" : "default"}
-                className={cn("min-h-11 gap-2 rounded-xl font-semibold", optimisticInWatchlist ? "bg-muted text-muted-foreground hover:bg-muted/80" : "bg-primary text-primary-foreground hover:bg-primary/90")}
-                onClick={handleAddToWatchlist}
-                disabled={isWatchlistPending}
-              >
-                {isWatchlistPending ? <Loader2 className="w-4 h-4 animate-spin" /> : optimisticInWatchlist ? <Bookmark className="w-4 h-4 fill-current" /> : <Plus className="w-4 h-4" />}
-                {optimisticInWatchlist ? t("details.inWatchlist", "In Watchlist ✓") : t("details.addToWatchlist", "Add to Watchlist")}
-              </Button>
-
-              <Button
-                variant="outline"
-                className={cn("min-h-11 gap-2 rounded-xl font-semibold", optimisticWatched ? "border-emerald-500/50 bg-emerald-600 text-white hover:bg-emerald-700" : "")}
-                onClick={handleMarkAsWatched}
-                disabled={isWatchedPending}
-              >
-                {isWatchedPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                {t("details.watched", "Watched")}
-              </Button>
-
               <FollowUpdatesButton mediaId={mediaId} mediaType={mediaType} title={title} posterPath={details.poster_path} details={details} />
 
               <Button variant={isPinnedFavorite ? "secondary" : "outline"} className="gap-2" onClick={handleTogglePinnedFavorite}>
                 <Pin className="w-4 h-4" />{isPinnedFavorite ? "Pinned" : "Pin"}
               </Button>
-
-              {featuredTrailerKey && (
-                <Button variant="outline" className="gap-2" onClick={() => handlePlayVideo(featuredTrailerKey)}>
-                  <PlayCircle className="w-4 h-4" />{t("details.watchTrailer", "Trailer")}
-                </Button>
-              )}
 
               <Button variant="outline" className="gap-2" onClick={handleShare}>
                 <Share2 className="w-4 h-4" />{t("details.share", "Share")}
@@ -1123,7 +1111,7 @@ export default function Details() {
                                 <button
                                   type="button"
                                   onClick={() => handleEpisodeToggle(episode.season_number, episode.episode_number, episode.name, episode.air_date)}
-                                  className={cn("flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background", ew ? "bg-emerald-500 text-white shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-white/8 text-muted-foreground hover:bg-white/15")}
+                                  className={cn("order-last flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background", ew ? "bg-emerald-500 text-white shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-white/8 text-muted-foreground hover:bg-white/15")}
                                   aria-pressed={ew}
                                   aria-label={ew ? t("details.markEpisodeUnwatched", "Mark {{episode}} as unwatched", { episode: episode.name }) : t("details.markEpisodeWatched", "Mark {{episode}} as watched", { episode: episode.name })}
                                 >
@@ -1137,7 +1125,7 @@ export default function Details() {
                                         {isNext && <Badge variant="outline" className="px-1.5 py-0 text-[10px]">{t("home.upNext", "Up next")}</Badge>}
                                         {episode.vote_average && episode.vote_average > 0 && <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground"><Star className="h-2.5 w-2.5 fill-yellow-400 text-yellow-400" />{episode.vote_average.toFixed(1)}</span>}
                                       </div>
-                                      <p className="mt-0.5 line-clamp-1 text-sm font-semibold text-foreground">{episode.name}</p>
+                                      <p className="mt-0.5 text-sm font-semibold text-foreground">{episode.name}</p>
                                       <p className="mt-0.5 text-xs text-muted-foreground">{episode.air_date ? `${new Date(episode.air_date).toLocaleDateString(language)}${airTime ? ` · ${airTime}` : ""}` : t("details.toBeAnnounced", "To be announced")}{effectiveRuntime ? ` · ${effectiveRuntime} ${t("details.minutes")}` : ""}</p>
                                     </div>
                                     <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200" />

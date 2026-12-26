@@ -7,8 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Reconcile the dependency security updates from `main` and add a GitHub Actions schedule for Cloudflare Pages followed-title updates. Production and Actions must share `CRON_SECRET`.
+- Point the public readiness probe at the Cloudflare Pages production URL by default, retaining the environment override and health checks.
+- Restore all eligible unfinished shows to the Continue Watching rail and retain lazy episode enrichment for later cards. Add regression coverage for the rail and ranking limit.
+
+### Design remediation
+- Rework home, discovery and tracking layouts around compact headers and primary actions.
+- Add Library navigation, responsive menu improvements, policy contents links, and clearer loading and retry states.
+- Group tracked-show progress and notifications, and add browser and theme contrast regression coverage.
+
+### Audit remediation
+- Preserve guest and account library data, remove persistent account caches, and stage Quick Start changes until completion.
+- Repair Pages health routing, metadata authentication, sitemap recovery and request protection.
+- Improve search filters and people results, Discover accessibility and localization, annual estimates and canonical URLs.
+- Update dependencies and bundle checks. Track production verification in `CINETREKKER_AUDIT_TODO.md`.
+
 ### Changed
 - Add Android App Links association metadata at `public/.well-known/assetlinks.json` for `com.cinetrekker.android`, using the signer verified against the published v1.1.8 APK.
+- **Navigation Phase 2 — Guest Sign In & Tracked Shows (`src/components/UnifiedNav.tsx`, `src/navigation/routes.ts`, `src/pages/Following.tsx`, `src/locales/*.json`)**:
+  - **R08:** Replaced the icon-only guest top-bar `/login` link with a visibly labeled ghost button (`<User />` + `"Sign In"`, `whitespace-nowrap shrink-0`) at `>= 768px` (`md:flex`), keeping mobile sheet behavior intact.
+  - **R13:** Renamed `"Following"` navigation terminology to `"Tracked Shows"` in `src/navigation/routes.ts`, the `/following` page `<h1>` fallback in `src/pages/Following.tsx`, and all 6 locale files (`en`, `fr`, `de`, `es`, `tr`, `ar`).
+  - Merged via PR #84 (squash commit `06cba3564060d798adba5c9f68c51b610b98e6e3`). Pre-merge Release Quality Gate CI and Vercel Preview passed; live browser screenshot/RTL/authenticated `/following` visual checks remain unverified due to browser automation quota exhaustion (HTTP 429).
 
 ### Security
 - **AI recommendation endpoint (`api/recommend.js`)**: Require authenticated requests (`401` on missing/invalid Bearer token), enforce per-user and IP rate limits, validate language parameters, and enforce a 10-second OpenAI request timeout (`504` on abort).

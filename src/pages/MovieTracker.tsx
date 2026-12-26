@@ -119,7 +119,7 @@ export default function MovieTracker() {
       />
 
       <main className="page-container pb-24 pt-20 md:pb-14">
-        <section className="relative overflow-hidden rounded-[1.25rem] border border-border/80 bg-card px-6 py-10 shadow-[var(--shadow-card)] sm:px-8 lg:px-12 lg:py-14">
+        <section className="relative overflow-hidden rounded-[1.25rem] border border-border/80 bg-card px-6 py-7 shadow-[var(--shadow-card)] sm:px-8 lg:px-12 lg:py-9">
           <div
             className="pointer-events-none absolute inset-0 opacity-70"
             aria-hidden="true"
@@ -131,7 +131,7 @@ export default function MovieTracker() {
           <div className="relative grid items-end gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
             <div>
               <p className="ct-kicker text-xs font-bold uppercase">Free movie &amp; TV show tracker</p>
-              <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-[-0.045em] text-foreground sm:text-5xl lg:text-6xl">
+              <h1 className="mt-2 max-w-3xl text-3xl font-bold tracking-[-0.035em] text-foreground sm:text-4xl lg:text-5xl">
                 Remember every great watch. Know what to play next.
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">

@@ -40,7 +40,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCollections, useCollectionItems, useCreateCollection, useDeleteCollection, useAddToCollection, useUpdateCollection, type Collection } from "@/hooks/useCollections";
 import { enrichMediaItems } from "@/lib/mediaEnrichment";
-import { searchMulti } from "@/services/tmdb";
+import { searchMulti, getImageUrl } from "@/services/tmdb";
+import { useInView } from "@/hooks/useInView";
 import type { Media } from "@/types/media";
 import { cn } from "@/lib/utils";
 
@@ -136,6 +137,19 @@ function CollectionFormDialog({
 function CollectionCard({ collection }: { collection: Collection }) {
   const { t } = useTranslation();
   const deleteCollection = useDeleteCollection();
+  const { i18n } = useTranslation();
+  const [coverRef, coverInView] = useInView<HTMLSpanElement>({ rootMargin: "200px" });
+  const { data: coverItems = [] } = useCollectionItems(coverInView ? collection.id : undefined);
+  const cover = useQuery({
+    queryKey: ["collection-cover", collection.id, coverItems.slice(0, 3).map(item => [item.media_type, item.media_id]), i18n.language],
+    enabled: coverInView && coverItems.length > 0,
+    staleTime: 1000 * 60 * 30,
+    queryFn: () => enrichMediaItems(coverItems.slice(0, 3), {
+      language: i18n.language,
+      getReference: item => ({ mediaId: item.media_id, mediaType: item.media_type }),
+      logScope: "collection-cover",
+    }),
+  });
   const itemCount = typeof collection.itemCount === "number" ? collection.itemCount : (Array.isArray(collection.items) ? collection.items.length : 0);
 
   return (
@@ -143,8 +157,12 @@ function CollectionCard({ collection }: { collection: Collection }) {
       <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-primary/10 blur-3xl" />
       <div className="relative flex items-start justify-between gap-3">
         <Link to={`/collections/${collection.id}`} className="min-w-0 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-            <FolderHeart className="h-5 w-5" aria-hidden="true" />
+          <span ref={coverRef} className="mb-4 flex h-20 w-28 overflow-hidden rounded-lg bg-primary/10 text-primary" aria-hidden="true">
+            {cover.data?.some(item => item.poster_path) ? cover.data.slice(0, 3).map((item, index) => (
+              <span key={index} className="min-w-0 flex-1">
+                {item.poster_path && <img src={getImageUrl(item.poster_path, "w92") || ""} alt="" loading="lazy" className="h-full w-full object-cover" />}
+              </span>
+            )) : <span className="flex items-end p-3"><FolderHeart className="h-6 w-6" /></span>}
           </span>
           <h2 className="line-clamp-2 text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
             {collection.name}
@@ -325,7 +343,7 @@ function CollectionDetail() {
           <ArrowLeft className="h-4 w-4" />
           {t("collections.backToCollections", "Back to collections")}
         </button>
-        <div className="relative overflow-hidden rounded-[2rem] border border-primary/20 bg-[radial-gradient(circle_at_top_right,hsla(var(--primary)/0.2),transparent_45%),linear-gradient(135deg,hsla(var(--card)/0.98),hsla(var(--background)/0.94))] p-6 md:p-8">
+        <div className="border-b border-border/60 pb-5">
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary"><FolderHeart className="h-6 w-6" /></span>
@@ -352,7 +370,7 @@ function CollectionDetail() {
             <MediaGrid items={mediaItems} isLoading={itemsLoading || mediaQuery.isLoading} columns="normal" />
           </section>
 
-          <aside className="rounded-3xl border border-border/60 bg-card/60 p-5 lg:sticky lg:top-24">
+          <aside className="border-t border-border/60 pt-4 lg:sticky lg:top-24">
             <div className="flex items-center gap-2 text-sm font-bold text-foreground"><BookmarkPlus className="h-4 w-4 text-primary" />{t("collections.addTitles", "Add titles")}</div>
             <p className="mt-2 text-xs leading-5 text-muted-foreground">{t("collections.addTitlesBody", "Search any movie or show and give it a place in this list.")}</p>
             <div className="relative mt-4">

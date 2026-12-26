@@ -10,9 +10,9 @@ type GuestStorageKey = typeof GUEST_WATCHLIST_KEY | typeof GUEST_WATCHED_KEY;
 type MediaType = "movie" | "tv";
 
 function canUseStorage() {
-  return (
-    typeof window !== "undefined" && typeof window.localStorage !== "undefined"
-  );
+  try {
+    return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  } catch { return false; }
 }
 
 function dedupeItems(items: UserMediaItem[]) {
@@ -23,7 +23,7 @@ function dedupeItems(items: UserMediaItem[]) {
   return Array.from(unique.values());
 }
 
-function readItems(storageKey: GuestStorageKey): UserMediaItem[] {
+function readItems(storageKey: GuestStorageKey, strict = false): UserMediaItem[] {
   if (!canUseStorage()) {
     return [];
   }
@@ -35,9 +35,11 @@ function readItems(storageKey: GuestStorageKey): UserMediaItem[] {
     }
 
     const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) && strict) throw new Error("Invalid local library.");
     return Array.isArray(parsed) ? dedupeItems(parsed as UserMediaItem[]) : [];
   } catch (error) {
     console.warn(`[GuestLists] Failed to read ${storageKey}`, error);
+    if (strict) throw new Error("Could not read your local library.", { cause: error });
     return [];
   }
 }
@@ -46,7 +48,8 @@ function writeItems(storageKey: GuestStorageKey, items: UserMediaItem[]) {
   const next = dedupeItems(items);
 
   if (!canUseStorage()) {
-    return next;
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("cinetrekker:guest-storage-error"));
+    throw new Error("Local storage is unavailable.");
   }
 
   try {
@@ -56,6 +59,8 @@ function writeItems(storageKey: GuestStorageKey, items: UserMediaItem[]) {
     );
   } catch (error) {
     console.warn(`[GuestLists] Failed to write ${storageKey}`, error);
+    window.dispatchEvent(new Event("cinetrekker:guest-storage-error"));
+    throw new Error("Could not save your local library.", { cause: error });
   }
 
   return next;
@@ -66,7 +71,7 @@ function removeItem(
   mediaId: number,
   mediaType: MediaType,
 ) {
-  const next = readItems(storageKey).filter(
+  const next = readItems(storageKey, true).filter(
     (item) => !(item.mediaId === mediaId && item.mediaType === mediaType),
   );
   return writeItems(storageKey, next);
@@ -141,6 +146,16 @@ export function clearGuestWatched() {
   return writeItems(GUEST_WATCHED_KEY, []);
 }
 
+// Remove only unchanged entries from the snapshot that was imported.
+export function removeImportedGuestItems(
+  kind: "watchlist" | "watched",
+  snapshot: UserMediaItem[],
+) {
+  const key = kind === "watchlist" ? GUEST_WATCHLIST_KEY : GUEST_WATCHED_KEY;
+  const imported = new Set(snapshot.map((item) => JSON.stringify(item)));
+  return writeItems(key, readItems(key, true).filter((item) => !imported.has(JSON.stringify(item))));
+}
+
 export function useGuestWatchlist() {
   const { items, refresh } = useGuestItems(GUEST_WATCHLIST_KEY);
 
@@ -148,7 +163,7 @@ export function useGuestWatchlist() {
     (mediaId: number, mediaType: MediaType) => {
       const now = new Date().toISOString();
       const next = writeItems(GUEST_WATCHLIST_KEY, [
-        ...readItems(GUEST_WATCHLIST_KEY).filter(
+        ...readItems(GUEST_WATCHLIST_KEY, true).filter(
           (item) => !(item.mediaId === mediaId && item.mediaType === mediaType),
         ),
         {
@@ -204,7 +219,7 @@ export function useGuestWatched() {
     ) => {
       const now = new Date().toISOString();
       const next = writeItems(GUEST_WATCHED_KEY, [
-        ...readItems(GUEST_WATCHED_KEY).filter(
+        ...readItems(GUEST_WATCHED_KEY, true).filter(
           (item) => !(item.mediaId === mediaId && item.mediaType === mediaType),
         ),
         {
@@ -234,6 +249,25 @@ export function useGuestWatched() {
     [refresh],
   );
 
+  const updateGuestWatched = useCallback(
+    (mediaId: number, mediaType: MediaType, updates: Partial<UserMediaItem>) => {
+      const { rating, note, status } = updates;
+      const next = readItems(GUEST_WATCHED_KEY, true).map((item) =>
+        item.mediaId === mediaId && item.mediaType === mediaType
+          ? {
+              ...item,
+              ...("rating" in updates ? { rating: typeof rating === "number" && Number.isInteger(rating) && rating >= 0 && rating <= 10 ? rating : undefined } : {}),
+              ...("note" in updates ? { note: note?.trim().slice(0, 5000) || undefined } : {}),
+              ...(status && ["watching", "completed", "dropped", "plan_to_watch"].includes(status) ? { status } : {}),
+            }
+          : item,
+      );
+      writeItems(GUEST_WATCHED_KEY, next);
+      refresh();
+    },
+    [refresh],
+  );
+
   const isGuestWatched = useCallback(
     (mediaId: number, mediaType: MediaType) => {
       return items.some(
@@ -247,6 +281,7 @@ export function useGuestWatched() {
     items,
     addToGuestWatched,
     removeFromGuestWatched,
+    updateGuestWatched,
     isGuestWatched,
     clearGuestWatched,
     refresh,

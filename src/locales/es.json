@@ -1,5 +1,7 @@
 {
   "common": {
+    "loadFailed": "No se pudo cargar la selección destacada.",
+    "contents": "Contenido",
     "appName": "CineTrekker",
     "loading": "Cargando...",
     "error": "Se produjo un error",
@@ -66,6 +68,7 @@
     "done": "Listo"
   },
   "nav": {
+    "library": "Biblioteca",
     "home": "Inicio",
     "search": "Buscar",
     "watchlist": "Mi lista",
@@ -133,9 +136,12 @@
     "insightsAwards": "Perspectivas y premios",
     "accountOnly": "tu cuenta",
     "accountOnlyDescription": "Inicia sesión para desbloquear tu lista de seguimiento, progreso, colecciones, recomendaciones y estadísticas de visualización.",
-    "preferences": "Preferencias"
+    "preferences": "Preferencias",
+    "people": "Personas"
   },
   "home": {
+    "spotlightEmpty": "No hay títulos destacados disponibles ahora.",
+    "spotlight": "Selección semanal",
     "trending": "Tendencias",
     "trendingToday": "Tendencias de hoy",
     "trendingWeek": "Tendencias de la semana",
@@ -538,7 +544,9 @@
     "searchRecentQuery": "Buscar {{query}}",
     "showFilters": "Mostrar filtros",
     "startJourney": "Tu viaje comienza aquí",
-    "timeout": "La búsqueda tomó demasiado tiempo. Por favor inténtalo de nuevo."
+    "timeout": "La búsqueda tomó demasiado tiempo. Por favor inténtalo de nuevo.",
+    "streamingRegionNote": "La disponibilidad se comprueba en Estados Unidos.",
+    "filterDataUnavailable": "No se pudieron comprobar algunos títulos con los filtros seleccionados."
   },
   "stats": {
     "signInToView": "Inicia sesión para ver tus estadísticas de visualización",
@@ -713,7 +721,8 @@
     "markUnwatchedTitle": "Marcar {{title}} como no visto",
     "markWatchedTitle": "Marcar {{title}} como visto",
     "removeFromWatchlistTitle": "Eliminar {{title}} de la lista de seguimiento",
-    "watchedAddedGuest": "Marcado como visto en este dispositivo. Inicie sesión más tarde para sincronizarlo con su cuenta."
+    "watchedAddedGuest": "Marcado como visto en este dispositivo. Inicie sesión más tarde para sincronizarlo con su cuenta.",
+    "guestImportPending": "Algunas entradas locales permanecen en este dispositivo. Se conservaron las entradas de la cuenta."
   },
   "watchlist": {
     "title": "Mi lista",
@@ -1342,7 +1351,8 @@
       "activity": "Actividad",
       "topRated": "Mejor valorados"
     },
-    "discoverTitles": "Descubre títulos"
+    "discoverTitles": "Descubre títulos",
+    "runtimeCoverage": "Estimación a partir de las duraciones disponibles de películas y episodios registrados."
   },
   "calendar": {
     "unknownTitle": "Titulo desconocido",
@@ -1576,6 +1586,7 @@
     "yearBucket": "Año cubo"
   },
   "following": {
+    "episodeProgress": "{{watched}} de {{total}} episodios vistos",
     "followedShows": "estás rastreando",
     "seoTitle": "Siguiendo - CineTrekker",
     "seoDescription": "Títulos que estás siguiendo actualmente",
@@ -2066,9 +2077,47 @@
     "topRated": "Mejor valorados"
   },
   "discover": {
+    "spotlightEmpty": "No hay títulos destacados disponibles ahora.",
     "preparingPicks": "Preparando más selecciones frescas…",
     "seoDescription": "Descubra películas de moda, selecciones listas para transmitir y títulos aclamados en CineTrekker.",
-    "seoTitle": "Descubra películas y TV | CineTrekker"
+    "seoTitle": "Descubra películas y TV | CineTrekker",
+    "todaySpotlight": "Destacado de hoy",
+    "weekSpotlight": "Destacado de la semana",
+    "newSpotlight": "Novedades destacadas",
+    "exploreAll": "Explorar todo",
+    "goToSlide": "Ir a la diapositiva {{number}}",
+    "curated": "Selección editorial",
+    "heading": "Descubrir",
+    "today": "Hoy",
+    "week": "Semana",
+    "forYou": "Para ti",
+    "new": "Nuevo",
+    "browse": "Explorar",
+    "startCategory": "Empieza por una categoría",
+    "moodPicks": "Selecciones por estado de ánimo",
+    "moodQuestion": "¿Cómo te sientes?",
+    "moodDescription": "Encuentra algo que encaje con tu estado de ánimo",
+    "showingMood": "Selecciones de {{mood}}",
+    "allResults": "Ver todos los resultados",
+    "tasteEngine": "Recomendaciones a medida",
+    "personalized": "Según tus gustos",
+    "personalizedDescription": "Explora recomendaciones según tu lista, puntuaciones e historial con filtros de duración, ánimo y servicios.",
+    "launchRecs": "Ver recomendaciones",
+    "trendingToday": "Tendencias de hoy",
+    "trendingWeek": "Tendencias de la semana",
+    "nowPlaying": "En cartelera",
+    "comingSoon": "Próximamente",
+    "airingToday": "En televisión hoy",
+    "currentlyAiring": "Series en emisión",
+    "topMovies": "Películas mejor valoradas",
+    "topTV": "Series mejor valoradas",
+    "popularMovies": "Películas populares",
+    "popularTV": "Series populares",
+    "featuredTitle": "Título destacado",
+    "views": "Vistas de descubrimiento",
+    "controls": "Controles de descubrimiento",
+    "categories": "Categorías de descubrimiento",
+    "providers": "Ver por servicio"
   },
   "emptyState": {
     "nothingHereYet": "Nada aquí todavía"
@@ -2111,6 +2160,7 @@
     "sep": "Sep"
   },
   "quests": {
+    "endsOn": "Termina el {{date}}",
     "complete": "Completo",
     "eyebrow": "Misiones mensuales",
     "keepGoing": "Sigue adelante",
@@ -2253,5 +2303,27 @@
     "exclusionsCopy": "El contrato excluye nombres e identificadores de títulos, texto de búsqueda, valoraciones, mensajes de texto libre, direcciones de correo, identificadores de usuario y detalles de perfil. Los informes de incidentes operativos también aceptan solo categorías generales permitidas.",
     "reviewCookies": "Revisar opciones de cookies",
     "backToTrust": "Volver al Centro de confianza"
+  },
+  "discoverMood": {
+    "Funny": "Divertido",
+    "Scary": "Terrorífico",
+    "Mind-bending": "Intrigante",
+    "Romantic": "Romántico",
+    "Action": "Acción",
+    "Emotional": "Emotivo",
+    "Family": "Familiar",
+    "Mystery": "Misterio",
+    "Drama": "Drama",
+    "Sci-Fi": "Ciencia ficción"
+  },
+  "discoverCategory": {
+    "Trending": "Tendencias",
+    "Movies": "Películas",
+    "TV Shows": "Series",
+    "Top Rated": "Mejor valorados",
+    "New Releases": "Estrenos",
+    "Genres": "Géneros",
+    "By Decade": "Por década",
+    "Award Winners": "Premiados"
   }
 }

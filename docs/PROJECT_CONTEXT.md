@@ -1,7 +1,7 @@
 # CineTrekker Project Context & System Map
 
 > **Canonical Current-State Specification**  
-> *Last Updated: 2026-12-14*
+> *Last Updated: 2026-12-25*
 > This file describes the actual operational state, architecture, database schemas, business rules, design tokens, security boundaries, and navigation map for CineTrekker.
 
 ---
@@ -135,7 +135,7 @@ cinetrekker/
 | `/profile` | `Profile` | **Protected** | Authenticated user profile, statistics summary, favorite genres/titles, taste radar. |
 | `/user/:userId`| `UserProfile` | Public | View public community member profiles via sanitized RPC. Honors user `is_public` setting. |
 | `/people` | `People` | Public | Community member directory and user search (filtered to public profiles). |
-| `/following` | `Following` | **Protected** | Management view of followed movies and TV shows with alert controls. |
+| `/following` | `Following` | **Protected** | Management view of tracked movies and TV shows (UI label: **"Tracked Shows"**) with alert controls and filter/search. Navigation label updated from "Following" to "Tracked Shows" in all 6 locales. |
 | `/notifications`| `Notifications`| Public/Auth | Notification center for episode air-dates, release reminders, and announcements. |
 | `/recommendations`| `Recommendations`| **Protected**| Custom recommendation rails derived from high-rated watched titles. |
 | `/stats` | `EnhancedStats` | **Protected** | Detailed analytics on watched hours, format breakdowns, genre distribution. |
@@ -222,6 +222,15 @@ cinetrekker/
 
 ## 7. Design System & Tokens
 
+The public readiness probe defaults to `https://cinetrekker.pages.dev` and supports `CINETREKKER_PUBLIC_URL` for other environments. A missing `CRON_SECRET` degrades the health endpoint and requires production configuration review.
+
+The `followed-updates.yml` GitHub Actions workflow invokes the protected Cloudflare Pages update endpoint daily. Its `CRON_SECRET` must match the Pages production secret. The workflow runs on the default branch after merge.
+
+Continue Watching displays all eligible unfinished shows in its horizontally scrollable rail. Ranking preserves the full candidate list, with season details enriched as cards enter view beyond the initial batch.
+
+The design remediation checklist in [DESIGN_REMEDIATION_TODO.md](../DESIGN_REMEDIATION_TODO.md) records the December 2026 layout changes. Library links connect Watchlist and Watched, tracked shows display available episode progress, and policy pages provide in-page contents links. The desktop menu is anchored below the header and the mobile calendar defaults to Agenda. Theme contrast checks run with the unit suite.
+
+
 Defined in `tailwind.config.ts` and `src/index.css`:
 - **Color Variables (HSL)**:
   - `--background`: Cinematic dark base (`222 47% 7%`), light (`0 0% 100%`)
@@ -279,6 +288,32 @@ Defined in `tailwind.config.ts` and `src/index.css`:
 
 ---
 
-## 10. Android App Links Association
+## 10. Navigation Improvement History
+
+### Phase 2 — R08 + R13 (Merged 2026-11-26, PR #84, commit `06cba3564060d798adba5c9f68c51b610b98e6e3`)
+
+**R08 — Guest top-bar Sign In button:**
+- Replaced icon-only guest top-bar element with a labeled ghost `Button` (`<User /> + "Sign In"` text).
+- Applied `whitespace-nowrap shrink-0` to prevent clipping at responsive boundaries.
+- Visible at ≥ 768px (`md:flex`); mobile sheet retains its own labeled Sign In CTA (`min-h-[44px]`).
+- Modified: `src/components/UnifiedNav.tsx`.
+- Playwright test: `tests/navigation-menu.spec.ts` (768×1024 and 1280×800 viewports).
+
+**R13 — "Following" renamed to "Tracked Shows":**
+- Navigation label, page H1 fallback, and all 6 locale files updated.
+- Modified: `src/navigation/routes.ts`, `src/pages/Following.tsx`, `src/locales/{en,fr,de,es,tr,ar}.json`.
+- Locale values: en=`Tracked Shows`, fr=`Séries suivies`, de=`Verfolgte Serien`, es=`Series seguidas`, tr=`Takip Edilen Diziler`, ar=`المسلسلات المتابَعة`.
+
+**CI results:** Release Quality Gate — SUCCESS. Vercel Preview — SUCCESS (Ready).  
+**Known non-blocking issues:** `h-9.5` non-standard Tailwind token (falls back to `h-10`); SEO title key `following.seoTitle` not updated (out of R13 scope).  
+**Visual verification:** Source and Playwright CI verified; live browser screenshots and Arabic RTL live rendering not verified (browser quota exhausted at verification time).
+
+---
+
+## 11. Android App Links Association
 
 The site serves Android App Links association metadata at `public/.well-known/assetlinks.json` for `com.cinetrekker.android`. Keep its SHA-256 fingerprint aligned with the APK signing certificate used for direct releases. If Play App Signing is enabled, include its app-signing certificate fingerprint too and verify the association after deployment.
+
+## Full audit remediation
+
+The local remediation branch addresses the 29 findings in [the audit checklist](../CINETREKKER_AUDIT_TODO.md). Production checks for metadata, sitemap, health and feedback remain pending. Release configuration and verification are documented in [audit remediation](audit-remediation.md).

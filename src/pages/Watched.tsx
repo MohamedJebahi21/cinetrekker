@@ -1,3 +1,4 @@
+import { LibraryTabs } from "@/components/LibraryTabs";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Star, X, CheckSquare, Bookmark, Trash2 } from "lucide-react";
@@ -82,8 +83,8 @@ export default function Watched() {
     const map = new Map<string, typeof filteredMedia>();
 
     filteredMedia.forEach((item) => {
-      const bucket =
-        (item.release_date || item.first_air_date || "").slice(0, 4) || "Unknown";
+      const rawDate = item.watchedAt || item.addedAt;
+      const bucket = rawDate && !Number.isNaN(Date.parse(rawDate)) ? rawDate.slice(0, 10) : "unknown";
       const current = map.get(bucket) || [];
       current.push(item);
       map.set(bucket, current);
@@ -161,11 +162,12 @@ export default function Watched() {
           "watchedPage.seoDescription",
           "Movies and TV shows you have watched with ratings and notes",
         )}
-        canonical="https://cinetrekker.vercel.app/watched"
+        canonical="https://cinetrekker.pages.dev/watched"
       />
 
       <div className={cn("ct-page-shell", !isLoading && filteredMedia.length === 0 ? "min-h-0 md:min-h-screen" : "min-h-screen")}>
         <div className="page-container pt-20 pb-24 md:pb-10">
+          <LibraryTabs />
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="ct-kicker mb-2">
@@ -365,7 +367,7 @@ export default function Watched() {
             <div className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 { label: t("watched.title", "Watched"), value: stats.total },
-                { label: t("actions.rateTitle", "Rated"), value: stats.rated },
+                { label: t("watchedPage.ratedLabel", "Rated"), value: stats.rated },
                 { label: t("common.movie", "Movies"), value: stats.movies },
                 { label: t("common.tvShow", "TV Shows"), value: stats.tv },
               ].map((stat) => (
@@ -414,126 +416,43 @@ export default function Watched() {
                 <section key={yearBucket} className="space-y-4">
                   <div className="flex items-end justify-between">
                     <div>
-                      <p className="ct-kicker mb-1">
-                        {t("watchedPage.yearBucket", "Year Bucket")}
-                      </p>
                       <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-                        {yearBucket}
+                        {yearBucket === "unknown" ? t("common.unknown", "Unknown") : new Date(yearBucket + "T12:00:00").toLocaleDateString(language, { dateStyle: "medium" })}
                       </h2>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {t("watchedPage.titlesCount", "{{count}} titles", {
-                        count: items.length,
-                      })}
+                      {items.length === 1
+                        ? t("watchedPage.titleCountOne", "1 title")
+                        : t("watchedPage.titlesCount", "{{count}} titles", {
+                            count: items.length,
+                          })}
                     </p>
                   </div>
 
-                  <div className="media-grid">
+                  <div className="divide-y divide-border/60 rounded-xl border border-border/60">
                     {items.map((media) => {
                       const title = getMediaTitle(media);
-                      const posterUrl = getImageUrl(media.poster_path, "w342");
-                      const year = (
-                        media.release_date || media.first_air_date
-                      )?.slice(0, 4);
-
                       const mType = getSafeType(media);
                       const isSelected = selectedKeys.has(`${mType}-${media.id}`);
-
+                      const posterUrl = getImageUrl(media.poster_path, "w92");
+                      const year = (media.release_date || media.first_air_date)?.slice(0, 4);
                       return (
-                        <div
-                          key={`${mType}-${media.id}`}
-                          onClick={() => {
-                            if (selectionMode) {
-                              toggleSelect(media.id, mType);
-                            }
-                          }}
-                          className={cn(
-                            "group relative block overflow-hidden rounded-2xl transition-all duration-300",
-                            selectionMode ? "cursor-pointer" : "hover:-translate-y-1",
-                            isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background"
-                          )}
-                        >
+                        <div key={`${mType}-${media.id}`} className="flex items-center gap-3 px-3 py-2">
                           {selectionMode && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleSelect(media.id, mType);
-                              }}
-                              className={cn(
-                                "absolute top-3 left-3 z-30 flex h-6 w-6 items-center justify-center rounded-md border shadow-md transition-colors",
-                                isSelected
-                                  ? "border-primary bg-primary text-primary-foreground"
-                                  : "border-white/40 bg-black/60 text-transparent hover:border-white"
-                              )}
+                            <button type="button" aria-pressed={isSelected}
                               aria-label={isSelected ? t("common.deselect", "Deselect") : t("common.select", "Select")}
-                            >
+                              onClick={() => toggleSelect(media.id, mType)}
+                              className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border", isSelected && "bg-primary text-primary-foreground")}>
                               <Check className="h-4 w-4" />
                             </button>
                           )}
-                          <Link
-                            to={selectionMode ? "#" : `/${mType}/${media.id}`}
-                            onClick={(e) => {
-                              if (selectionMode) {
-                                e.preventDefault();
-                              }
-                            }}
-                            className="block"
-                          >
-                          {posterUrl ? (
-                            <Image
-                              src={posterUrl}
-                              srcSet={`${getImageUrl(media.poster_path, "w185")} 185w, ${getImageUrl(media.poster_path, "w342")} 342w, ${getImageUrl(media.poster_path, "w500")} 500w`}
-                              sizes="(max-width: 639px) calc(50vw - 16px), (max-width: 1023px) calc(33vw - 24px), 220px"
-                              alt={title}
-                              width={342}
-                              height={513}
-                              className="w-full aspect-[2/3] object-cover transition-transform duration-500 group-hover:scale-105"
-                              loading="lazy"
-                              showSkeleton
-                            />
-                          ) : (
-                            <div className="flex aspect-[2/3] items-center justify-center rounded-2xl bg-muted">
-                              <Star className="h-12 w-12 text-muted-foreground/50" />
-                            </div>
-                          )}
-
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-
-                          <div className="absolute bottom-0 left-0 right-0 p-4 text-white opacity-0 transition-all duration-300 group-hover:opacity-100">
-                            <h3 className="mb-1 line-clamp-2 text-base font-semibold">
-                              <bdi dir="auto">{title}</bdi>
-                            </h3>
-                            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-white/78">
-                              <Badge
-                                variant="secondary"
-                                className="border-0 bg-white/10 text-white"
-                              >
-                                {getEnrichedMediaType(media) === "movie"
-                                  ? t("common.movie", "Movie")
-                                  : t("common.tvShow", "TV Show")}
-                              </Badge>
-                              {year ? <span>{year}</span> : null}
-                              {typeof media.userRating === "number" ? (
-                                <Badge className="border-amber-500/20 bg-amber-500/15 text-amber-200">
-                                  ★ {media.userRating}/10
-                                </Badge>
-                              ) : null}
-                            </div>
-
-                            {media.userStatus ? (
-                              <div
-                                className={cn(
-                                  "text-sm font-medium capitalize",
-                                  media.userStatus === "completed"
-                                    ? "text-emerald-300"
-                                    : "text-white/85",
-                                )}
-                              >
-                                {media.userStatus.replace(/_/g, " ")}
-                              </div>
-                            ) : null}
-                          </div>
+                          <Link to={`/${mType}/${media.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                            {posterUrl && <img src={posterUrl} alt="" loading="lazy" className="h-16 w-11 shrink-0 rounded-md object-cover" />}
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-semibold text-foreground">{title}</span>
+                              <span className="text-sm text-muted-foreground">{mType === "movie" ? t("common.movie", "Movie") : t("common.tvShow", "TV Show")}{year && ` · ${year}`}</span>
+                            </span>
+                            {typeof media.userRating === "number" && <span className="text-sm font-semibold text-muted-foreground">★ {media.userRating}/10</span>}
                           </Link>
                         </div>
                       );

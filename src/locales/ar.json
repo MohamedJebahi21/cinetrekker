@@ -1,5 +1,7 @@
 {
   "common": {
+    "loadFailed": "تعذر تحميل المحتوى المميز.",
+    "contents": "المحتويات",
     "appName": "CineTrekker",
     "loading": "جارٍ التحميل...",
     "error": "حدث خطأ",
@@ -66,6 +68,7 @@
     "done": "تم"
   },
   "nav": {
+    "library": "المكتبة",
     "home": "الرئيسية",
     "search": "بحث",
     "watchlist": "قائمة المشاهدة",
@@ -133,9 +136,12 @@
     "insightsAwards": "رؤى وجوائز",
     "accountOnly": "حسابك",
     "accountOnlyDescription": "قم بتسجيل الدخول لفتح قائمة المراقبة والتقدم والمجموعات والتوصيات وإحصائيات العرض.",
-    "preferences": "التفضيلات"
+    "preferences": "التفضيلات",
+    "people": "الأشخاص"
   },
   "home": {
+    "spotlightEmpty": "لا توجد عناوين مميزة متاحة الآن.",
+    "spotlight": "مختارات الأسبوع",
     "trending": "الرائج",
     "trendingToday": "الرائج اليوم",
     "trendingWeek": "الرائج هذا الأسبوع",
@@ -539,7 +545,9 @@
     "searchRecentQuery": "ابحث عن {{query}}",
     "showFilters": "إظهار عوامل التصفية",
     "startJourney": "رحلتك تبدأ هنا",
-    "timeout": "استغرق البحث وقتا طويلا. يرجى المحاولة مرة أخرى."
+    "timeout": "استغرق البحث وقتا طويلا. يرجى المحاولة مرة أخرى.",
+    "streamingRegionNote": "يتم التحقق من توفر البث في الولايات المتحدة.",
+    "filterDataUnavailable": "تعذر التحقق من بعض العناوين وفق الفلاتر المحددة."
   },
   "stats": {
     "signInToView": "سجّل الدخول لعرض إحصائيات المشاهدة",
@@ -714,7 +722,8 @@
     "markUnwatchedTitle": "ضع علامة على {{title}} على أنها لم تتم مشاهدتها",
     "markWatchedTitle": "اجعل {{title}} كما شاهدت",
     "removeFromWatchlistTitle": "قم بإزالة {{title}} من قائمة المراقبة",
-    "watchedAddedGuest": "تم وضع علامة \"كما تمت مشاهدته\" على هذا الجهاز. قم بتسجيل الدخول لاحقًا لمزامنته مع حسابك."
+    "watchedAddedGuest": "تم وضع علامة \"كما تمت مشاهدته\" على هذا الجهاز. قم بتسجيل الدخول لاحقًا لمزامنته مع حسابك.",
+    "guestImportPending": "بقيت بعض الإدخالات المحلية على هذا الجهاز. تم الاحتفاظ بإدخالات الحساب الحالية."
   },
   "watchlist": {
     "title": "قائمة المشاهدة",
@@ -777,6 +786,7 @@
     "watchMoreDesc": "سيتم فتح عدد قليل من العناوين وتوصياتك."
   },
   "following": {
+    "episodeProgress": "تمت مشاهدة {{watched}} من {{total}} حلقة",
     "seoTitle": "المتابعة - CineTrekker",
     "seoDescription": "العناوين التي تتابعها حاليًا",
     "followedCount": "تتابع {{count}} عنوانًا",
@@ -1415,7 +1425,8 @@
       "activity": "النشاط",
       "topRated": "الاعلى تقييما"
     },
-    "discoverTitles": "اكتشف العناوين"
+    "discoverTitles": "اكتشف العناوين",
+    "runtimeCoverage": "تقدير من مدد الأفلام والحلقات المسجلة المتاحة."
   },
   "calendar": {
     "title": "تقويم الإصدارات",
@@ -2075,9 +2086,47 @@
     "topRated": "أعلى تصنيف"
   },
   "discover": {
+    "spotlightEmpty": "لا توجد عناوين مميزة متاحة الآن.",
     "preparingPicks": "جارٍ تحضير المزيد من الاختيارات الطازجة…",
     "seoDescription": "اكتشف الأفلام الرائجة والاختيارات الجاهزة للبث المباشر والعناوين المشهورة في CineTrekker.",
-    "seoTitle": "اكتشف الأفلام والتلفزيون | CineTrekker"
+    "seoTitle": "اكتشف الأفلام والتلفزيون | CineTrekker",
+    "todaySpotlight": "اختيارات اليوم",
+    "weekSpotlight": "اختيارات هذا الأسبوع",
+    "newSpotlight": "أبرز الإصدارات الجديدة",
+    "exploreAll": "استكشف الكل",
+    "goToSlide": "انتقل إلى الشريحة {{number}}",
+    "curated": "اختيارات منتقاة",
+    "heading": "اكتشف",
+    "today": "اليوم",
+    "week": "الأسبوع",
+    "forYou": "لك",
+    "new": "جديد",
+    "browse": "تصفح",
+    "startCategory": "ابدأ بفئة",
+    "moodPicks": "اختيارات حسب المزاج",
+    "moodQuestion": "ما هو مزاجك؟",
+    "moodDescription": "اعثر على شيء يناسب شعورك الآن",
+    "showingMood": "اختيارات {{mood}}",
+    "allResults": "عرض كل النتائج",
+    "tasteEngine": "توصيات حسب ذوقك",
+    "personalized": "مخصص حسب ذوقك",
+    "personalizedDescription": "استكشف توصيات بناءً على قائمتك وتقييماتك وسجل المشاهدة مع فلاتر المدة والمزاج وخدمات البث.",
+    "launchRecs": "عرض التوصيات",
+    "trendingToday": "الرائج اليوم",
+    "trendingWeek": "الرائج هذا الأسبوع",
+    "nowPlaying": "يعرض في دور السينما",
+    "comingSoon": "قريباً",
+    "airingToday": "يعرض على التلفاز اليوم",
+    "currentlyAiring": "المسلسلات المعروضة حالياً",
+    "topMovies": "الأفلام الأعلى تقييماً",
+    "topTV": "المسلسلات الأعلى تقييماً",
+    "popularMovies": "الأفلام الرائجة",
+    "popularTV": "المسلسلات الرائجة",
+    "featuredTitle": "العنوان المميز",
+    "views": "طرق الاكتشاف",
+    "controls": "أدوات الاكتشاف",
+    "categories": "فئات الاكتشاف",
+    "providers": "المشاهدة حسب الخدمة"
   },
   "emptyState": {
     "nothingHereYet": "لا شيء هنا بعد"
@@ -2120,6 +2169,7 @@
     "sep": "سبتمبر"
   },
   "quests": {
+    "endsOn": "ينتهي في {{date}}",
     "complete": "مكتمل",
     "eyebrow": "المهام الشهرية",
     "keepGoing": "يستمر في التقدم",
@@ -2262,5 +2312,27 @@
     "exclusionsCopy": "يستبعد العقد أسماء العناوين ومعرفاتها ونص البحث والتقييمات والرسائل الحرة وعناوين البريد الإلكتروني ومعرفات المستخدمين وتفاصيل الملف الشخصي. كما يقبل الإبلاغ التشغيلي عن الحوادث فئات عامة مسموحة فقط.",
     "reviewCookies": "مراجعة خيارات ملفات تعريف الارتباط",
     "backToTrust": "العودة إلى مركز الثقة"
+  },
+  "discoverMood": {
+    "Funny": "مضحك",
+    "Scary": "مخيف",
+    "Mind-bending": "مثير للتفكير",
+    "Romantic": "رومانسي",
+    "Action": "أكشن",
+    "Emotional": "مؤثر",
+    "Family": "عائلي",
+    "Mystery": "غموض",
+    "Drama": "دراما",
+    "Sci-Fi": "خيال علمي"
+  },
+  "discoverCategory": {
+    "Trending": "الرائج",
+    "Movies": "أفلام",
+    "TV Shows": "مسلسلات",
+    "Top Rated": "الأعلى تقييماً",
+    "New Releases": "إصدارات جديدة",
+    "Genres": "الأنواع",
+    "By Decade": "حسب العقد",
+    "Award Winners": "الفائزون بالجوائز"
   }
 }

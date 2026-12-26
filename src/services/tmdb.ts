@@ -508,6 +508,14 @@ export const getPopularPeople = async (
   return fetchTMDB(`/person/popular`, language, { page: page.toString() });
 };
 
+export const getMediaFilterDetails = async (
+  type: "movie" | "tv",
+  id: number,
+  language = "en",
+): Promise<MediaDetails> => fetchTMDB(`/${type}/${id}`, language, {
+  append_to_response: "watch/providers",
+});
+
 export const getMovieDetails = async (
   id: number,
   language: string = "en",

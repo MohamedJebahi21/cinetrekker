@@ -28,6 +28,19 @@ Before working on CineTrekker, you must read and follow the canonical repository
   - `npm run type-check`
 - Always update `docs/PROJECT_CONTEXT.md` and append an entry in `CHANGELOG.md` upon task completion.
 
+### Navigation — Current State (last updated 2026-11-26)
+- **Guest top-bar Sign In:** Labeled button (`<User icon> Sign In`) visible at ≥ 768px. Implemented in `src/components/UnifiedNav.tsx` (PR #84, R08).
+- **`/following` navigation label:** "Tracked Shows" in all 6 locales (en/fr/de/es/tr/ar). Implemented in `src/navigation/routes.ts`, `src/pages/Following.tsx`, `src/locales/*.json` (PR #84, R13).
+- **Navigation phase:** Phase 2 complete and merged. Phase 3 (R01 — UserProfileDropdown enrichment) not yet authorized.
+
 ## Android App Links Association
 - Keep `public/.well-known/assetlinks.json` aligned with the Android package and actual release-signing certificate.
 - Verify the deployed file and Android host association after website deployment. Add the Play App Signing fingerprint if applicable.
+
+## Audit remediation
+
+Track the 29 findings in `CINETREKKER_AUDIT_TODO.md`. Run `npm run test:audit` for bundled Pages adapter and privacy tests. Production verification and configuration are documented in `docs/audit-remediation.md`.
+
+## Design remediation
+
+See DESIGN_REMEDIATION_TODO.md for the design audit implementation and verification notes. Preserve the Library links, keyboard-accessible desktop menu, policy contents navigation and theme contrast checks when changing these surfaces. Build before running browser smoke tests because they serve the production preview.

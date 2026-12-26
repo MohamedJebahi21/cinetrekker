@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = 'https://cinetrekker.vercel.app';
+const DEFAULT_SITE_URL = 'https://cinetrekker.pages.dev';
 
 function normalizeSiteUrl(value?: string) {
   if (!value) return DEFAULT_SITE_URL;
