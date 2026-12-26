@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Restore all eligible unfinished shows to the Continue Watching rail and retain lazy episode enrichment for later cards. Add regression coverage for the rail and ranking limit.
+
 ### Design remediation
 - Rework home, discovery and tracking layouts around compact headers and primary actions.
 - Add Library navigation, responsive menu improvements, policy contents links, and clearer loading and retry states.

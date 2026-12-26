@@ -490,7 +490,7 @@ export function ContinueWatching() {
         ref={scrollContainerRef}
         className="hide-scrollbar -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-4 overscroll-x-contain [scrollbar-width:none]"
       >
-        {data.slice(0, 3).map((item) => (
+        {data.map((item) => (
           <ContinueWatchingCard
             key={item.showId}
             item={item}

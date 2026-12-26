@@ -160,7 +160,7 @@ export function useContinueWatchingViewModel(): {
   // 2. Rank visible candidates (pure, no TMDB). Completed-status rows are
   // deliberately excluded from the rail, but must still be reconciled below:
   // a completed row can become resumable when new released episodes arrive.
-  const ranked = useMemo(() => rankShows(progress, { limit: 50 }), [progress]);
+  const ranked = useMemo(() => rankShows(progress, { limit: progress.length }), [progress]);
   const reconciliationCandidates = useMemo(
     () => allProgress.filter((show) => show.watchedEpisodeCount > 0),
     [allProgress],

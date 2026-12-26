@@ -222,6 +222,8 @@ cinetrekker/
 
 ## 7. Design System & Tokens
 
+Continue Watching displays all eligible unfinished shows in its horizontally scrollable rail. Ranking preserves the full candidate list, with season details enriched as cards enter view beyond the initial batch.
+
 The design remediation checklist in [DESIGN_REMEDIATION_TODO.md](../DESIGN_REMEDIATION_TODO.md) records the December 2026 layout changes. Library links connect Watchlist and Watched, tracked shows display available episode progress, and policy pages provide in-page contents links. The desktop menu is anchored below the header and the mobile calendar defaults to Agenda. Theme contrast checks run with the unit suite.
 
 
