@@ -6,6 +6,8 @@ The issue checklist is in [CINETREKKER_AUDIT_TODO.md](../CINETREKKER_AUDIT_TODO.
 
 Set the server-side `TMDB_API_KEY` to a TMDB v3 key or v4 read token. The metadata pages, sitemap and catalog proxy support both. Configure `APP_BASE_URL` for the public origin.
 
+Cloudflare Pages does not run the `scheduled` handler in `worker.js`. The GitHub Actions **Followed title updates** workflow calls the protected endpoint daily at 03:00 UTC. Set the same strong `CRON_SECRET` in GitHub Actions secrets and the Cloudflare Pages production environment. Verify the workflow after merging it to `main`. If the Vercel deployment is reactivated, disable its duplicate cron before enabling both schedulers.
+
 Feedback requires a matching public and private CAPTCHA pair. For Turnstile use `VITE_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. The legacy `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is also supported. For reCAPTCHA use `VITE_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY`. Set the public site key in the server runtime as well as the build environment where applicable. Configure `RESEND_API_KEY`, `FEEDBACK_TO_EMAIL` and a verified `FEEDBACK_FROM_EMAIL` for delivery. Keep secrets in the hosting provider's secret store.
 
 Configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for shared rate limits. Health reports whether a distributed limiter is configured. Sensitive endpoints return 503 if the configured service fails. Without configuration, limits remain instance-local and the server logs a warning.

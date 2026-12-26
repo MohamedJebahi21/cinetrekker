@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Reconcile the dependency security updates from `main` and add a GitHub Actions schedule for Cloudflare Pages followed-title updates. Production and Actions must share `CRON_SECRET`.
 - Point the public readiness probe at the Cloudflare Pages production URL by default, retaining the environment override and health checks.
 - Restore all eligible unfinished shows to the Continue Watching rail and retain lazy episode enrichment for later cards. Add regression coverage for the rail and ranking limit.
 

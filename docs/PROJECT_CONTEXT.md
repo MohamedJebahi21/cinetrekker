@@ -224,6 +224,8 @@ cinetrekker/
 
 The public readiness probe defaults to `https://cinetrekker.pages.dev` and supports `CINETREKKER_PUBLIC_URL` for other environments. A missing `CRON_SECRET` degrades the health endpoint and requires production configuration review.
 
+The `followed-updates.yml` GitHub Actions workflow invokes the protected Cloudflare Pages update endpoint daily. Its `CRON_SECRET` must match the Pages production secret. The workflow runs on the default branch after merge.
+
 Continue Watching displays all eligible unfinished shows in its horizontally scrollable rail. Ranking preserves the full candidate list, with season details enriched as cards enter view beyond the initial batch.
 
 The design remediation checklist in [DESIGN_REMEDIATION_TODO.md](../DESIGN_REMEDIATION_TODO.md) records the December 2026 layout changes. Library links connect Watchlist and Watched, tracked shows display available episode progress, and policy pages provide in-page contents links. The desktop menu is anchored below the header and the mobile calendar defaults to Agenda. Theme contrast checks run with the unit suite.

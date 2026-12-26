@@ -61,3 +61,12 @@ test("the public readiness probe checks only safe read-only routes", () => {
   assert.doesNotMatch(probe, /supabase|service.role|authorization|insert|update|delete/i);
   assert.doesNotMatch(probe, /console\.log\(.*text/);
 });
+
+test("the Pages schedule calls the protected endpoint with the Actions secret", () => {
+  const workflow = read(".github/workflows/followed-updates.yml");
+  assert.match(workflow, /cron: '0 3 \* \* \*'/);
+  assert.match(workflow, /secrets\.CRON_SECRET/);
+  assert.match(workflow, /https:\/\/cinetrekker\.pages\.dev\/api\/jobs\/check-followed-updates/);
+  assert.match(workflow, /redirect: 'error'/);
+  assert.doesNotMatch(workflow, /echo.*CRON_SECRET/);
+});
