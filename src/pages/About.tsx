@@ -1,6 +1,6 @@
 ﻿import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
-import { Info, Sparkles, Database, ShieldCheck, Cpu } from "lucide-react";
+import { Info, Clapperboard, Database, ShieldCheck, Cpu } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FAQSection } from "@/components/FAQSection";
 import { InternalLinksSection } from "@/components/InternalLinksSection";
@@ -116,7 +116,7 @@ export default function About() {
         <Card className="ct-panel">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground">
-              <Sparkles className="h-5 w-5 text-primary" />
+              <Clapperboard className="h-5 w-5 text-primary" />
               {safeT(t, "about.whatYouCanDo", "What You Can Do")}
             </CardTitle>
           </CardHeader>
@@ -147,7 +147,7 @@ export default function About() {
             </p>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2">
-                <span className="mt-0.5 h-4 w-4 shrink-0 rounded-sm bg-primary/15 inline-flex items-center justify-center text-[10px] font-bold text-primary">T</span>
+                <span className="mt-0.5 h-4 w-4 shrink-0 rounded-sm bg-primary/15 inline-flex items-center justify-center text-xs font-bold text-primary">T</span>
                 <span>
                   <a
                     href="https://www.themoviedb.org/"
@@ -161,7 +161,7 @@ export default function About() {
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-0.5 h-4 w-4 shrink-0 rounded-sm bg-primary/15 inline-flex items-center justify-center text-[10px] font-bold text-primary">O</span>
+                <span className="mt-0.5 h-4 w-4 shrink-0 rounded-sm bg-primary/15 inline-flex items-center justify-center text-xs font-bold text-primary">O</span>
                 <span>
                   <a
                     href="https://www.omdbapi.com/"
@@ -175,7 +175,7 @@ export default function About() {
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-0.5 h-4 w-4 shrink-0 rounded-sm bg-primary/15 inline-flex items-center justify-center text-[10px] font-bold text-primary">V</span>
+                <span className="mt-0.5 h-4 w-4 shrink-0 rounded-sm bg-primary/15 inline-flex items-center justify-center text-xs font-bold text-primary">V</span>
                 <span>
                   <a
                     href="https://www.tvmaze.com/"

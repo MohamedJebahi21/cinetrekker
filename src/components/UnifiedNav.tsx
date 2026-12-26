@@ -288,7 +288,7 @@ export function UnifiedNav() {
             alt="CineTrekker logo"
             className="h-9 w-9 rounded-xl object-cover shadow-sm ring-1 ring-white/10 sm:h-10 sm:w-10"
           />
-          <span className="hidden text-[0.95rem] font-semibold tracking-[-0.02em] text-foreground sm:block lg:text-base">
+          <span className="hidden text-sm font-semibold tracking-[-0.02em] text-foreground sm:block lg:text-base">
             {t("common.appName", "CineTrekker")}
           </span>
         </Link>
@@ -344,7 +344,7 @@ export function UnifiedNav() {
               <Button
                 asChild
                 variant="ghost"
-                className="h-9.5 shrink-0 gap-1.5 rounded-[0.625rem] px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 hover:text-primary"
+                className="h-9.5 shrink-0 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 hover:text-primary"
               >
                 <Link to="/login">
                   <User className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -384,23 +384,23 @@ export function UnifiedNav() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{t("nav.settings", "Settings")}</span>
-                    <span className="block truncate text-[11px] font-normal text-muted-foreground">{t("preferences.settingsDescription", "Account, privacy, and notifications")}</span>
+                    <span className="block truncate text-xs font-normal text-muted-foreground">{t("preferences.settingsDescription", "Account, privacy, and notifications")}</span>
                   </span>
                 </Link>
               </DropdownMenuItem>
               <div className="my-1.5 border-t border-border/70" />
-              <p className="px-2.5 pb-1 pt-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="px-2.5 pb-1 pt-0.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t("preferences.appearanceAndLanguage", "Appearance and language")}
               </p>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="min-h-11 rounded-xl px-2.5 py-2 focus:bg-accent data-[state=open]:bg-accent">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-sm font-semibold">{t("nav.changeLanguage", "Language")}</span>
-                    <span className="mt-0.5 text-[11px] font-normal text-muted-foreground">{activeLanguageLabel}</span>
+                    <span className="mt-0.5 text-xs font-normal text-muted-foreground">{activeLanguageLabel}</span>
                   </span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="min-w-[14rem] rounded-2xl border-border/60 bg-popover p-1.5 shadow-[0_18px_48px_hsl(var(--background)/0.42)]">
-                  <p className="px-2.5 pb-1 pt-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="px-2.5 pb-1 pt-0.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t("nav.changeLanguage", "Language")}
                   </p>
                   <DropdownMenuRadioGroup value={activeLanguageCode} onValueChange={(code) => void changeLanguage(code)}>
@@ -416,11 +416,11 @@ export function UnifiedNav() {
                 <DropdownMenuSubTrigger className="min-h-11 rounded-xl px-2.5 py-2 focus:bg-accent data-[state=open]:bg-accent">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-sm font-semibold">{t("nav.changeTheme", "Theme")}</span>
-                    <span className="mt-0.5 text-[11px] font-normal text-muted-foreground">{activeThemeLabel}</span>
+                    <span className="mt-0.5 text-xs font-normal text-muted-foreground">{activeThemeLabel}</span>
                   </span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="min-w-[15rem] rounded-2xl border-border/60 bg-popover p-1.5 shadow-[0_18px_48px_hsl(var(--background)/0.42)]">
-                  <p className="px-2.5 pb-1 pt-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="px-2.5 pb-1 pt-0.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t("nav.changeTheme", "Theme")}
                   </p>
                   <div className="space-y-1">
@@ -450,10 +450,10 @@ export function UnifiedNav() {
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block text-sm font-semibold">{label}</span>
-                            <span className="mt-0.5 block text-[11px] font-normal leading-4 text-muted-foreground">{description}</span>
+                            <span className="mt-0.5 block text-xs font-normal leading-4 text-muted-foreground">{description}</span>
                           </span>
                           {isSelected && (
-                            <span className="ml-3 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-primary">
+                            <span className="ml-3 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2 py-1 text-xs font-bold uppercase tracking-wider text-primary">
                               <Check className="h-3.5 w-3.5" />
                               {t("preferences.currentTheme", "Current")}
                             </span>
@@ -521,8 +521,8 @@ export function UnifiedNav() {
                     {activeBurgerGroups.map((group) => (
                       <section key={group.titleKey} className="desktop-menu-group min-w-0 self-stretch rounded-2xl border border-border/60 bg-card/75 p-5 shadow-sm backdrop-blur-md transition-all">
                         <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-border/50 pb-2.5">
-                          <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.17em] text-primary">{t(group.titleKey, group.defaultTitle)}</h3>
-                          <span className="rounded-full bg-muted/80 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{group.links.length}</span>
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-primary">{t(group.titleKey, group.defaultTitle)}</h3>
+                          <span className="rounded-full bg-muted/80 px-2 py-0.5 text-xs font-semibold text-muted-foreground">{group.links.length}</span>
                         </div>
                         <div className="flex flex-col gap-1.5">
                           {group.links.map((item) => {
@@ -562,7 +562,7 @@ export function UnifiedNav() {
                       <section className="desktop-menu-group min-w-0 self-stretch rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-card to-card p-5 shadow-sm">
                         <div className="mb-3 flex items-center gap-2">
                           <User className="h-4 w-4 text-primary" />
-                          <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.17em] text-primary">{t("nav.accountOnly", "Your account")}</h3>
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-primary">{t("nav.accountOnly", "Your account")}</h3>
                         </div>
                         <p className="text-xs text-muted-foreground leading-relaxed">
                           {t("nav.accountOnlyDescription", "Sign in to unlock your watchlist, progress, collections, recommendations, and viewing stats.")}
@@ -632,15 +632,15 @@ export function UnifiedNav() {
                       <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-background" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] text-primary font-bold uppercase tracking-wider">{t("profile.cinephileMilestones", "Trek Progress")}</p>
+                      <p className="text-xs text-primary font-bold uppercase tracking-wider">{t("profile.cinephileMilestones", "Trek Progress")}</p>
                       <h4 className="text-sm font-bold text-foreground truncate">{profile?.display_name || user.email}</h4>
                     </div>
-                    <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[9px] font-bold uppercase text-primary tracking-wider shrink-0">
+                    <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-bold uppercase text-primary tracking-wider shrink-0">
                       {levelInfo.name}
                     </span>
                   </div>
                   <div className="mt-3 relative z-10">
-                    <div className="flex justify-between text-[11px] text-muted-foreground mb-1.5 font-medium">
+                    <div className="flex justify-between text-xs text-muted-foreground mb-1.5 font-medium">
                       <span>{moviesWatchedCount} {moviesWatchedCount === 1 ? "movie" : "movies"}</span>
                       <span>Next milestone: {levelInfo.nextMilestone}</span>
                     </div>
@@ -675,10 +675,10 @@ export function UnifiedNav() {
               {mobileNavigationGroups.map((group) => (
                 <div key={group.titleKey} className="space-y-2 border-t border-border/60 pt-4">
                   <div className="flex items-center justify-between px-1">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       {t(group.titleKey, group.defaultTitle)}
                     </p>
-                    <span className="rounded-full bg-muted/60 px-2 py-0.5 text-[9px] font-semibold text-muted-foreground">
+                    <span className="rounded-full bg-muted/60 px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                       {group.links.length}
                     </span>
                   </div>
@@ -726,7 +726,7 @@ export function UnifiedNav() {
 
               {!user && (
                 <section className="space-y-2 border-t border-border/60 pt-4" aria-label={t("nav.accountOnly", "Your account")}>
-                  <p className="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                  <p className="px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {t("nav.accountOnly", "Your account")}
                   </p>
                   <p className="px-1 text-xs leading-5 text-muted-foreground">
@@ -737,7 +737,7 @@ export function UnifiedNav() {
 
               {/* Quick Controls, Theme, Language & Settings Section */}
               <div className="space-y-3 border-t border-border/60 pt-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground px-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
                   {t("preferences.quickControls", "Quick controls")}
                 </p>
 
@@ -745,7 +745,7 @@ export function UnifiedNav() {
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-2.5">
                   <div className="flex items-center justify-between mb-2 px-1">
                     <span className="text-xs font-semibold text-foreground">{t("nav.changeTheme", "Theme")}</span>
-                    <span className="text-[10px] text-muted-foreground font-medium">{activeThemeLabel}</span>
+                    <span className="text-xs text-muted-foreground font-medium">{activeThemeLabel}</span>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {(["dark", "light", "oled"] as const).map((option) => {
@@ -787,7 +787,7 @@ export function UnifiedNav() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold leading-tight">{t("nav.settings", "Settings")}</p>
-                      <p className="truncate text-[11px] font-normal text-muted-foreground mt-0.5">{t("preferences.settingsDescription", "Account, privacy, and notifications")}</p>
+                      <p className="truncate text-xs font-normal text-muted-foreground mt-0.5">{t("preferences.settingsDescription", "Account, privacy, and notifications")}</p>
                     </div>
                   </Link>
                 </div>

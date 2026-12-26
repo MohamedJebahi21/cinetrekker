@@ -84,7 +84,7 @@ function ProfileDirectoryCard({ profile }: { profile: DirectoryProfile }) {
             {profile.display_name ?? "CineTrekker User"}
           </Link>
           {isPrivateProfile ? (
-            <span className="mt-1 inline-flex items-center rounded-full border border-border/70 bg-muted/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="mt-1 inline-flex items-center rounded-full border border-border/70 bg-muted/50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Private profile
             </span>
           ) : (
@@ -106,7 +106,7 @@ function ProfileDirectoryCard({ profile }: { profile: DirectoryProfile }) {
             <strong className="font-semibold text-foreground">{profile.comments_count}</strong>
           </span>
           {favoriteCount > 0 && (
-            <span className="ml-auto text-[10px] uppercase tracking-wide">
+            <span className="ml-auto text-xs uppercase tracking-wide">
               {favoriteCount} favorites
             </span>
           )}

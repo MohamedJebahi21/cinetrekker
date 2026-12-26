@@ -1,18 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { motion, type Variants } from "framer-motion";
-import {
-  ArrowRight,
-  Award,
-  CalendarDays,
-  Clock,
-  Eye,
-  Film,
-  Sparkles,
-  Star,
-  TrendingUp,
-  Trophy,
-  BarChart3,
-} from "lucide-react";
+import { ArrowRight, Award, CalendarDays, Clock, Eye, Film, Clapperboard, Star, TrendingUp, Trophy, BarChart3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -88,7 +76,7 @@ export function ProfileOverviewStats({
     <motion.section variants={itemVariants} id="stats-overview" className="profile-overview space-y-6">
       <div className="profile-section-heading flex flex-col gap-3 border-b border-border/65 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="profile-hero-eyebrow text-[10px] font-semibold uppercase text-primary">
+          <p className="profile-hero-eyebrow text-xs font-semibold uppercase text-primary">
             {text("profile.overviewEyebrow", "Profile overview")}
           </p>
           <h2 className="mt-1 flex items-center gap-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">
@@ -127,9 +115,6 @@ export function ProfileOverviewStats({
           <section className="gamification-hub mt-6" aria-label={text("profile.milestonesAndInsights", "Milestones & Insights")}>
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                  {text("profile.trackingMilestones", "Trophies & Deep Analytics")}
-                </p>
                 <h3 className="text-lg font-semibold text-foreground">
                   {text("profile.milestonesAndInsights", "Milestones & Insights")}
                 </h3>
@@ -138,7 +123,7 @@ export function ProfileOverviewStats({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Link
                 to="/stats"
-                className="group flex flex-col justify-between rounded-xl border border-border/60 bg-card/60 p-3.5 backdrop-blur-sm transition-all hover:border-primary/40 hover:bg-card/90"
+                className="group flex flex-col justify-between rounded-xl border border-border/60 bg-card/60 p-3.5 transition-all hover:border-primary/40 hover:bg-card/90"
               >
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                   <BarChart3 className="h-4 w-4" />
@@ -147,14 +132,14 @@ export function ProfileOverviewStats({
                   <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                     {text("nav.stats", "Detailed Stats")}
                   </p>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                     {text("profile.detailedStatsDesc", "Full taste & time breakdown")}
                   </p>
                 </div>
               </Link>
               <Link
                 to="/achievements"
-                className="group flex flex-col justify-between rounded-xl border border-border/60 bg-card/60 p-3.5 backdrop-blur-sm transition-all hover:border-primary/40 hover:bg-card/90"
+                className="group flex flex-col justify-between rounded-xl border border-border/60 bg-card/60 p-3.5 transition-all hover:border-primary/40 hover:bg-card/90"
               >
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                   <Trophy className="h-4 w-4" />
@@ -163,14 +148,14 @@ export function ProfileOverviewStats({
                   <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                     {text("nav.achievements", "Achievements")}
                   </p>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                     {text("profile.achievementsDesc", "Unlocked milestones & badges")}
                   </p>
                 </div>
               </Link>
               <Link
                 to="/quests"
-                className="group flex flex-col justify-between rounded-xl border border-border/60 bg-card/60 p-3.5 backdrop-blur-sm transition-all hover:border-primary/40 hover:bg-card/90"
+                className="group flex flex-col justify-between rounded-xl border border-border/60 bg-card/60 p-3.5 transition-all hover:border-primary/40 hover:bg-card/90"
               >
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                   <Award className="h-4 w-4" />
@@ -179,23 +164,23 @@ export function ProfileOverviewStats({
                   <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                     {text("nav.quests", "Monthly Quests")}
                   </p>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                     {text("profile.questsDesc", "Tracker challenges & tasks")}
                   </p>
                 </div>
               </Link>
               <Link
                 to="/year-in-review"
-                className="group flex flex-col justify-between rounded-xl border border-border/60 bg-card/60 p-3.5 backdrop-blur-sm transition-all hover:border-primary/40 hover:bg-card/90"
+                className="group flex flex-col justify-between rounded-xl border border-border/60 bg-card/60 p-3.5 transition-all hover:border-primary/40 hover:bg-card/90"
               >
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                  <Sparkles className="h-4 w-4" />
+                  <Clapperboard className="h-4 w-4" />
                 </div>
                 <div className="mt-3">
                   <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
                     {text("nav.yearInReview", "Year in Review")}
                   </p>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                     {text("profile.yearInReviewDesc", "Your annual wrapped recap")}
                   </p>
                 </div>
@@ -279,7 +264,7 @@ export function ProfileOverviewStats({
                         {cinephilePersona.icon}
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           {text("profile.tasteArchetype", "Taste Archetype")}
                         </p>
                         <h4 className="text-xl font-bold tracking-tight text-foreground">
@@ -291,7 +276,7 @@ export function ProfileOverviewStats({
                       {cinephilePersona.description}
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-muted border border-border text-foreground">
+                      <span className="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-muted border border-border text-foreground">
                         {cinephilePersona.badge}
                       </span>
                     </div>
@@ -308,7 +293,7 @@ export function ProfileOverviewStats({
                     <Eye className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       {text("profile.viewingState", "Viewing state")}
                     </p>
                     <h4 className="text-xl font-bold tracking-tight text-foreground">
@@ -320,19 +305,19 @@ export function ProfileOverviewStats({
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <Link to="/watchlist" className="rounded-lg border border-border/70 bg-background/45 px-2.5 py-2 transition-colors hover:bg-accent">
                     <p className="text-lg font-bold tabular-nums text-foreground">{viewingState.current}</p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{text("profile.current", "Current")}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{text("profile.current", "Current")}</p>
                   </Link>
                   <Link to="/watched" className="rounded-lg border border-border/70 bg-background/45 px-2.5 py-2 transition-colors hover:bg-accent">
                     <p className="text-lg font-bold tabular-nums text-foreground">{viewingState.completed}</p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{text("profile.completed", "Completed")}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{text("profile.completed", "Completed")}</p>
                   </Link>
                   <Link to="/watchlist" className="rounded-lg border border-border/70 bg-background/45 px-2.5 py-2 transition-colors hover:bg-accent">
                     <p className="text-lg font-bold tabular-nums text-foreground">{viewingState.planned}</p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{text("profile.planned", "Planned")}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{text("profile.planned", "Planned")}</p>
                   </Link>
                   <Link to="/watched" className="rounded-lg border border-border/70 bg-background/45 px-2.5 py-2 transition-colors hover:bg-accent">
                     <p className="text-lg font-bold tabular-nums text-foreground">{viewingState.pausedOrDropped}</p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{text("profile.paused", "Paused")}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{text("profile.paused", "Paused")}</p>
                   </Link>
                 </div>
 
@@ -361,7 +346,7 @@ export function ProfileOverviewStats({
             <Card className="profile-recap-card border border-border bg-card">
               <CardContent className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     <CalendarDays className="h-3.5 w-3.5 text-primary" />
                     {text("profile.sevenDayRecap", "7-day recap")}
                   </p>
@@ -396,9 +381,6 @@ export function ProfileOverviewStats({
         <Card className="border border-primary/20 bg-primary/5">
           <CardContent className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-                {text("profile.startYourWeek", "Start your next watch")}
-              </p>
               <h3 className="mt-1 text-lg font-semibold text-foreground">
                 {text("profile.viewingProfile", "Your screen story")}
               </h3>

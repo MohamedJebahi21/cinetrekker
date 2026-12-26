@@ -29,30 +29,30 @@ export function Footer() {
           </div>
 
           <div className="min-w-0">
-            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t("footer.explore", "Explore")}
             </h3>
             <nav className="flex flex-col gap-2.5" aria-label={t("footer.exploreLinks", "Explore links")}>
-              <Link to="/" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("nav.home", "Home")}
               </Link>
-              <Link to="/watchlist" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/watchlist" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("nav.watchlist", "Watchlist")}
               </Link>
-              <Link to="/watched" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/watched" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("nav.watched", "Watched")}
               </Link>
-              <Link to="/search" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/search" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("nav.search", "Search")}
               </Link>
-              <Link to="/movie-tracker" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/movie-tracker" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("footer.movieTracker", "Movie & TV Tracker")}
               </Link>
             </nav>
           </div>
 
           <div className="min-w-0">
-            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t("footer.support", "Support")}
             </h3>
             <nav className="flex flex-col gap-2.5" aria-label={t("footer.supportLinks", "Support links")}>
@@ -60,40 +60,40 @@ export function Footer() {
                 href="https://buymeacoffee.com/mohamed_jebahi"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {t("footer.buyMeACoffee", "Buy Me a Coffee")}
               </a>
-              <Link to="/about" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/about" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("footer.about", "About")}
               </Link>
-              <Link to="/feedback" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/feedback" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("footer.feedback", "Feedback")}
               </Link>
-              <Link to="/status" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/status" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("footer.serviceStatus", "Service status")}
               </Link>
-              <Link to="/trust" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/trust" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("footer.trustCenter", "Trust center")}
               </Link>
-              <Link to="/partnerships" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/partnerships" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("footer.partnershipPrinciples", "Partnership principles")}
               </Link>
             </nav>
           </div>
 
           <div className="min-w-0">
-            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t("footer.legal", "Legal")}
             </h3>
             <nav className="flex flex-col gap-2.5" aria-label={t("footer.legalLinks", "Legal links")}>
-              <Link to="/privacy" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/privacy" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("nav.privacy", "Privacy Policy")}
               </Link>
-              <Link to="/terms" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/terms" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("footer.terms", "Terms of Service")}
               </Link>
-              <Link to="/cookies" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/cookies" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("footer.cookies", "Cookie Policy")}
               </Link>
             </nav>
@@ -102,7 +102,7 @@ export function Footer() {
 
         <div className="mt-8 border-t border-border pt-5">
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:gap-y-2">
-            <p className="text-[0.84rem] text-muted-foreground sm:shrink-0">
+            <p className="text-xs text-muted-foreground sm:shrink-0">
               © {currentYear} {t("common.appName")}. {t("footer.allRightsReserved", "All rights reserved.")}
             </p>
             <p className="w-full text-left text-xs leading-relaxed text-muted-foreground/70 sm:min-w-0 sm:flex-1 sm:text-center">

@@ -37,7 +37,6 @@ export default function Measurement() {
             <div className="flex items-start gap-4">
               <div className="rounded-xl border border-primary/20 bg-primary/10 p-3 text-primary"><BarChart3 className="h-6 w-6" /></div>
               <div>
-                <p className="ct-kicker mb-1">{t("measurement.eyebrow", "Privacy-preserving measurement")}</p>
                 <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">{t("measurement.title", "How CineTrekker measures product health")}</h1>
                 <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">{t("measurement.intro", "This page explains the limited product signals CineTrekker may use to improve the service. It does not describe or expose your personal viewing history.")}</p>
               </div>

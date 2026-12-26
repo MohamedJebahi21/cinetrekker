@@ -12,10 +12,10 @@ export function SearchRecentSearches({
   t: TFunction;
 }) {
   return (
-    <div className="mb-6 rounded-[1.5rem] border border-border/60 bg-card/55 px-4 py-4 shadow-[0_14px_35px_rgba(0,0,0,0.12)] backdrop-blur-md">
+    <div className="mb-6 rounded-2xl border border-border/60 bg-card/55 px-4 py-4 shadow-[0_14px_35px_rgba(0,0,0,0.12)]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("search.recentSearches", "Recent Searches")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">

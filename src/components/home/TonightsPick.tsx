@@ -2,21 +2,7 @@ import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Sparkles,
-  Play,
-  Shuffle,
-  Bookmark,
-  Check,
-  Info,
-  Film,
-  Tv,
-  Star,
-  RotateCcw,
-  ChevronRight,
-  ChevronLeft,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Clapperboard, Play, Shuffle, Bookmark, Check, Info, Film, Tv, Star, RotateCcw, ChevronRight, ChevronLeft, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -345,17 +331,13 @@ export function TonightsPick() {
   return (
     <section
       id="tonights-pick"
-      className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6"
+      className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm md:p-6"
       aria-labelledby="tonights-pick-title"
     >
       <div className="relative">
-        {/* Header Eyebrow & Title */}
+        {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("home.tonightsPickKicker", "30-Second Decision Tool")}</span>
-            </div>
             <h2
               id="tonights-pick-title"
               className="text-xl font-bold tracking-tight text-foreground md:text-2xl"
@@ -412,7 +394,7 @@ export function TonightsPick() {
             onClick={handleOpenModal}
             className="min-h-10 gap-2 rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("home.decideWhatToWatch", "Decide What to Watch")}</span>
           </Button>
 
@@ -426,7 +408,7 @@ export function TonightsPick() {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent
           className={cn(
-            "p-0 overflow-hidden border border-border/80 bg-background/95 backdrop-blur-md shadow-xl duration-200",
+            "p-0 overflow-hidden border border-border/80 bg-background/95 shadow-xl duration-200",
             // Mobile: bottom-sheet takeover; Desktop: clean centered modal
             "max-sm:fixed max-sm:bottom-0 max-sm:top-auto max-sm:left-0 max-sm:right-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:max-w-full max-sm:rounded-t-2xl max-sm:rounded-b-none max-sm:max-h-[90vh] max-sm:border-x-0 max-sm:border-b-0",
             "sm:max-w-xl sm:rounded-2xl sm:max-h-[85vh]",
@@ -436,7 +418,7 @@ export function TonightsPick() {
           <DialogHeader className="border-b border-border/50 bg-card/40 px-5 py-4 sm:px-6">
             <div className="flex items-center gap-2.5">
               <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-border/60 bg-secondary/50 text-foreground">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
               </div>
               <div className="text-left">
                 <DialogTitle className="text-base font-bold text-foreground">
@@ -525,7 +507,7 @@ export function TonightsPick() {
                             />
                           )}
                         </div>
-                        <span className="mt-1 line-clamp-2 text-[11px] leading-4 text-muted-foreground">
+                        <span className="mt-1 line-clamp-2 text-xs leading-4 text-muted-foreground">
                           {t(`home.vibes.${vibe.key}.description`, vibe.description)}
                         </span>
                       </button>
@@ -592,7 +574,7 @@ export function TonightsPick() {
                           <p className="text-xs font-semibold leading-tight text-foreground">
                             {t(`home.formats.${format.key}.label`, format.label)}
                           </p>
-                          <p className="mt-0.5 text-[11px] leading-3 text-muted-foreground">
+                          <p className="mt-0.5 text-xs leading-3 text-muted-foreground">
                             {t(`home.formats.${format.key}.hint`, format.hint)}
                           </p>
                         </div>
@@ -645,7 +627,7 @@ export function TonightsPick() {
                             {t(`home.eras.${era.key}.label`, era.label)}
                           </span>
                         </div>
-                        <span className="font-mono text-[11px] text-muted-foreground">
+                        <span className="font-mono text-xs text-muted-foreground">
                           ★ {era.minRating}+
                         </span>
                       </button>
@@ -660,7 +642,7 @@ export function TonightsPick() {
               <div className="space-y-4 animate-in fade-in-50 duration-150">
                 {isDiscoverFetching && !currentPick ? (
                   <div className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-xl border border-border/60 bg-card/40 p-6 text-center">
-                    <Sparkles className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
+                    <Clapperboard className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
                     <p className="text-sm font-semibold text-foreground">
                       {t("home.findingBestPick", "Finding your decisive pick tonight...")}
                     </p>
@@ -720,7 +702,7 @@ export function TonightsPick() {
                               aria-hidden="true"
                             />
                             <span>{currentPick.vote_average.toFixed(1)}</span>
-                            <span className="text-[10px] font-normal text-muted-foreground">
+                            <span className="text-xs font-normal text-muted-foreground">
                               ({currentPick.vote_count.toLocaleString()})
                             </span>
                           </div>
@@ -956,7 +938,7 @@ export function TonightsPick() {
                     disabled={isDiscoverLoading && !candidates.length}
                     className="h-8 gap-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground px-4 text-xs font-semibold shadow-xs"
                   >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t("home.decideWhatToWatch", "Decide What to Watch")}</span>
                   </Button>
                 )}

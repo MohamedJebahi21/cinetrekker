@@ -55,7 +55,7 @@ export function CalendarAgendaView({
               )}>
                 {format(day, 'd')}
               </span>
-              <span className="text-[10px] block text-muted-foreground/60 font-semibold mt-1">
+              <span className="text-xs block text-muted-foreground/60 font-semibold mt-1">
                 {format(day, 'MMM')}
               </span>
             </div>
@@ -72,7 +72,7 @@ export function CalendarAgendaView({
               <span className={cn("text-sm font-bold uppercase", isCurrentDay ? "text-primary" : "text-foreground")}>
                 {format(day, 'EEEE, MMM d')}
               </span>
-              {isCurrentDay && <Badge className="bg-primary text-primary-foreground text-[8px] font-bold">Today</Badge>}
+              {isCurrentDay && <Badge className="bg-primary text-primary-foreground text-xs font-bold">Today</Badge>}
             </div>
 
             {/* Wide Releases Cards */}
@@ -111,7 +111,7 @@ export function CalendarAgendaView({
                       alt=""
                       width={185}
                       height={278}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      className="h-full w-full object-cover transition duration-300 group-hover:brightness-110"
                     />
                   </div>
 

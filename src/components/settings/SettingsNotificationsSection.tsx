@@ -1,6 +1,6 @@
 // Settings "Notifications" section: local preferences and browser alerts.
 import { Link } from "react-router-dom";
-import { BellRing, CalendarClock, ChevronRight, MessageCircle, Sparkles } from "lucide-react";
+import { BellRing, CalendarClock, ChevronRight, MessageCircle, Clapperboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BrowserPushReadiness } from "@/lib/browserPush";
 import type { NotificationPreferences } from "@/lib/notificationPreferences";
@@ -72,7 +72,7 @@ export function SettingsNotificationsSection({
 
       <SettingsSwitchRow
         id="notification-inAppToasts"
-        icon={Sparkles}
+        icon={Clapperboard}
         title={text("settings.inAppToastAlerts", "In-app update banners")}
         description={text("settings.inAppToastAlertsDesc", "Show a small on-screen banner when a new eligible update reaches your inbox.")}
         checked={notificationPreferences.inAppToasts}
@@ -139,7 +139,7 @@ export function SettingsNotificationsSection({
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+        <span className="shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {text("common.comingSoon", "Coming soon")}
         </span>
       </div>
@@ -158,7 +158,7 @@ export function SettingsNotificationsSection({
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+        <span className="shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {text("common.comingSoon", "Coming soon")}
         </span>
       </div>

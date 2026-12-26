@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Check, Film, Tv, ArrowRight } from "lucide-react";
+import { Check, Film, Tv, ArrowRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -113,12 +113,8 @@ export function OnboardingQuickStart() {
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && handleDismiss()}>
-        <DialogContent className="max-w-2xl bg-card/95 backdrop-blur-xl border-border/60 max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+        <DialogContent className="max-w-2xl bg-card/95 border-border/60 max-h-[90vh] overflow-y-auto p-5 sm:p-6">
           <DialogHeader className="text-start space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-              <Sparkles className="h-4 w-4" />
-              {t("onboarding.quickstartEyebrow", "Quick Start")}
-            </div>
             <DialogTitle className="text-xl sm:text-2xl font-bold">
               {t("onboarding.quickstartTitle", "Welcome to CineTrekker")}
             </DialogTitle>
@@ -155,7 +151,7 @@ export function OnboardingQuickStart() {
                       "group relative aspect-[2/3] rounded-lg overflow-hidden border text-start transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary bg-muted/40",
                       isSelected
                         ? "border-primary ring-2 ring-primary scale-[0.98]"
-                        : "border-border/50 hover:border-foreground/30 hover:scale-[1.02]"
+                        : "border-border/50 hover:border-foreground/30 hover:brightness-110"
                     )}
                   >
                     {!hasFailed && posterSrc ? (
@@ -186,8 +182,8 @@ export function OnboardingQuickStart() {
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-1.5">
-                      <p className="text-[11px] font-bold text-white line-clamp-1">{title.title}</p>
-                      <div className="flex items-center gap-1 text-[9px] text-zinc-300">
+                      <p className="text-xs font-bold text-white line-clamp-1">{title.title}</p>
+                      <div className="flex items-center gap-1 text-xs text-zinc-300">
                         {title.type === "movie" ? <Film className="h-2.5 w-2.5" /> : <Tv className="h-2.5 w-2.5" />}
                         <span>{title.year}</span>
                       </div>

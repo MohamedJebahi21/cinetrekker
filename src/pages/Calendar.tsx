@@ -545,7 +545,6 @@ export default function Calendar() {
                 <CalendarIcon className="w-8 h-8 text-primary" />
               </div>
               <div className="min-w-0">
-                <p className="ct-kicker mb-1">{t('calendar.releaseTimeline', 'Release Timeline')}</p>
                 <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">{t('calendar.title')}</h1>
                 <p className="mt-1 text-sm text-muted-foreground">{t('calendar.subtitle')}</p>
                 <p className="mt-2 text-xs text-muted-foreground" role="status">
@@ -560,7 +559,7 @@ export default function Calendar() {
             </div>
 
             {/* View Mode Switcher */}
-            <div className="flex rounded-2xl border border-border/50 bg-card/60 p-1.5 backdrop-blur-sm shadow-sm shrink-0 self-start md:self-auto">
+            <div className="flex rounded-2xl border border-border/50 bg-card/60 p-1.5 shadow-sm shrink-0 self-start md:self-auto">
               {(
                 [
                   { mode: "week" as const, label: "Week", icon: <CalendarDays className="h-4 w-4" /> },
@@ -592,36 +591,36 @@ export default function Calendar() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+            <Card className="border-border/40 bg-card/50">
               <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Visible releases</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Visible releases</p>
                 <div className="mt-2 flex items-end justify-between gap-3">
                   <span className="text-3xl font-black tracking-tight text-foreground tabular-nums">{calendarSummary.totalCount}</span>
                   <span className="text-xs text-muted-foreground">{calendarRange === 'month' ? 'This month' : 'This week'}</span>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+            <Card className="border-border/40 bg-card/50">
               <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Movies</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Movies</p>
                 <div className="mt-2 flex items-end justify-between gap-3">
                   <span className="text-3xl font-black tracking-tight text-primary tabular-nums">{calendarSummary.movieCount}</span>
                   <span className="text-xs text-muted-foreground">Theatrical releases</span>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+            <Card className="border-border/40 bg-card/50">
               <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">TV episodes</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">TV episodes</p>
                 <div className="mt-2 flex items-end justify-between gap-3">
                   <span className="text-3xl font-black tracking-tight text-amber-400 tabular-nums">{calendarSummary.tvCount}</span>
                   <span className="text-xs text-muted-foreground">On-air and followed</span>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+            <Card className="border-border/40 bg-card/50">
               <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Next release</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Next release</p>
                 <div className="mt-2 flex items-end justify-between gap-3">
                   <span className="text-3xl font-black tracking-tight text-emerald-400 tabular-nums">
                     {calendarSummary.nextRelease ? format(parseISO(calendarSummary.nextRelease.date), 'MMM d') : '—'}
@@ -636,14 +635,14 @@ export default function Calendar() {
 
           {/* Cinematic Spotlight Hero */}
           {spotlightItem && !isLoading && (
-            <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card/40 backdrop-blur-md shadow-lg group">
+            <div className="relative overflow-hidden rounded-2xl border border-border/40 bg-card/40 shadow-lg group">
               {/* Wide backdrop */}
               {spotlightItem.backdropPath && (
                 <div className="absolute inset-0 overflow-hidden opacity-20">
                   <img
                     src={getBackdropUrl(spotlightItem.backdropPath, 'w1280') ?? undefined}
                     alt=""
-                    className="h-full w-full object-cover blur-[2px] transition-transform duration-700 group-hover:scale-105"
+                    className="h-full w-full object-cover blur-[2px] transition-[filter] duration-700 group-hover:brightness-110"
                   />
                 </div>
               )}
@@ -709,7 +708,7 @@ export default function Calendar() {
               
               {/* Date Pager */}
               <div className="flex items-center justify-between md:justify-start gap-4">
-                <div className="flex items-center rounded-2xl border border-border/50 bg-card/60 p-1 backdrop-blur-sm">
+                <div className="flex items-center rounded-2xl border border-border/50 bg-card/60 p-1">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -800,7 +799,7 @@ export default function Calendar() {
                 </Select>
 
                 {user && (
-                  <div className="flex items-center gap-2 rounded-2xl border border-border/50 bg-card/60 px-4 py-2 backdrop-blur-sm w-full sm:w-auto">
+                  <div className="flex items-center gap-2 rounded-2xl border border-border/50 bg-card/60 px-4 py-2 w-full sm:w-auto">
                     <Switch id="followed-shows-only" checked={showOnlyFollowed} onCheckedChange={setShowOnlyFollowed} />
                     <Label htmlFor="followed-shows-only" className="cursor-pointer text-xs font-bold text-muted-foreground">
                       Followed
@@ -823,7 +822,7 @@ export default function Calendar() {
               ))}
             </div>
           ) : hasCalendarError || calendarLoadingTimedOut ? (
-            <div className="ct-panel mx-auto max-w-xl p-8 text-center bg-card/60 backdrop-blur-sm border-border/50 rounded-3xl">
+            <div className="ct-panel mx-auto max-w-xl p-8 text-center bg-card/60 border-border/50 rounded-2xl">
               <AlertCircle className="mx-auto h-12 w-12 text-destructive/80 mb-4" />
               <h2 className="text-xl font-bold text-foreground">{t('calendar.unableToLoad', 'Unable to load calendar')}</h2>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -842,7 +841,7 @@ export default function Calendar() {
           ) : (
             <>
               {activeRangeItemsCount === 0 && (
-                <div className="ct-panel p-10 text-center rounded-3xl bg-card/40 border-dashed border-border/80">
+                <div className="ct-panel p-10 text-center rounded-2xl bg-card/40 border-dashed border-border/80">
                   <CalendarIcon className="mx-auto h-12 w-12 text-muted-foreground/30 mb-4" />
                   <h2 className="text-lg font-bold text-foreground">{t('calendar.noReleasesWeek', 'No releases this period')}</h2>
                   <p className="mt-1.5 text-sm text-muted-foreground">
@@ -943,7 +942,7 @@ export default function Calendar() {
 
       {/* ────────────────── Active Item Details Modal ────────────────── */}
       <Dialog open={!!selectedItem} onOpenChange={(open) => { if (!open) setSelectedItem(null); }}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-hidden rounded-2xl border border-border/50 bg-card/95 p-0 shadow-2xl backdrop-blur-md">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-hidden rounded-2xl border border-border/50 bg-card/95 p-0 shadow-2xl">
           <DialogHeader>
             <DialogTitle className="sr-only">Release Details</DialogTitle>
           </DialogHeader>

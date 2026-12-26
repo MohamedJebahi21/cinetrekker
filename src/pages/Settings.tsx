@@ -8,20 +8,7 @@ import {
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import {
-  Settings as SettingsIcon,
-  Lock,
-  Bookmark,
-  TrendingUp,
-  Sparkles,
-  UserRound,
-  Languages,
-  Accessibility,
-  Eye,
-  EyeOff,
-  Check,
-  Globe,
-} from "lucide-react";
+import { Settings as SettingsIcon, Lock, Bookmark, TrendingUp, Clapperboard, UserRound, Languages, Accessibility, Eye, EyeOff, Check, Globe } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { logger } from "@/lib/logger";
@@ -594,7 +581,7 @@ export default function Settings() {
       <div className="page-container ct-page-shell max-w-5xl pt-20 pb-28 md:pb-12">
 
         {/* ── Mobile Sticky Category Rail ──────────────────────────────── */}
-        <div className="sticky top-14 z-20 -mx-4 mb-6 flex items-center gap-1.5 overflow-x-auto border-b border-border/60 bg-background/95 px-4 py-2.5 backdrop-blur-md scrollbar-none lg:hidden">
+        <div className="sticky top-14 z-20 -mx-4 mb-6 flex items-center gap-1.5 overflow-x-auto border-b border-border/60 bg-background px-4 py-2.5 scrollbar-none lg:hidden">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const active = activeSection === id;
             return (
@@ -654,7 +641,7 @@ export default function Settings() {
         </motion.div>
 
         {/* ── Prominent Segmented Category Rail (visible across all screens) ─ */}
-        <div className="mb-8 flex w-full items-center gap-2 overflow-x-auto rounded-2xl border border-border/80 bg-card/90 p-2 shadow-lg backdrop-blur-xl ring-1 ring-white/10 scrollbar-none">
+        <div className="mb-8 flex w-full items-center gap-2 overflow-x-auto rounded-2xl border border-border/80 bg-card/90 p-2 shadow-lg ring-1 ring-white/10 scrollbar-none">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const active = activeSection === id;
             return (
@@ -718,7 +705,7 @@ export default function Settings() {
               {Array.from({ length: 4 }).map((_, index) => (
                 <section
                   key={index}
-                  className="rounded-2xl border border-border/80 bg-card/95 p-6 shadow-xl backdrop-blur-md ring-1 ring-white/5 transition-all duration-200 hover:border-primary/30"
+                  className="rounded-2xl border border-border/80 bg-card/95 p-6 shadow-xl ring-1 ring-white/5 transition-all duration-200 hover:border-primary/30"
                 >
                   <div className="flex items-start gap-3">
                     <span className="mt-0.5 h-5 w-5 shrink-0 animate-pulse rounded-md bg-muted" />
@@ -789,7 +776,7 @@ export default function Settings() {
 
                   <SettingsSwitchRow
                     id="allowRecommendations"
-                    icon={Sparkles}
+                    icon={Clapperboard}
                     title={text("settings.allowRecommendations", "Smart recommendations")}
                     description={text("settings.allowRecommendationsDesc", "Show personalized picks based on what you watch and rate.")}
                     checked={settings.allowRecommendations}
@@ -843,7 +830,7 @@ export default function Settings() {
                         <p className="text-sm font-medium text-foreground">
                           {text("profile.privateProfile", "Private profile")}
                         </p>
-                        <span className="rounded-full border border-border/70 bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        <span className="rounded-full border border-border/70 bg-muted px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           {isPublicProfile
                             ? text("profile.currentlyPublic", "Currently public")
                             : text("profile.currentlyPrivate", "Currently private")}

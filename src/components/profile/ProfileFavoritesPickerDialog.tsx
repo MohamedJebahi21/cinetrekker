@@ -1,4 +1,4 @@
-import { Check, Film, Plus, Search, Sparkles } from "lucide-react";
+import { Check, Film, Plus, Search, Clapperboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -75,7 +75,7 @@ export function ProfileFavoritesPickerDialog({
               {favoriteSearchType === "movie" ? (
                 <Film className="h-4.5 w-4.5" />
               ) : (
-                <Sparkles className="h-4.5 w-4.5" />
+                <Clapperboard className="h-4.5 w-4.5" />
               )}
             </span>
             {favoriteSearchType === "movie"

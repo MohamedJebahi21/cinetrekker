@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, CalendarDays, ChevronRight, Trophy } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 
 import { useUserLists } from "@/contexts/UserListsContext";
 import { buildMonthlyCineQuests, getQuestMonthLabel } from "@/lib/cineQuests";
@@ -34,10 +34,6 @@ export function CineQuestHub({
       <div className="relative">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              <Trophy className="h-4 w-4" aria-hidden="true" />
-              {t("quests.eyebrow", "Monthly quests")}
-            </div>
             <h2 id="cine-quests-title" className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
               {t("quests.title", "Your cinematic missions")}
             </h2>
@@ -64,9 +60,6 @@ export function CineQuestHub({
         {isStarterPreview ? (
           <div className="mb-4 flex flex-col gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-                {t("profile.startYourWeek", "Start your next watch")}
-              </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t("quests.starterHint", "Log a title to begin your first mission and unlock the full monthly board.")}
               </p>

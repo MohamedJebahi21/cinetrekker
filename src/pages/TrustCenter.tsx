@@ -1,17 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {
-  Accessibility,
-  BarChart3,
-  Cookie,
-  FileText,
-  HeartHandshake,
-  LifeBuoy,
-  Languages,
-  ShieldCheck,
-  Signal,
-  UserRoundCheck,
-} from "lucide-react";
+import { Accessibility, BarChart3, Cookie, FileText, LifeBuoy, Languages, ShieldCheck, Signal, UserRoundCheck } from "lucide-react";
 import SEO from "@/components/SEO";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -106,10 +95,6 @@ export default function TrustCenter() {
         <div className="mx-auto max-w-5xl space-y-7">
           <header className="ct-panel-strong overflow-hidden p-6 md:p-8">
             <div className="max-w-3xl space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                <HeartHandshake className="h-3.5 w-3.5" />
-                {t("trustCenter.eyebrow", "Trust and transparency")}
-              </div>
               <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                 {t("trustCenter.title", "Built for a personal, controlled viewing space")}
               </h1>

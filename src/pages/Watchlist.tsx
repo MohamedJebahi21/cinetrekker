@@ -407,7 +407,6 @@ export default function Watchlist() {
             className="mb-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-end"
           >
             <div>
-              <p className="ct-kicker mb-2">{t("watchlistPage.kicker", "Curated Queue")}</p>
               <h1 className="mb-2 text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
                 {isSharedView
                   ? t("watchlistPage.sharedTitle", "Shared Watchlist")
@@ -531,7 +530,7 @@ export default function Watchlist() {
           </motion.div>
 
           {isSharedView && (
-            <div className="mb-6 rounded-2xl border border-border/70 bg-card/70 px-5 py-4 text-sm text-muted-foreground backdrop-blur-sm shadow-xs flex items-center gap-3">
+            <div className="mb-6 rounded-2xl border border-border/70 bg-card/70 px-5 py-4 text-sm text-muted-foreground shadow-xs flex items-center gap-3">
               <span className="h-2 w-2 rounded-full bg-primary flex-shrink-0" />
               <span>
                 {t(
@@ -549,7 +548,7 @@ export default function Watchlist() {
             const stalePoster = oldestStale ? getImageUrl(oldestStale.poster_path, "w92") : null;
             const staleTitle = oldestStale ? getMediaTitle(oldestStale) : null;
             return (
-              <div className="mb-6 rounded-2xl border border-border/70 bg-card/70 p-4 sm:p-5 backdrop-blur-sm shadow-sm transition-colors hover:border-border">
+              <div className="mb-6 rounded-2xl border border-border/70 bg-card/70 p-4 sm:p-5 shadow-sm transition-colors hover:border-border">
                 <div className="flex items-center gap-4">
                   {stalePoster && (
                     <div className="h-14 w-10 flex-shrink-0 overflow-hidden rounded-md border border-border/60 bg-muted shadow-xs">
@@ -602,7 +601,7 @@ export default function Watchlist() {
           })()}
 
           {!isSharedView && mediaDetails.length > 0 && (
-            <div className="mb-6 rounded-2xl border border-border/60 bg-card/70 p-5 sm:p-6 backdrop-blur-sm shadow-sm">
+            <div className="mb-6 rounded-2xl border border-border/60 bg-card/70 p-5 sm:p-6 shadow-sm">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                 <div>
                   <h3 className="text-base font-bold text-foreground flex items-center gap-2">
@@ -624,7 +623,7 @@ export default function Watchlist() {
                 </div>
                 <div className="flex md:flex-col items-baseline md:items-end justify-between md:justify-center gap-1 shrink-0">
                   <span className="text-2xl font-black tracking-tight text-foreground">{completionRate}%</span>
-                  <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-semibold">Completed</span>
+                  <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Completed</span>
                 </div>
               </div>
               <Progress value={completionRate} className="h-2 rounded-full bg-secondary/80 border border-border/40 [&>div]:bg-primary" />
@@ -655,7 +654,7 @@ export default function Watchlist() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-6 rounded-2xl border border-primary/25 bg-card/95 p-4 backdrop-blur-md shadow-md"
+              className="mb-6 rounded-2xl border border-primary/25 bg-card/95 p-4 shadow-md"
             >
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="flex flex-wrap items-center gap-3">
@@ -795,7 +794,7 @@ export default function Watchlist() {
                             alt={title}
                             width={154}
                             height={231}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            className="h-full w-full object-cover transition-[filter] duration-300 group-hover:brightness-110"
                             loading="lazy"
                           />
                         ) : (
@@ -810,7 +809,7 @@ export default function Watchlist() {
                           </h3>
                           <Badge
                             variant="secondary"
-                            className="uppercase text-[10px] tracking-wider px-2 py-0.5 bg-secondary/80 text-secondary-foreground border border-border/30 rounded-md font-semibold"
+                            className="uppercase text-xs tracking-wider px-2 py-0.5 bg-secondary/80 text-secondary-foreground border border-border/30 rounded-md font-semibold"
                           >
                             {mediaType === "movie" ? t("common.movie", "Movie") : t("common.tvShow", "TV Show")}
                           </Badge>

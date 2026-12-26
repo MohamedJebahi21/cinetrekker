@@ -782,14 +782,14 @@
   .ct-map-popup {
     min-width: 180px;
     color: #f8f8f8;
-    font-family: "Inter", system-ui, sans-serif;
+    font-family: var(--font-body);
   }
 
   .ct-map-popup strong {
     display: block;
     margin-bottom: 4px;
     color: #f2c572;
-    font-family: "Bebas Neue", Impact, sans-serif;
+    font-family: var(--font-display);
     letter-spacing: 0.06em;
     font-size: 1rem;
   }
@@ -1198,8 +1198,6 @@ a:focus-visible {
 /* Base glassmorphic stat card styling */
 .glass-stat-card {
   background: hsl(var(--glass-bg));
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   border: 1px solid hsl(var(--glass-border));
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1226,8 +1224,6 @@ a:focus-visible {
 /* Premium Glass Card - Enhanced glassmorphism effect */
   .glass-card-premium {
     background: hsl(var(--glass-bg));
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     border: 1px solid hsl(var(--glass-border));
   box-shadow: var(--shadow-card);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1550,15 +1546,13 @@ button:active,
 .profile-page > .absolute:first-child { border-radius: 1rem 1rem 0 0; }
 .profile-identity-card {
   border: 1px solid hsl(var(--border) / 0.6) !important;
-  background: hsl(var(--card) / 0.6) !important;
-  backdrop-filter: blur(12px);
+  background: hsl(var(--card)) !important;
   box-shadow: var(--shadow-sm);
 }
 .profile-identity-card::after { display: none; }
 .profile-premium-hero {
   border-color: hsl(var(--border) / 0.6) !important;
-  background: hsl(var(--card) / 0.6) !important;
-  backdrop-filter: blur(12px);
+  background: hsl(var(--card)) !important;
 }
 .profile-premium-hero::before { display: none; }
 .profile-identity-layout { position: relative; }

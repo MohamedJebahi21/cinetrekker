@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, CircleHelp, Copy, Flame, Sparkles, X } from "lucide-react";
+import { Check, Copy, Flame, Clapperboard, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -56,10 +56,6 @@ export function DailyTriviaCard() {
       <div className="relative">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              <CircleHelp className="h-4 w-4" aria-hidden="true" />
-              {t("trivia.eyebrow", "Daily trivia")}
-            </div>
             <h2 id="daily-trivia-title" className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
               {t("trivia.title", "One question for your inner cinephile")}
             </h2>
@@ -106,7 +102,7 @@ export function DailyTriviaCard() {
           {state.answered && (
             <div className="mt-4 flex flex-col gap-3 rounded-xl border border-border/60 bg-background/40 p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Clapperboard className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <p className="text-xs leading-5 text-muted-foreground">{question.explanation}</p>
               </div>
               <Button type="button" variant="outline" size="sm" onClick={() => void copyResult()} className="min-h-9 shrink-0 gap-2 bg-background/35">

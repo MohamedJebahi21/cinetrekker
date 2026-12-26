@@ -1,14 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronRight,
-  Clock3,
-  Heart,
-  MessageCircle,
-  RefreshCw,
-  Users,
-} from "lucide-react";
+import { ChevronRight, Clock3, Heart, MessageCircle, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -132,16 +125,12 @@ export function CommunityActivityFeed() {
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6"
+      className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm md:p-6"
       aria-labelledby="community-activity-title"
     >
       <div className="relative">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("home.communityPulseEyebrow", "Community pulse")}
-            </div>
             <h2 id="community-activity-title" className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
               {t("home.communityPulseTitle", "Fresh from people you follow")}
             </h2>
@@ -225,7 +214,7 @@ export function CommunityActivityFeed() {
                     <div className="flex items-start gap-3">
                       <Link
                         to={`/user/${item.profile.user_id}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-primary/10 text-xs font-bold text-primary transition-transform group-hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-primary/10 text-xs font-bold text-primary transition-[filter] group-hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         aria-label={t("home.openProfile", "Open {{name}} profile", { name: profileName })}
                       >
                         {item.profile.avatar_url ? (
@@ -259,7 +248,7 @@ export function CommunityActivityFeed() {
                             {item.title}
                           </Link>
                         </div>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Clock3 className="h-3 w-3 text-muted-foreground/70" aria-hidden="true" />
                           <span>
                             {formatDistanceToNow(new Date(item.comment.created_at), { addSuffix: true })}

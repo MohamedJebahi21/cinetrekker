@@ -22,7 +22,7 @@ export function CalendarMonthView({
   setDayModalDate,
 }: CalendarMonthViewProps) {
   return (
-    <div className="ct-panel overflow-hidden rounded-3xl border border-border/40 bg-card/30">
+    <div className="ct-panel overflow-hidden rounded-2xl border border-border/40 bg-card/30">
       {/* Grid Headers */}
       <div className="grid grid-cols-7 border-b border-border/40 text-center bg-card/60 py-3 font-bold text-xs text-muted-foreground">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
@@ -57,7 +57,7 @@ export function CalendarMonthView({
                   {format(day, 'd')}
                 </span>
                 {dayItems.length > 0 && (
-                  <span className="text-[9px] text-muted-foreground font-black hidden sm:inline">
+                  <span className="text-xs text-muted-foreground font-black hidden sm:inline">
                     {dayItems.length} {dayItems.length === 1 ? 'release' : 'releases'}
                   </span>
                 )}
@@ -71,7 +71,7 @@ export function CalendarMonthView({
                       key={`${item.type}-${item.id}`}
                       onClick={() => setSelectedItem({ id: item.id, type: item.type })}
                       className={cn(
-                        "w-full text-left truncate text-[10px] font-semibold px-1.5 py-0.5 rounded border flex items-center gap-1 transition",
+                        "w-full text-left truncate text-xs font-semibold px-1.5 py-0.5 rounded border flex items-center gap-1 transition",
                         item.type === 'movie'
                           ? "bg-primary/10 border-primary/20 text-primary hover:bg-primary/15"
                           : "bg-amber-500/10 border-amber-500/20 text-amber-500 hover:bg-amber-500/15"
@@ -87,7 +87,7 @@ export function CalendarMonthView({
                         setDayModalItems(dayItems);
                         setDayModalDate(day);
                       }}
-                      className="w-full text-center text-[9px] font-bold text-muted-foreground hover:text-foreground py-0.5 bg-muted/20 rounded border border-border/40"
+                      className="w-full text-center text-xs font-bold text-muted-foreground hover:text-foreground py-0.5 bg-muted/20 rounded border border-border/40"
                     >
                       + {dayItems.length - 2} more
                     </button>

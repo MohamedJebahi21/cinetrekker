@@ -1,17 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {
-  BookmarkPlus,
-  Check,
-  ChevronRight,
-  Clapperboard,
-  Eye,
-  Heart,
-  Sparkles,
-  Tv,
-  X,
-} from "lucide-react";
+import { BookmarkPlus, Check, ChevronRight, Clapperboard, Eye, Heart, Tv, X } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserLists } from "@/contexts/UserListsContext";
@@ -144,10 +134,6 @@ export function ActivationJourney() {
       <div className="relative">
         <div className="flex gap-3 sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary/90">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              {t("activation.eyebrow", "Make CineTrekker yours")}
-            </div>
             <h2 id="activation-journey-title" className="mt-1.5 text-xl font-bold tracking-tight text-foreground md:text-2xl">
               {t("activation.title", "Set up your watch home in a few easy moves.")}
             </h2>
@@ -210,7 +196,7 @@ export function ActivationJourney() {
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-bold text-foreground">{step.title}</p>
                     {step.optional ? (
-                      <span className="rounded-full border border-border/60 bg-background/55 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      <span className="rounded-full border border-border/60 bg-background/55 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {t("common.optional", "Optional")}
                       </span>
                     ) : null}

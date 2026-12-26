@@ -18,7 +18,7 @@ import MovieSkeleton from "@/components/ui/MovieSkeleton";
 import SEO from "@/components/SEO";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Award, Trophy, Tv, Film, Globe, Clock, Layers, Calendar, X, SlidersHorizontal, Search, Sparkles } from "lucide-react";
+import { Award, Trophy, Tv, Film, Globe, Clock, Layers, Calendar, X, SlidersHorizontal, Search, Clapperboard } from "lucide-react";
 import { useContentPolicy } from "@/contexts/content-policy-context";
 import { applySafetyFilter } from "@/lib/contentFilter";
 import {
@@ -425,9 +425,6 @@ export default function AwardWinners() {
               <Award className="h-6 w-6" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="ct-kicker mb-1">
-                {t("awards.kicker", "Prestige-first browsing")}
-              </p>
               <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 {t("awards.title", "Award Winners & Nominees")}
               </h1>
@@ -442,9 +439,9 @@ export default function AwardWinners() {
         </section>
 
         {/* Visual Award Category Grid */}
-        <section className="ct-panel p-5 rounded-3xl border border-border/40 bg-card/20 backdrop-blur-md">
+        <section className="ct-panel p-5 rounded-2xl border border-border/40 bg-card/20">
           <p className="mb-4 text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4 text-yellow-500 animate-pulse" />
+            <Clapperboard className="h-4 w-4 text-yellow-500 animate-pulse" />
             Select Award Ceremony
           </p>
 
@@ -486,7 +483,7 @@ export default function AwardWinners() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Ceremony Selector (Year) */}
             <div className="flex flex-col gap-1 w-32">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                 Ceremony
               </span>
               <Select
@@ -499,7 +496,7 @@ export default function AwardWinners() {
                     <SelectValue placeholder="Ceremony" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   {years.map((y) => (
                     <SelectItem key={y} value={y.toString()}>
                       {y}
@@ -511,7 +508,7 @@ export default function AwardWinners() {
 
             {/* Genre selector */}
             <div className="flex flex-col gap-1 w-40">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                 Nominee Genre
               </span>
               <Select
@@ -524,7 +521,7 @@ export default function AwardWinners() {
                     <SelectValue placeholder="Genres" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   <SelectItem value="all">All Genres</SelectItem>
                   {genres.map((g) => (
                     <SelectItem key={g.id} value={g.id.toString()}>
@@ -537,7 +534,7 @@ export default function AwardWinners() {
 
             {/* Language Selector */}
             <div className="flex flex-col gap-1 w-32">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                 Language
               </span>
               <Select value={selectedLang} onValueChange={(val) => updateParams({ lang: val })}>
@@ -547,7 +544,7 @@ export default function AwardWinners() {
                     <SelectValue placeholder="Language" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   {languageOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}
@@ -559,7 +556,7 @@ export default function AwardWinners() {
 
             {/* Duration Selector */}
             <div className="flex flex-col gap-1 w-32">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                 Duration
               </span>
               <Select
@@ -572,7 +569,7 @@ export default function AwardWinners() {
                     <SelectValue placeholder="Duration" />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-md">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   {runtimeOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}
@@ -584,7 +581,7 @@ export default function AwardWinners() {
 
             {/* Actor search autocomplete dropdown */}
             <div className="flex flex-col gap-1 w-48">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                 Filter by Actor
               </span>
               <Select value={selectedActor} onValueChange={(val) => updateParams({ actor: val })}>
@@ -596,7 +593,7 @@ export default function AwardWinners() {
                     />
                   </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border-border/40 bg-popover/95 backdrop-blur-sm">
+                <SelectContent className="rounded-xl border-border/40 bg-popover/95">
                   <div className="px-2 py-1.5">
                     <input
                       className="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-1.5 text-base md:text-xs text-white placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-yellow-500"
