@@ -47,7 +47,7 @@ test.describe("CineTrekker visual regression — desktop", () => {
     await expect(page.getByRole("heading", { name: "Visual Spotlight" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
     await expect(page.locator("header").getByRole("combobox")).toBeVisible();
-    await page.locator('img[src*="visual.svg"]').evaluate((img: HTMLImageElement) => img.decode());
+    await page.locator('img[src*="visual.svg"]').first().evaluate((img: HTMLImageElement) => img.decode());
     await removeMotionForScreenshot(page);
 
     await expect(page).toHaveScreenshot("home-desktop.png", {
@@ -98,7 +98,7 @@ test.describe("CineTrekker visual regression — mobile", () => {
     await expect(page.getByRole("heading", { name: "Visual Spotlight" })).toBeVisible();
     await expect(page.locator("nav.mobile-nav-safe")).toBeVisible();
     await expect(page.locator("header").getByRole("combobox")).toBeVisible();
-    await page.locator('img[src*="visual.svg"]').evaluate((img: HTMLImageElement) => img.decode());
+    await page.locator('img[src*="visual.svg"]').first().evaluate((img: HTMLImageElement) => img.decode());
     await removeMotionForScreenshot(page);
 
     await expect(page).toHaveScreenshot("home-mobile.png", {
