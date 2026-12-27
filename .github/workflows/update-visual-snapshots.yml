@@ -44,7 +44,7 @@ jobs:
           npx playwright test
           tests/visual-regression.spec.ts
           --project=chromium
-          --update-snapshots
+          --update-snapshots=all
 
       - name: Upload candidate baselines for review
         if: github.ref != 'refs/heads/main'
