@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { loadSupabaseModule } from "@/lib/loadSupabaseModule";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 
@@ -131,6 +131,7 @@ export function useNotifications() {
     let cancelled = false;
 
     const syncGuestNotifications = async () => {
+      const { supabase } = await loadSupabaseModule();
       const normalized = guestItems.map((item) => ({
         user_id: user.id,
         movie_id: item.movie_id,
@@ -202,6 +203,7 @@ export function useNotifications() {
     queryKey: userNotificationsKey,
     queryFn: async () => {
       if (!user) return [];
+      const { supabase } = await loadSupabaseModule();
       const { data, error } = await supabase
         .from("notifications")
         .select("id,user_id,movie_id,event_key,group_key,expires_at,archived_at,type,message,created_at,is_read")
@@ -236,6 +238,7 @@ export function useNotifications() {
         return;
       }
 
+      const { supabase } = await loadSupabaseModule();
       const { error } = await supabase
         .from("notifications")
         .update({ is_read: true })
@@ -288,6 +291,7 @@ export function useNotifications() {
         return;
       }
 
+      const { supabase } = await loadSupabaseModule();
       const { error } = await supabase
         .from("notifications")
         .update({ is_read: true })
@@ -338,6 +342,7 @@ export function useNotifications() {
         return;
       }
 
+      const { supabase } = await loadSupabaseModule();
       const { error } = await supabase
         .from("notifications")
         .update({ archived_at: new Date().toISOString(), is_read: true })

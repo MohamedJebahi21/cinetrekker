@@ -1,4 +1,5 @@
 import { logger } from "./logger";
+import { isPublicSupabaseKey, isSupabaseProjectUrl } from "./supabasePublicConfig";
 
 interface EnvConfig {
   VITE_SUPABASE_URL: string;
@@ -7,7 +8,6 @@ interface EnvConfig {
 
 const PLACEHOLDER_SUPABASE_URL = "https://placeholder.supabase.co";
 const PLACEHOLDER_SUPABASE_ANON_KEY = "placeholder-anon-key";
-const DEV_TMDB_PROXY_PATH = "/functions/v1/tmdb-proxy";
 const PROD_TMDB_PROXY_PATH = "/api/tmdb-proxy";
 
 export function validateClientEnv(): EnvConfig {
@@ -90,7 +90,7 @@ export function isDevelopment(): boolean {
 }
 
 export function getTmdbProxyUrl(): string {
-  return isDevelopment() ? DEV_TMDB_PROXY_PATH : PROD_TMDB_PROXY_PATH;
+  return PROD_TMDB_PROXY_PATH;
 }
 
 function isEnvDebugEnabled(): boolean {
@@ -99,27 +99,18 @@ function isEnvDebugEnabled(): boolean {
 
 export const ENV = validateClientEnv();
 
-const JWT_PREFIX = "eyJ";
-const JWT_PATTERN = new RegExp(
-  `^${JWT_PREFIX}[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+$`,
-);
-
-if (ENV.VITE_SUPABASE_URL !== PLACEHOLDER_SUPABASE_URL) {
-  validateEnvFormat(
-    "VITE_SUPABASE_URL",
-    ENV.VITE_SUPABASE_URL,
-    /^https:\/\/.+\.supabase\.co$/,
-    "Must be a valid Supabase URL (https://YOUR_PROJECT.supabase.co)",
-  );
+if (ENV.VITE_SUPABASE_URL !== PLACEHOLDER_SUPABASE_URL && !isSupabaseProjectUrl(ENV.VITE_SUPABASE_URL)) {
+  const message = "VITE_SUPABASE_URL must be an HTTPS project origin.";
+  if (import.meta.env.PROD) throw new Error(message);
+  logger.warn(message);
 }
 
 if (ENV.VITE_SUPABASE_ANON_KEY !== PLACEHOLDER_SUPABASE_ANON_KEY) {
-  validateEnvFormat(
-    "VITE_SUPABASE_ANON_KEY",
-    ENV.VITE_SUPABASE_ANON_KEY,
-    JWT_PATTERN,
-    `Must be a valid JWT token (starts with ${JWT_PREFIX})`,
-  );
+  if (!isPublicSupabaseKey(ENV.VITE_SUPABASE_ANON_KEY)) {
+    const message = "VITE_SUPABASE_ANON_KEY must be a public anon JWT or publishable key.";
+    if (import.meta.env.PROD) throw new Error(message);
+    logger.warn(message);
+  }
 }
 
 if (isDevelopment() && isEnvDebugEnabled()) {

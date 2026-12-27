@@ -23,6 +23,17 @@ test("Continue Watching keeps the Details and Mark Next Episode actions", () => 
   assert.match(source, /onMarkEpisode\(\{/);
 });
 
+test("Continue Watching renders every eligible show in its scrollable rail", async () => {
+  const viewModel = await readFile(
+    new URL("../src/hooks/useContinueWatchingViewModel.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(source, /\{data\.map\(\(item\) => \(/);
+  assert.doesNotMatch(source, /data\.slice\(0,\s*3\)/);
+  assert.match(source, /overflow-x-auto/);
+  assert.match(viewModel, /rankShows\(progress, \{ limit: progress\.length \}\)/);
+});
+
 test("Continue Watching zero state remains compact and retains its discovery path", () => {
   assert.match(source, /min-h-\[280px\].*md:min-h-\[320px\]/);
   assert.match(source, /h-\[220px\]/);

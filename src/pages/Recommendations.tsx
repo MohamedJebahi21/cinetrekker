@@ -556,7 +556,6 @@ export default function Recommendations() {
     () => groupedSections.reduce((n, s) => n + s.items.length, 0),
     [groupedSections],
   );
-  const countSections = useCountUp(groupedSections.length, 800);
   const countTitles = useCountUp(totalCount, 1000);
 
   /* Top backdrop for cinematic hero */
@@ -807,22 +806,7 @@ export default function Recommendations() {
 
                   {/* Stats + Share */}
                   <div className="flex flex-wrap gap-3">
-                    <div className="rounded-2xl border border-border/50 bg-background/50 px-5 py-3 backdrop-blur-sm">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                        {t("recommendations.sections", "Sections")}
-                      </p>
-                      <p className="mt-0.5 text-2xl font-black text-foreground tabular-nums">
-                        {countSections}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-border/50 bg-background/50 px-5 py-3 backdrop-blur-sm">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                        {t("recommendations.titlesReady", "Titles")}
-                      </p>
-                      <p className="mt-0.5 text-2xl font-black text-foreground tabular-nums">
-                        {countTitles}
-                      </p>
-                    </div>
+                    <span className="self-center text-sm text-muted-foreground">{t("recommendations.titleCount", "{{count}} titles", { count: countTitles })}</span>
                     <div className="flex items-center rounded-2xl border border-border/50 bg-background/50 px-4 py-3 backdrop-blur-sm">
                       <ShareButton
                         title={t("recommendations.shareTitle", "My CineTrekker recommendations")}

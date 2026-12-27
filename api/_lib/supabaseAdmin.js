@@ -5,6 +5,20 @@ import { reportSecurityEvent } from "./securityMonitor.js";
 
 let adminClient;
 const logger = createServerLogger("supabase-admin");
+
+// Use the caller's JWT for data operations so Postgres enforces RLS.
+export function getSupabaseCallerClient(req) {
+  const authorization = req?.headers?.authorization;
+  const url = getServerEnv("SUPABASE_URL");
+  const key = getServerEnv("SUPABASE_ANON_KEY");
+  if (!url || !key || typeof authorization !== "string" || !/^Bearer\s+\S+$/i.test(authorization)) {
+    throw new Error("Supabase caller configuration is missing.");
+  }
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { Authorization: authorization } },
+  });
+}
 let authUserResolver = async (accessToken) => {
   const supabase = getSupabaseAdminClient();
   return supabase.auth.getUser(accessToken);

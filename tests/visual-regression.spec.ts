@@ -7,6 +7,18 @@ async function prepareStableVisualState(page: Page) {
   });
 
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/tmdb-proxy?**", async (route) => {
+    const endpoint = new URL(route.request().url()).searchParams.get("endpoint");
+    const results = endpoint === "/trending/all/week" ? [{
+      id: 123, title: "Visual Spotlight", media_type: "movie", backdrop_path: "/visual.svg",
+      poster_path: null, release_date: "2024-01-01", vote_average: 8, overview: "A visual test title.",
+    }] : [];
+    await route.fulfill({ json: { results, genres: [], page: 1, total_pages: 1, total_results: results.length } });
+  });
+  await page.route("https://image.tmdb.org/**", (route) => route.fulfill({
+    contentType: "image/svg+xml",
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#30343a"/></svg>',
+  }));
 }
 
 async function removeMotionForScreenshot(page: Page) {
@@ -32,14 +44,16 @@ test.describe("CineTrekker visual regression — desktop", () => {
   test("home discovery shell remains visually stable", async ({ page }) => {
     await prepareStableVisualState(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("header").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Visual Spotlight" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
+    await expect(page.locator("header").getByRole("combobox")).toBeVisible();
+    await page.locator('img[src*="visual.svg"]').first().evaluate((img: HTMLImageElement) => img.decode());
     await removeMotionForScreenshot(page);
 
     await expect(page).toHaveScreenshot("home-desktop.png", {
       animations: "disabled",
       caret: "hide",
       fullPage: false,
-      mask: [page.locator("main img")],
       maxDiffPixelRatio: 0.015,
     });
   });
@@ -48,6 +62,7 @@ test.describe("CineTrekker visual regression — desktop", () => {
     await prepareStableVisualState(page);
     await page.goto("/search?q=yiralti", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No results found" })).toBeVisible();
     await removeMotionForScreenshot(page);
 
     await expect(page).toHaveScreenshot("search-desktop.png", {
@@ -80,15 +95,16 @@ test.describe("CineTrekker visual regression — mobile", () => {
   test("mobile home shell and bottom navigation remain visually stable", async ({ page }) => {
     await prepareStableVisualState(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("header").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Visual Spotlight" })).toBeVisible();
     await expect(page.locator("nav.mobile-nav-safe")).toBeVisible();
+    await expect(page.locator("header").getByRole("combobox")).toBeVisible();
+    await page.locator('img[src*="visual.svg"]').first().evaluate((img: HTMLImageElement) => img.decode());
     await removeMotionForScreenshot(page);
 
     await expect(page).toHaveScreenshot("home-mobile.png", {
       animations: "disabled",
       caret: "hide",
       fullPage: false,
-      mask: [page.locator("main img")],
       maxDiffPixelRatio: 0.015,
     });
   });
@@ -97,6 +113,7 @@ test.describe("CineTrekker visual regression — mobile", () => {
     await prepareStableVisualState(page);
     await page.goto("/search?q=yiralti", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No results found" })).toBeVisible();
     await removeMotionForScreenshot(page);
 
     await expect(page).toHaveScreenshot("search-mobile.png", {

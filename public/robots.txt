@@ -48,4 +48,4 @@ Disallow: /feedback
 Disallow: /api/
 Disallow: /api/*
 
-Sitemap: https://cinetrekker.vercel.app/sitemap.xml
+Sitemap: https://cinetrekker.pages.dev/sitemap.xml

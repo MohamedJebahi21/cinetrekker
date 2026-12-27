@@ -1,3 +1,4 @@
+import { BrowseHeader } from "@/components/BrowseHeader";
 import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -292,32 +293,7 @@ export default function GenreBrowser() {
       />
 
       <div className="page-container pt-20 pb-24 md:pb-12 space-y-8">
-        {/* Cinematic Header Block */}
-        <section className="relative overflow-hidden rounded-3xl border border-border/40 bg-card/25 p-6 md:p-8 backdrop-blur-md">
-          {/* Glowing overlays */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_120%,rgba(229,9,20,0.12),transparent_70%)] pointer-events-none" />
-          <div className="absolute -right-20 -top-20 w-80 h-80 bg-primary/10 rounded-full blur-3xl opacity-30 pointer-events-none" />
-
-          <div className="relative z-10 flex items-start gap-4">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary">
-              <Compass className="h-6 w-6 animate-spin-slow" />
-            </span>
-            <div>
-              <p className="ct-kicker mb-1">
-                {t("genres.kicker", "Genre-driven discovery")}
-              </p>
-              <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
-                {t("genres.title", "Browse by Genre")}
-              </h1>
-              <p className="mt-2 max-w-3xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                {t(
-                  "genres.intro",
-                  "Find your next watch by exploring genre-specific collections for both movies and TV shows. Select a genre to view popular titles and quickly jump from discovery to watchlist planning.",
-                )}
-              </p>
-            </div>
-          </div>
-        </section>
+        <BrowseHeader icon={<Compass className="h-5 w-5" />} title={t("genres.title", "Browse by Genre")} description={t("genres.intro", "Find popular movies and TV shows by genre.")} />
 
         {/* Tab Format Controls & Local Genre Search */}
         <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
@@ -357,7 +333,7 @@ export default function GenreBrowser() {
             {t("genres.pickGenre", "Pick a genre to open a focused collection")}
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+          <div className="flex flex-wrap gap-2">
             {displayedGenres.map((genre) => {
               const isActive = selectedGenre === genre.id.toString();
               const Icon = GENRE_ICONS[genre.id] || Film;
@@ -367,14 +343,14 @@ export default function GenreBrowser() {
                   key={genre.id}
                   onClick={() => updateParams({ genre: genre.id.toString() })}
                   className={cn(
-                    "group flex flex-col items-center justify-center p-3 sm:p-4 border rounded-xl transition-colors duration-150 gap-2.5 cursor-pointer text-left",
+                    "group flex min-h-11 items-center justify-center px-3 py-2 border rounded-lg transition-colors duration-150 gap-2 cursor-pointer",
                     isActive
                       ? "border-primary/50 bg-primary/10 text-primary"
                       : "border-border/60 bg-card/60 hover:border-border hover:bg-card text-muted-foreground hover:text-foreground"
                   )}
                 >
                   <div className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
+                    "flex h-6 w-6 items-center justify-center rounded-md transition-colors",
                     isActive
                       ? "border-primary/40 bg-primary/20 text-primary"
                       : "border-border/60 bg-background/50 text-muted-foreground group-hover:text-foreground"

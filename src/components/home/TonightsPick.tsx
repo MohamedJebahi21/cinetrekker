@@ -195,6 +195,8 @@ export function TonightsPick() {
     removeFromWatched,
     isInWatchlist,
     isWatched,
+    hideFromRecommendations,
+    isHiddenFromRecommendations,
   } = useUserLists();
 
   // Mode and form selections
@@ -224,7 +226,7 @@ export function TonightsPick() {
 
   // Exclude watched IDs to never recommend what's already completed
   const watchedIds = useMemo(
-    () => new Set(watched.map((w) => w.mediaId)),
+    () => new Set(watched.map((w) => `${w.mediaType}-${w.mediaId}`)),
     [watched],
   );
 
@@ -279,19 +281,23 @@ export function TonightsPick() {
   const candidates: Media[] = useMemo(() => {
     const rawList = discoverData || [];
     const pool = rawList.filter(
-      (item) => !watchedIds.has(item.id) && Boolean(item.backdrop_path || item.poster_path),
+      (item) => {
+        const type = item.media_type === "tv" ? "tv" : "movie";
+        return !watchedIds.has(`${type}-${item.id}`) &&
+          !isHiddenFromRecommendations(item.id, type) && Boolean(item.backdrop_path || item.poster_path);
+      },
     );
 
     if (useWatchlistMode && watchlist.length > 0) {
-      const watchlistIds = new Set(watchlist.map((w) => w.mediaId));
-      const watchlistFiltered = pool.filter((item) => watchlistIds.has(item.id));
+      const watchlistIds = new Set(watchlist.map((w) => `${w.mediaType}-${w.mediaId}`));
+      const watchlistFiltered = pool.filter((item) => watchlistIds.has(`${item.media_type === "tv" ? "tv" : "movie"}-${item.id}`));
       if (watchlistFiltered.length > 0) {
         return watchlistFiltered;
       }
     }
 
     return pool;
-  }, [discoverData, watchedIds, useWatchlistMode, watchlist]);
+  }, [discoverData, watchedIds, useWatchlistMode, watchlist, isHiddenFromRecommendations]);
 
   // Active Pick item
   const currentPick = candidates[activeCandidateIndex % Math.max(candidates.length, 1)];
@@ -741,6 +747,9 @@ export function TonightsPick() {
                       </div>
                     </div>
 
+                    <p className="px-4 pt-3 text-sm text-muted-foreground">
+                      {t("auditRemediation.pickReason", "Selected for your {{vibe}} mood and chosen viewing time.", { vibe: activeVibe.label })}
+                    </p>
                     {/* Primary Decision Action Bar */}
                     <div className="border-t border-border/50 bg-card/40 p-3.5 sm:p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -832,6 +841,12 @@ export function TonightsPick() {
 
                         {/* Roll Another / Adjust Preferences */}
                         <div className="flex items-center gap-1.5">
+                          <Button type="button" size="sm" variant="ghost" onClick={() => {
+                            hideFromRecommendations(currentPick.id, currentMediaType);
+                            setActiveCandidateIndex(0);
+                          }}>
+                            {t("auditRemediation.dismissPick", "Dismiss pick")}
+                          </Button>
                           <Button
                             type="button"
                             size="sm"

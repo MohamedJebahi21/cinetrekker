@@ -100,29 +100,33 @@ export function SettingsNotificationsSection({
             </p>
           </div>
         </div>
-        <Button
-          type="button"
-          variant={notificationPreferences.browserPushEnabled ? "outline" : "default"}
-          disabled={
-            isUpdatingBrowserPush ||
-            !browserPushReadiness.supported ||
-            !browserPushReadiness.secure ||
-            !browserPushReadiness.configured ||
-            browserPushReadiness.permission === "denied"
-          }
-          onClick={() => void handleBrowserPushChange()}
-          className="min-h-10 shrink-0 bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
-        >
-          {isUpdatingBrowserPush
-            ? text("settings.browserAlertsUpdating", "Updating…")
-            : notificationPreferences.browserPushEnabled
-              ? text("settings.browserAlertsDisable", "Disable on this device")
-              : browserPushReadiness.permission === "denied"
-                ? text("settings.browserAlertsBlocked", "Blocked by browser")
-                : !browserPushReadiness.configured
-                  ? text("common.comingSoon", "Coming soon")
+        {!browserPushReadiness.configured && !notificationPreferences.browserPushEnabled ? (
+          <span className="shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            {text("common.comingSoon", "Coming soon")}
+          </span>
+        ) : (
+          <Button
+            type="button"
+            variant={notificationPreferences.browserPushEnabled ? "outline" : "default"}
+            disabled={
+              isUpdatingBrowserPush ||
+              !browserPushReadiness.supported ||
+              !browserPushReadiness.secure ||
+              !browserPushReadiness.configured ||
+              browserPushReadiness.permission === "denied"
+            }
+            onClick={() => void handleBrowserPushChange()}
+            className="min-h-10 shrink-0 bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
+          >
+            {isUpdatingBrowserPush
+              ? text("settings.browserAlertsUpdating", "Updating…")
+              : notificationPreferences.browserPushEnabled
+                ? text("settings.browserAlertsDisable", "Disable on this device")
+                : browserPushReadiness.permission === "denied"
+                  ? text("settings.browserAlertsBlocked", "Blocked by browser")
                   : text("settings.browserAlertsEnable", "Enable browser alerts")}
-        </Button>
+          </Button>
+        )}
       </div>
 
       <Divider />

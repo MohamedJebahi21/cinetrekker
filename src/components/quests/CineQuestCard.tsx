@@ -15,8 +15,10 @@ export function CineQuestCard({
   quest: CineQuest;
   showAction?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const progress = Math.round((quest.progress / quest.target) * 100);
+  const now = new Date();
+  const deadline = new Date(now.getFullYear(), now.getMonth() + 1, 0).toLocaleDateString(i18n.language, { month: "short", day: "numeric" });
 
   useEffect(() => {
     if (!quest.completed || typeof window === "undefined") return;
@@ -51,14 +53,14 @@ export function CineQuestCard({
           </div>
           <div className="mt-4 flex items-center justify-between text-xs font-semibold text-muted-foreground">
             <span>{quest.progress}/{quest.target}</span>
-            <span className="text-foreground">{quest.reward}</span>
+            <span>{t("quests.endsOn", "Ends {{date}}", { date: deadline })}</span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted/60">
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.max(6, progress)}%` }} />
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">{quest.completed ? t("quests.rewardUnlocked", "Reward unlocked") : t("quests.keepGoing", "Keep going")}</span>
-            {showAction ? (
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">{quest.completed ? quest.reward : t("quests.keepGoing", "Keep going")}</span>
+            {showAction && !quest.completed ? (
               <Link to="/watched" className="inline-flex items-center gap-1 text-xs font-bold text-primary transition hover:text-primary/80">
                 {t("quests.logActivity", "Log activity")}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

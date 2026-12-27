@@ -82,7 +82,7 @@ export function ShareButton({ title, url, text, variant = 'ghost', size = 'sm' }
         return;
     }
 
-    window.open(shareUrl, '_blank', 'width=600,height=400');
+    window.open(shareUrl, '_blank', 'width=600,height=400,noopener,noreferrer');
     trackEngagementEvent("share_open", { mode: platform });
   };
 

@@ -5,7 +5,8 @@ import LanguageDetector from "i18next-browser-languagedetector";
 import en from "./locales/en.json";
 
 type TranslationTree = Record<string, unknown>;
-const MOJIBAKE_PATTERN = /[ÃÂØÙÐ]/;
+// Detect common UTF-8 bytes misread as Latin-1 without rejecting valid letters.
+const MOJIBAKE_PATTERN = /[ÃÂØÙÐ][\u0080-\u00BF]/;
 
 function sanitizeTranslations(input: TranslationTree): TranslationTree {
   const cleaned: TranslationTree = {};

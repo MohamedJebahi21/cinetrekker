@@ -8,8 +8,8 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-background">
       <div className="container mx-auto max-w-[82rem] px-4 py-9 pb-[max(calc(3.5rem+env(safe-area-inset-bottom,0px)),1.5rem)] md:py-12 md:pb-10">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-5 md:gap-10">
-          <div className="min-w-0 md:col-span-2">
+        <div className="grid grid-cols-2 gap-6 md:grid-cols-5 md:gap-10">
+          <div className="col-span-2 min-w-0 md:col-span-2">
             <div className="mb-4 flex items-center gap-3">
               <img
                 src="/apple-touch-icon.png"

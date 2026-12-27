@@ -16,6 +16,7 @@ const Details = lazy(() => import("./pages/Details"));
 const Person = lazy(() => import("./pages/Person"));
 const Watchlist = lazy(() => import("./pages/Watchlist"));
 const Watched = lazy(() => import("./pages/Watched"));
+const ViewingDiary = lazy(() => import("./pages/ViewingDiary"));
 const Following = lazy(() => import("./pages/Following"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const Recommendations = lazy(() => import("./pages/Recommendations"));
@@ -44,6 +45,7 @@ const PrintWatchlist = lazy(() => import("./pages/PrintWatchlist"));
 const AwardWinners = lazy(() => import("./pages/AwardWinners"));
 const YearInReview = lazy(() => import("./pages/YearInReview"));
 const Collections = lazy(() => import("./pages/Collections"));
+const SharedCollection = lazy(() => import("./pages/SharedCollection"));
 const Quests = lazy(() => import("./pages/Quests"));
 
 function RouteSpinner() {
@@ -327,6 +329,7 @@ export default function AppRoutes() {
               </Suspense>
             }
           />
+          <Route path="/shared-collection" element={<Suspense fallback={<RouteSpinner />}><SharedCollection /></Suspense>} />
           <Route
             path="/collections"
             element={
@@ -343,6 +346,7 @@ export default function AppRoutes() {
               </Suspense>
             }
           />
+          <Route path="/diary" element={<Suspense fallback={<RouteSpinner />}><ViewingDiary /></Suspense>} />
           <Route
             path="/watched"
             element={

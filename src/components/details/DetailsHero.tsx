@@ -1,7 +1,7 @@
 import type { ComponentType, RefObject } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, DollarSign, Film, PlayCircle, Star, Tv } from "lucide-react";
+import { ChevronLeft, DollarSign, Film, Play, Star, Tv } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/Image";
 import { ScoreRing } from "@/components/details/ScoreRing";
@@ -64,6 +64,7 @@ export interface DetailsHeroProps {
   } | null;
   featuredTrailerKey?: string | null;
   onPlayVideo: (key: string) => void;
+  primaryActions?: React.ReactNode;
 }
 
 export function DetailsHero({
@@ -95,6 +96,7 @@ export function DetailsHero({
   tvSchedule,
   featuredTrailerKey,
   onPlayVideo,
+  primaryActions,
 }: DetailsHeroProps) {
   const { t } = useTranslation();
 
@@ -110,11 +112,11 @@ export function DetailsHero({
       </div>
 
       {/* Layered overlays */}
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/78 to-black/15 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/82 to-black/30 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background/70 via-background/20 to-transparent pointer-events-none" />
 
       {/* Back button */}
-      <Link to="/" className="absolute top-20 left-4 z-20 flex items-center gap-2 rounded-lg border border-white/15 bg-black/45 px-3 py-2 text-sm text-white/80 transition-colors hover:border-white/30 hover:bg-black/65 hover:text-white" aria-label={t("nav.home")}>
+      <Link to="/" className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-lg border border-white/15 bg-black/55 px-3 py-2 text-sm text-white/85 backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-black/75 hover:text-white md:top-20" aria-label={t("nav.home")}>
         <ChevronLeft className="w-4 h-4" />{t("nav.home")}
       </Link>
 
@@ -285,14 +287,15 @@ export function DetailsHero({
                 </div>
               ) : null}
 
+              <div className="flex flex-wrap gap-2">{primaryActions}</div>
               {/* Hero CTA */}
               {featuredTrailerKey && (
                 <Button
                   size="lg"
-                  className="w-full justify-center gap-2 bg-white text-black hover:bg-white/90 font-bold shadow-xl hover:shadow-white/20 transition-all hover:scale-[1.02] active:scale-95 rounded-xl sm:w-auto"
+                  className="w-full justify-center gap-2 border border-white/30 bg-black/40 text-white hover:bg-black/60 font-semibold transition-all hover:scale-[1.02] active:scale-95 rounded-xl sm:w-auto"
                   onClick={() => onPlayVideo(featuredTrailerKey)}
                 >
-                  <PlayCircle className="w-5 h-5 fill-black" />
+                  <Play className="w-4 h-4 fill-current" />
                   {t("details.watchTrailer", "Watch Trailer")}
                 </Button>
               )}

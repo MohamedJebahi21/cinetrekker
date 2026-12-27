@@ -1,3 +1,4 @@
+import { BrowseHeader } from "@/components/BrowseHeader";
 import React, { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -418,28 +419,7 @@ export default function AwardWinners() {
       />
 
       <div className="page-container pt-20 pb-24 md:pb-12 space-y-8">
-        {/* Header Block */}
-        <section className="rounded-2xl border border-border/60 bg-card/60 p-6 md:p-8 shadow-sm">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
-              <Award className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="ct-kicker mb-1">
-                {t("awards.kicker", "Prestige-first browsing")}
-              </p>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                {t("awards.title", "Award Winners & Nominees")}
-              </h1>
-              <p className="mt-2 max-w-3xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                {t(
-                  "awards.subtitle",
-                  "Browse award-inspired and critically acclaimed collections across film and television.",
-                )}
-              </p>
-            </div>
-          </div>
-        </section>
+        <BrowseHeader icon={<Award className="h-5 w-5" />} title={t("awards.title", "Award Winners & Nominees")} description={t("awards.subtitle", "Browse award-inspired and critically acclaimed collections across film and television.")} />
 
         {/* Visual Award Category Grid */}
         <section className="ct-panel p-5 rounded-3xl border border-border/40 bg-card/20 backdrop-blur-md">
@@ -448,7 +428,7 @@ export default function AwardWinners() {
             Select Award Ceremony
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="flex flex-wrap gap-2">
             {CATEGORY_CARDS.map((cat) => {
               const isActive = selectedCategory === cat.value;
               const Icon = cat.icon;
@@ -458,14 +438,14 @@ export default function AwardWinners() {
                   key={cat.value}
                   onClick={() => updateParams({ category: cat.value })}
                   className={cn(
-                    "group flex flex-col items-center justify-center p-3 sm:p-4 border rounded-xl transition-colors duration-150 gap-2 cursor-pointer text-center",
+                    "group flex min-h-11 items-center justify-center px-3 py-2 border rounded-lg transition-colors duration-150 gap-2 cursor-pointer text-center",
                     isActive
                       ? "border-primary/50 bg-primary/10 text-primary"
                       : "border-border/60 bg-card/60 hover:border-border hover:bg-card text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <div className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
+                    "flex h-6 w-6 items-center justify-center rounded-md transition-colors",
                     isActive
                       ? "border-primary/40 bg-primary/20 text-primary"
                       : "border-border/60 bg-background/50 text-muted-foreground group-hover:text-foreground"

@@ -2,6 +2,7 @@
 // Composant défini au niveau du module : son identité reste stable entre les rendus,
 // donc React ne démonte pas les menus ouverts pendant la saisie.
 import type { TFunction } from "i18next";
+import { useId } from "react";
 import { Filter, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -74,6 +75,7 @@ export function SearchFiltersPanel({
   sortBy,
   setSortBy,
 }: SearchFiltersPanelProps) {
+  const filterId = useId();
   return (
     <>
       <div className="flex items-center justify-between mb-4">
@@ -105,14 +107,14 @@ export function SearchFiltersPanel({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6">
         {/* Type Filter */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label id={`${filterId}-type`} className="text-xs font-medium text-muted-foreground">
             {t("filters.type")}
           </label>
           <Select
             value={mediaTypeFilter}
             onValueChange={(v) => setMediaTypeFilter(v as MediaType)}
           >
-            <SelectTrigger className="bg-background/50">
+            <SelectTrigger aria-labelledby={`${filterId}-type`} className="bg-background/50">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -135,14 +137,14 @@ export function SearchFiltersPanel({
 
         {/* Runtime Filter */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label id={`${filterId}-runtime`} className="text-xs font-medium text-muted-foreground">
             {t("filters.runtime") || "Runtime"}
           </label>
           <Select
             value={runtimeFilter || "__all__"}
             onValueChange={(v) => setRuntimeFilter(v === "__all__" ? "" : v)}
           >
-            <SelectTrigger className="bg-background/50">
+            <SelectTrigger aria-labelledby={`${filterId}-runtime`} className="bg-background/50">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -168,14 +170,14 @@ export function SearchFiltersPanel({
 
         {/* Year Filter */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label id={`${filterId}-year`} className="text-xs font-medium text-muted-foreground">
             {t("filters.year")}
           </label>
           <Select
             value={yearFilter || "__all__"}
             onValueChange={(v) => setYearFilter(v === "__all__" ? "" : v)}
           >
-            <SelectTrigger className="bg-background/50">
+            <SelectTrigger aria-labelledby={`${filterId}-year`} className="bg-background/50">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -211,14 +213,14 @@ export function SearchFiltersPanel({
 
         {/* Sort */}
         <div className="space-y-1 sm:col-span-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label id={`${filterId}-sort`} className="text-xs font-medium text-muted-foreground">
             {t("filters.sort")}
           </label>
           <Select
             value={sortBy}
             onValueChange={(v) => setSortBy(normalizeSortBy(v))}
           >
-            <SelectTrigger className="bg-background/50">
+            <SelectTrigger aria-labelledby={`${filterId}-sort`} className="bg-background/50">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

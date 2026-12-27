@@ -5,10 +5,10 @@ import { UserMediaItem } from '@/types/media';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { logSupabaseIssue } from '@/lib/supabaseRuntime';
+import { readAllLibraryRows, newestLibraryRowsFirst } from '@/lib/readAllLibraryRows';
 
 const WATCHLIST_QUERY_ID = 'watchlist';
 const WATCHLIST_STORAGE_ID = 'mywatch_watchlist';
-const WATCHLIST_OFFLINE_CACHE_PREFIX = 'mywatch_watchlist_cache_';
 
 /**
  * Hook to fetch watchlist items from Supabase or localStorage
@@ -22,16 +22,16 @@ export function useWatchlistQuery() {
       if (user) {
         try {
           // Verify table schema is accessible
-          const { data, error } = await supabase
-            .from('user_watchlist')
-            .select('id,user_id,media_id,media_type,added_at')
-            .eq('user_id', user.id);
-
-          if (error) {
-            logSupabaseIssue("watchlist query fallback", error);
-            const cached = localStorage.getItem(`${WATCHLIST_OFFLINE_CACHE_PREFIX}${user.id}`);
-            return cached ? (JSON.parse(cached) as UserMediaItem[]) : [];
-          }
+          const data = await readAllLibraryRows(async (after) => {
+            let query = supabase.from('user_watchlist')
+              .select('id,user_id,media_id,media_type,added_at')
+              .eq('user_id', user.id).order('id').limit(500);
+            if (after) query = query.gt('id', after);
+            const { data, error } = await query;
+            if (error) throw error;
+            return data ?? [];
+          });
+          newestLibraryRowsFirst(data, (row) => row.added_at);
 
           const mapped = (data || []).map(item => ({
             id: item.id,
@@ -41,16 +41,10 @@ export function useWatchlistQuery() {
             addedAt: item.added_at,
           })) as UserMediaItem[];
 
-          localStorage.setItem(
-            `${WATCHLIST_OFFLINE_CACHE_PREFIX}${user.id}`,
-            JSON.stringify(mapped),
-          );
-
           return mapped;
         } catch (err) {
           logSupabaseIssue("watchlist fetch fallback", err);
-          const cached = localStorage.getItem(`${WATCHLIST_OFFLINE_CACHE_PREFIX}${user.id}`);
-          return cached ? (JSON.parse(cached) as UserMediaItem[]) : [];
+          throw err;
         }
       } else {
         // Fetch from localStorage

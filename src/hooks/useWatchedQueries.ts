@@ -6,10 +6,10 @@ import { UserMediaItem } from '@/types/media';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { logSupabaseIssue } from '@/lib/supabaseRuntime';
+import { readAllLibraryRows, newestLibraryRowsFirst } from '@/lib/readAllLibraryRows';
 
 const WATCHED_QUERY_ID = 'watched';
 const WATCHED_STORAGE_ID = 'mywatch_watched';
-const WATCHED_OFFLINE_CACHE_PREFIX = 'mywatch_watched_cache_';
 
 /**
  * Hook to fetch watched items from Supabase or localStorage
@@ -23,12 +23,16 @@ export function useWatchedQuery() {
       if (user) {
         try {
           // Fetch from Supabase
-          const { data, error } = await supabase
-            .from('user_watched')
-            .select('id,user_id,media_id,media_type,rating,note,status,watched_at')
-            .eq('user_id', user.id);
-
-          if (error) throw error;
+          const data = await readAllLibraryRows(async (after) => {
+            let query = supabase.from('user_watched')
+              .select('id,user_id,media_id,media_type,rating,note,status,watched_at')
+              .eq('user_id', user.id).order('id').limit(500);
+            if (after) query = query.gt('id', after);
+            const { data, error } = await query;
+            if (error) throw error;
+            return data ?? [];
+          });
+          newestLibraryRowsFirst(data, (row) => row.watched_at);
 
           const mapped = (data || []).map(item => ({
             id: item.id,
@@ -42,16 +46,10 @@ export function useWatchedQuery() {
             watchedAt: item.watched_at,
           })) as UserMediaItem[];
 
-          localStorage.setItem(
-            `${WATCHED_OFFLINE_CACHE_PREFIX}${user.id}`,
-            JSON.stringify(mapped),
-          );
-
           return mapped;
         } catch (error) {
           logSupabaseIssue('watched query fallback', error);
-          const cached = localStorage.getItem(`${WATCHED_OFFLINE_CACHE_PREFIX}${user.id}`);
-          return cached ? (JSON.parse(cached) as UserMediaItem[]) : [];
+          throw error;
         }
       } else {
         // Fetch from localStorage

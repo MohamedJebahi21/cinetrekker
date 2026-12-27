@@ -32,7 +32,7 @@ export default function Partnerships() {
   ];
 
   return (
-    <div className="ct-page-shell min-h-screen">
+    <div className="ct-page-shell document-page min-h-screen">
       <SEO
         title={t("partnerships.seoTitle", "Partnership principles")}
         description={t("partnerships.seoDescription", "CineTrekker’s transparent principles for potential future sponsorships and commercial partnerships.")}

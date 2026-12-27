@@ -5,14 +5,14 @@
 [![Release Quality Gate](https://github.com/MohamedJebahi21/cinetrekker/actions/workflows/release-quality.yml/badge.svg)](https://github.com/MohamedJebahi21/cinetrekker/actions/workflows/release-quality.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node Version](https://img.shields.io/badge/Node.js-22.x-green.svg)](.nvmrc)
-[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://cinetrekker.vercel.app)
+[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://cinetrekker.pages.dev)
 
 ---
 
 ## Live Demo
 
-Experience the live application deployed on Vercel:  
-👉 **[https://cinetrekker.vercel.app](https://cinetrekker.vercel.app)**
+Experience the live application deployed on Cloudflare Pages:  
+👉 **[https://cinetrekker.pages.dev](https://cinetrekker.pages.dev)**
 
 ---
 

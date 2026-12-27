@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import type { ServerResponse } from "node:http";
 import type { Plugin } from "vite";
+import { isAllowedTmdbEndpoint } from "./supabase/functions/_shared/tmdbPolicy.js";
+import { localSupportApi } from "./scripts/vite-local-api.mjs";
 
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const TMDB_PROXY_PATH = "/functions/v1/tmdb-proxy";
@@ -43,11 +45,16 @@ function makeTmdbMiddleware(
       next();
       return;
     }
+    const requestedEndpoint = new URL(url, "http://localhost").searchParams.get("endpoint");
+    if (req.method !== "GET" || !requestedEndpoint || !isAllowedTmdbEndpoint(requestedEndpoint)) {
+      writeJsonResponse(res, 400, { error: "Invalid endpoint" });
+      return;
+    }
 
     // If no direct TMDB key, fall back to the Supabase edge function.
     if (!tmdbApiKey) {
       if (!supabaseFallback) {
-        next();
+        writeJsonResponse(res, 503, { error: "TMDB proxy is not configured" });
         return;
       }
       try {
@@ -66,6 +73,7 @@ function makeTmdbMiddleware(
         const passParams = new URLSearchParams(parsed.searchParams);
         const edgeFnUrl = `${supabaseFallback.origin}/functions/v1/tmdb-proxy?${passParams.toString()}`;
         const edgeRes = await fetch(edgeFnUrl, {
+          signal: AbortSignal.timeout(8000),
           headers: {
             Authorization: `Bearer ${supabaseFallback.anonKey}`,
             apikey: supabaseFallback.anonKey,
@@ -120,6 +128,7 @@ function makeTmdbMiddleware(
 
       const tmdbUrl = `${TMDB_BASE_URL}${endpoint}?${tmdbParams.toString()}`;
       const response = await fetch(tmdbUrl, {
+        signal: AbortSignal.timeout(8000),
         headers: isV4Token
           ? {
               Authorization: `Bearer ${tmdbApiKey}`,
@@ -175,15 +184,15 @@ const cspPlugin = (): Plugin => {
 
   const policy = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://vercel.live https://va.vercel-scripts.com https://challenges.cloudflare.com",
-    "script-src-elem 'self' 'unsafe-inline' https://vercel.live https://va.vercel-scripts.com https://challenges.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://vercel.live https://va.vercel-scripts.com https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com",
+    "script-src-elem 'self' 'unsafe-inline' https://vercel.live https://va.vercel-scripts.com https://challenges.cloudflare.com https://www.google.com https://www.gstatic.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com https://frontend-cdn.perplexity.ai https://r2cdn.perplexity.ai",
     "img-src 'self' blob: data: https: https://image.tmdb.org https://www.themoviedb.org https://*.supabase.co",
     "media-src 'self' blob: https: data:",
     "worker-src 'self' blob:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.themoviedb.org https://vercel.live https://va.vercel-scripts.com wss://*.vercel.com",
-    "frame-src 'self' https://www.youtube.com https://player.vimeo.com https://vercel.live https://challenges.cloudflare.com",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.themoviedb.org https://vercel.live https://va.vercel-scripts.com wss://*.vercel.com https://www.google.com https://www.gstatic.com",
+    "frame-src 'self' https://www.youtube.com https://player.vimeo.com https://vercel.live https://challenges.cloudflare.com https://www.google.com https://recaptcha.google.com",
     allowVsCodeSimpleBrowser
       ? "frame-ancestors 'self' vscode-webview: https://*.vscode-cdn.net https://*.vscode-webview.net"
       : "frame-ancestors 'none'",
@@ -276,12 +285,6 @@ export default defineConfig(({ mode }) => {
       },
       proxy: supabaseOrigin
         ? {
-            "/api/tmdb-proxy": {
-              target: supabaseOrigin,
-              changeOrigin: true,
-              secure: true,
-              rewrite: (path) => path.replace(/^\/api\/tmdb-proxy/, "/functions/v1/tmdb-proxy"),
-            },
             "/functions/v1": {
               target: supabaseOrigin,
               changeOrigin: true,
@@ -309,6 +312,7 @@ export default defineConfig(({ mode }) => {
         : undefined,
     },
     plugins: [
+      localSupportApi(env),
       devTmdbProxyPlugin(
         normalizeSecret(env.TMDB_API_KEY),
         supabaseOrigin && env.VITE_SUPABASE_ANON_KEY
@@ -378,10 +382,6 @@ export default defineConfig(({ mode }) => {
               return "vendor-ui";
             }
 
-            if (id.includes("node_modules/framer-motion")) {
-              return "vendor-motion";
-            }
-
             if (id.includes("node_modules/lucide-react")) {
               return "vendor-icons";
             }
@@ -395,17 +395,6 @@ export default defineConfig(({ mode }) => {
               id.includes("node_modules/react-i18next")
             ) {
               return "vendor-i18n";
-            }
-
-            if (id.includes("node_modules/@supabase/supabase-js")) {
-              return "vendor-supabase";
-            }
-
-            if (
-              id.includes("node_modules/recharts") ||
-              id.includes("node_modules/d3-")
-            ) {
-              return "vendor-charts";
             }
 
             return undefined;

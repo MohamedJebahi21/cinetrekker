@@ -1,6 +1,8 @@
 import { json } from "./_lib/http.js";
 import { getServerEnv } from "./_lib/env.js";
 import { createServerLogger } from "./_lib/logger.js";
+import { reportOperationalEvent } from "./_lib/operationalMonitor.js";
+import { isAllowedTmdbEndpoint } from "../supabase/functions/_shared/tmdbPolicy.js";
 import {
   enforceRequestSecurity,
   ensureRequestId,
@@ -10,25 +12,8 @@ const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const EXCLUDED_PARAMS = new Set(["endpoint", "maturity_level"]);
 const logger = createServerLogger("tmdb-proxy");
 
-// Liste blanche des chemins TMDB réellement utilisés par l'application.
-// Tout autre chemin est refusé : le proxy ne doit pas relayer l'API TMDB
-// complète avec la clé du serveur (comptes, listes, authentification, etc.).
-const ALLOWED_ENDPOINT_PATTERNS = [
-  /^\/trending\/(?:all|movie|tv|person)\/(?:day|week)$/,
-  /^\/search\/(?:multi|movie|tv|person)$/,
-  /^\/discover\/(?:movie|tv)$/,
-  /^\/genre\/(?:movie|tv)\/list$/,
-  /^\/movie\/(?:popular|top_rated|upcoming|now_playing)$/,
-  /^\/tv\/(?:popular|top_rated|on_the_air|airing_today)$/,
-  /^\/person\/popular$/,
-  /^\/(?:movie|tv|person)\/\d+$/,
-  /^\/(?:movie|tv)\/\d+\/(?:videos|similar|recommendations|watch\/providers|credits|release_dates|content_ratings|external_ids|images|keywords|reviews)$/,
-  /^\/tv\/\d+\/season\/\d+$/,
-  /^\/person\/\d+\/(?:combined_credits|movie_credits|tv_credits|images|external_ids)$/,
-];
-
 export function is_allowed_tmdb_endpoint(endpoint) {
-  return ALLOWED_ENDPOINT_PATTERNS.some((pattern) => pattern.test(endpoint));
+  return isAllowedTmdbEndpoint(endpoint);
 }
 
 function getCacheControlHeader(endpoint) {
@@ -186,7 +171,8 @@ export default async function handler(req, res) {
     return json(res, security.status, { error: security.error });
   }
 
-  const tmdbApiKey = getServerEnv("TMDB_API_KEY");
+  const rawTmdbApiKey = getServerEnv("TMDB_API_KEY");
+  const tmdbApiKey = rawTmdbApiKey.replace(/^Bearer\s+/i, "").trim();
   if (!tmdbApiKey) {
     logger.error("TMDB server configuration is missing.");
     return json(res, 503, { error: "Content data is temporarily unavailable." });
@@ -213,7 +199,7 @@ export default async function handler(req, res) {
 
   const tmdbParams = new URLSearchParams();
   for (const [key, value] of Object.entries(req.query || {})) {
-    if (EXCLUDED_PARAMS.has(key)) continue;
+    if (EXCLUDED_PARAMS.has(key) || key === "api_key") continue;
     if (Array.isArray(value)) {
       if (value[0]) tmdbParams.set(key, String(value[0]));
       continue;
@@ -275,6 +261,14 @@ export default async function handler(req, res) {
       await response.json(),
       maturityRating,
     );
+    if (process.env.ENABLE_PROVIDER_METRICS === "true" && endpoint.startsWith("/search/")) {
+      await reportOperationalEvent({
+        event: "catalog_search_summary", severity: "info", scope: "tmdb-proxy",
+        message: "Catalog search completed.",
+        details: { durationMs: Date.now() - upstreamStartedAt, resultCount: Array.isArray(data?.results) ? data.results.length : 0 },
+        shouldAlert: false,
+      });
+    }
     res.setHeader("Cache-Control", getCacheControlHeader(endpoint));
     return json(res, 200, data);
   } catch (error) {

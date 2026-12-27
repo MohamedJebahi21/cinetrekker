@@ -48,6 +48,9 @@ jobs:
       - name: Unit checks
         run: npm run test:unit
 
+      - name: Complete audit regression checks
+        run: npm run test:audit
+
       - name: Production readiness safety checks
         run: npm run test:readiness
 
@@ -59,10 +62,22 @@ jobs:
         run: npm run test:analytics-privacy
 
       - name: Chromium smoke checks
-        run: npm run test:smoke
+        run: npm run test:smoke -- --workers=2
+
+      - name: Audit roadmap browser checks
+        run: >-
+          npm exec -- playwright test
+          tests/audit-roadmap.spec.ts tests/media-card-watched.spec.ts
+          --project=chromium --workers=2
 
       - name: Mobile Safari search regression
         run: npm run test:e2e:mobile:search-regressions
+
+      - name: Mobile Safari audit checks
+        run: >-
+          npm exec -- playwright test tests/mobile-full-audit.spec.ts
+          tests/mobile-features.spec.ts tests/mobile-menu-keyboard.spec.ts
+          tests/profile-social-mobile.spec.ts --project=mobile-safari --workers=2
 
       - name: Discovery layout and visual regression gates
         run: >-

@@ -1,5 +1,5 @@
 import { json, parseBody } from "./_lib/http.js";
-import { getSupabaseAdminClient } from "./_lib/supabaseAdmin.js";
+import { getSupabaseCallerClient } from "./_lib/supabaseAdmin.js";
 import { requireAuthenticatedUser } from "./_lib/requestSecurity.js";
 import { reportSecurityEvent } from "./_lib/securityMonitor.js";
 import { createServerLogger } from "./_lib/logger.js";
@@ -81,7 +81,7 @@ export default async function handler(req: ApiServerRequest, res: ApiServerRespo
     }
 
     try {
-      const supabase = getSupabaseAdminClient();
+      const supabase = getSupabaseCallerClient(req);
       const { data, error } = await supabase
         .from("movie_followers")
         .select("id, user_id, movie_id, created_at")
@@ -126,7 +126,7 @@ export default async function handler(req: ApiServerRequest, res: ApiServerRespo
   }
 
   try {
-    const supabase = getSupabaseAdminClient();
+    const supabase = getSupabaseCallerClient(req);
 
     if (req.method === "DELETE") {
       const { data, error } = await supabase

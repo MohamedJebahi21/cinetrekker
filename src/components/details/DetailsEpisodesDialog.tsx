@@ -113,6 +113,7 @@ export function DetailsEpisodesDialog({
                           )}
                         >
                           <Checkbox
+                            aria-label={`${t("episodes.season")} ${n}, ${t("episodes.episode")} ${ep.episode_number} · ${ep.name}`}
                             checked={ew}
                             onCheckedChange={() =>
                               onToggleEpisode(n, ep.episode_number, ep.name, ep.air_date ?? null)

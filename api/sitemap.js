@@ -2,8 +2,9 @@ import { validateEnv } from "./_lib/validateEnv.js";
 import { fetchDynamicContentRoutes } from "./_lib/tmdbSitemap.js";
 import { getServerEnv } from "./_lib/env.js";
 import { createServerLogger } from "./_lib/logger.js";
+import { reportOperationalEvent } from "./_lib/operationalMonitor.js";
 
-const BASE_URL = getServerEnv("APP_BASE_URL", "https://cinetrekker.vercel.app");
+const BASE_URL = getServerEnv("APP_BASE_URL", "https://cinetrekker.pages.dev");
 const logger = createServerLogger("sitemap");
 
 // Static routes that are indexable (auth-only pages and user-specific pages removed)
@@ -125,6 +126,14 @@ export default async function handler(_req, res) {
       "Sitemap dynamic route generation fallback:",
       error?.message || error,
     );
+    await reportOperationalEvent({
+      event: "sitemap_catalog_unavailable",
+      scope: "sitemap",
+      message: "Catalog sitemap generation is temporarily unavailable.",
+      shouldAlert: true,
+    });
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(503).send("Sitemap temporarily unavailable");
   }
 
   const dynamicUrls = dynamicRoutes.map((route) => ({

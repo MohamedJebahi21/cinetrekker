@@ -1,4 +1,5 @@
-﻿import { useTranslation } from "react-i18next";
+import { DocumentContents } from "@/components/DocumentContents";
+import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 import { Info, Sparkles, Database, ShieldCheck, Cpu } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,7 +43,7 @@ export default function About() {
   ];
 
   return (
-    <div className="ct-page-shell min-h-screen">
+    <div className="ct-page-shell document-page min-h-screen">
       <div className="page-container pt-20 pb-24 md:pb-10">
       <SEO
         title={t("about.seoTitle", "About CineTrekker Movie Tracker")}
@@ -63,8 +64,8 @@ export default function About() {
           toFaqJsonLd(faqItems),
         ]}
       />
-      <div className="mx-auto max-w-4xl py-10 space-y-6">
-        <header className="ct-panel-strong p-6 md:p-7">
+      <div className="document-page mx-auto max-w-3xl py-6 space-y-5">
+        <header className="document-header pb-4">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15">
               <Info className="h-5 w-5 text-primary" />
@@ -87,7 +88,9 @@ export default function About() {
           </div>
         </header>
 
-        <section className="ct-panel p-6 md:p-7">
+        <DocumentContents items={[{ id: "about-how", label: safeT(t, "about.howItWorksTitle", "How the movie tracker experience works") }, { id: "about-features", label: safeT(t, "about.whatYouCanDo", "What You Can Do") }, { id: "about-sources", label: safeT(t, "about.dataSources", "Data Sources and Accounts") }, { id: "about-technology", label: safeT(t, "about.techStack", "Technology Stack") }, { id: "about-goal", label: safeT(t, "about.productGoal", "Product Goal") }]} />
+
+        <section id="about-how" className="document-section">
           <h2 className="text-2xl font-bold text-foreground">
             {safeT(
               t,
@@ -113,7 +116,7 @@ export default function About() {
           </div>
         </section>
 
-        <Card className="ct-panel">
+        <Card id="about-features" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -130,7 +133,7 @@ export default function About() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="about-sources" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground">
               <Database className="h-5 w-5 text-primary" />
@@ -192,7 +195,7 @@ export default function About() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="about-technology" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground">
               <Cpu className="h-5 w-5 text-primary" />
@@ -208,7 +211,7 @@ export default function About() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="about-goal" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground">
               <ShieldCheck className="h-5 w-5 text-primary" />

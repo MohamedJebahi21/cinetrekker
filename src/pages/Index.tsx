@@ -512,24 +512,17 @@ export default function Index() {
           <AuthHomeSkeleton />
         ) : user ? (
           <>
-            <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
-              <TonightsPick />
-            </MotionRevealSection>
             <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-22">
               <ContinueWatching />
+            </MotionRevealSection>
+            <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
+              <TonightsPick />
             </MotionRevealSection>
               {!hasLibraryActivity ? (
                 <MotionRevealSection tone="soft" delayClassName="delay-150">
                   <ActivationJourney />
                 </MotionRevealSection>
               ) : null}
-            <MotionRevealSection tone="bold" delayClassName="delay-150" accentOpacityClassName="opacity-16">
-              <DeferredSection>
-                <Suspense fallback={null}>
-                  <DailyCheckInCard />
-                </Suspense>
-              </DeferredSection>
-            </MotionRevealSection>
             <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-16">
               {freshDiscoverySection}
             </MotionRevealSection>
@@ -543,6 +536,14 @@ export default function Index() {
                 {personalizedSection}
               </MotionRevealSection>
             )}
+
+            <MotionRevealSection tone="bold" delayClassName="delay-150" accentOpacityClassName="opacity-16">
+              <DeferredSection>
+                <Suspense fallback={null}>
+                  <DailyCheckInCard />
+                </Suspense>
+              </DeferredSection>
+            </MotionRevealSection>
 
             <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-20">
               <DeferredSection>

@@ -7,8 +7,8 @@ const source = readFileSync(new URL("../src/pages/Discover.tsx", import.meta.url
 test("Discover keeps category browsing compact and reveals mood picks on demand", () => {
   assert.match(source, /const \[moodPickerOpen, setMoodPickerOpen\] = useState\(false\)/);
   assert.match(source, /ct-toolbar flex flex-col gap-3/);
-  assert.match(source, /aria-label="Discovery controls"/);
-  assert.match(source, /aria-label="Browse discovery categories"/);
+  assert.match(source, /aria-label=\{t\("discover\.controls"\)\}/);
+  assert.match(source, /aria-label=\{t\("discover\.categories"\)\}/);
   assert.match(source, /aria-controls="discover-mood-picker"/);
   assert.match(source, /aria-expanded=\{moodPickerOpen \|\| activeMood !== null\}/);
   assert.match(source, /\{\(moodPickerOpen \|\| activeMood !== null\) && \(/);
@@ -30,5 +30,5 @@ test("Discover preserves all category destinations and mood-result links", () =>
   }
 
   assert.match(source, /Link to=\{`\/search\?genre=\$\{MOODS\[activeMood\]\.genre\}&sort=\$\{MOODS\[activeMood\]\.sort\}`\}/);
-  assert.match(source, /Showing <span className="font-semibold text-foreground">\{MOODS\[activeMood\]\.label\}<\/span> picks/);
+  assert.match(source, /t\("discover\.showingMood", \{ mood: t\("discoverMood\." \+ MOODS\[activeMood\]\.label/);
 });

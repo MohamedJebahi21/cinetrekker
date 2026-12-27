@@ -1,4 +1,5 @@
-﻿import { useTranslation } from "react-i18next";
+import { DocumentContents } from "@/components/DocumentContents";
+import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 import {
   Shield,
@@ -36,8 +37,8 @@ export default function Privacy() {
         )}
         canonical="https://cinetrekker.vercel.app/privacy"
       />
-      <div className="mx-auto max-w-4xl py-10 space-y-6">
-        <header className="ct-panel-strong p-6 md:p-7">
+      <div className="document-page mx-auto max-w-3xl py-6 space-y-5">
+        <header className="document-header pb-4">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15">
               <Shield className="h-5 w-5 text-primary" />
@@ -50,7 +51,9 @@ export default function Privacy() {
           </div>
         </header>
 
-        <Card className="ct-panel">
+        <DocumentContents items={[{ id: "privacy-section-1", label: t("privacy.dataCollected", "Data We Collect") }, { id: "privacy-section-2", label: t("privacy.dataUsage", "How We Use Data") }, { id: "privacy-section-3", label: safeT(t, "privacy.googleSignIn", "Google Sign-In") }, { id: "privacy-section-4", label: safeT(t, "privacy.cookiesAndStorage", "Cookies and Local Storage") }, { id: "privacy-section-5", label: safeT(t, "privacy.providers", "Service Providers and Infrastructure") }, { id: "privacy-section-6", label: t("privacy.dataSharing", "Data Sharing") }, { id: "privacy-section-7", label: safeT(t, "privacy.retention", "Data Retention") }, { id: "privacy-section-8", label: safeT(t, "privacy.yourRights", "Your Controls and Rights") }, { id: "privacy-section-9", label: t("privacy.contact", "Contact and Requests") }]} />
+
+        <Card id="privacy-section-1" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Database className="h-5 w-5 text-primary" />{t("privacy.dataCollected", "Data We Collect")}</CardTitle>
           </CardHeader>
@@ -64,7 +67,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="privacy-section-2" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Lock className="h-5 w-5 text-primary" />{t("privacy.dataUsage", "How We Use Data")}</CardTitle>
           </CardHeader>
@@ -74,7 +77,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="privacy-section-3" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><KeyRound className="h-5 w-5 text-primary" />{safeT(t, "privacy.googleSignIn", "Google Sign-In")}</CardTitle>
           </CardHeader>
@@ -84,7 +87,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="privacy-section-4" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Cookie className="h-5 w-5 text-primary" />{safeT(t, "privacy.cookiesAndStorage", "Cookies and Local Storage")}</CardTitle>
           </CardHeader>
@@ -94,7 +97,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="privacy-section-5" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Server className="h-5 w-5 text-primary" />{safeT(t, "privacy.providers", "Service Providers and Infrastructure")}</CardTitle>
           </CardHeader>
@@ -104,7 +107,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="privacy-section-6" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Share2 className="h-5 w-5 text-primary" />{t("privacy.dataSharing", "Data Sharing")}</CardTitle>
           </CardHeader>
@@ -114,7 +117,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="privacy-section-7" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Clock3 className="h-5 w-5 text-primary" />{safeT(t, "privacy.retention", "Data Retention")}</CardTitle>
           </CardHeader>
@@ -124,7 +127,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="privacy-section-8" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><UserCheck className="h-5 w-5 text-primary" />{safeT(t, "privacy.yourRights", "Your Controls and Rights")}</CardTitle>
           </CardHeader>
@@ -133,7 +136,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="ct-panel">
+        <Card id="privacy-section-9" className="document-section">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground"><Mail className="h-5 w-5 text-primary" />{t("privacy.contact", "Contact and Requests")}</CardTitle>
           </CardHeader>

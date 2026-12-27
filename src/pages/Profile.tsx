@@ -1,8 +1,6 @@
 import type { CrewMember, Creator, CastMember } from "@/types/media";
 import { useTranslation } from "react-i18next";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -72,9 +70,7 @@ import {
   searchTV,
 } from "@/services/tmdb";
 
-const ActorMatchesSection = lazy(
-  () => import("@/components/profile/ActorMatchesSection"),
-);
+import { ProfileActorMatches } from "@/components/profile/ProfileActorMatches";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -1185,16 +1181,16 @@ export default function Profile() {
   }, [favoriteMovies, favoriteSeries]);
 
   const levelProgress = useMemo(() => {
-    if (moviesWatched <= 50) return (moviesWatched / 50) * 100;
-    if (moviesWatched <= 150) return ((moviesWatched - 50) / 100) * 100;
-    if (moviesWatched <= 300) return ((moviesWatched - 150) / 150) * 100;
+    if (moviesWatched < 50) return (moviesWatched / 50) * 100;
+    if (moviesWatched < 150) return ((moviesWatched - 50) / 100) * 100;
+    if (moviesWatched < 300) return ((moviesWatched - 150) / 150) * 100;
     return 100;
   }, [moviesWatched]);
 
   const nextLevelRequirement = useMemo(() => {
-    if (moviesWatched <= 50) return { name: text("profile.levelMovieBuff", "Movie Buff"), count: 50 };
-    if (moviesWatched <= 150) return { name: text("profile.levelCinephile", "Cinephile"), count: 150 };
-    if (moviesWatched <= 300) return { name: text("profile.levelFilmHistorian", "Film Historian"), count: 300 };
+    if (moviesWatched < 50) return { name: text("profile.levelMovieBuff", "Movie Buff"), count: 50 };
+    if (moviesWatched < 150) return { name: text("profile.levelCinephile", "Cinephile"), count: 150 };
+    if (moviesWatched < 300) return { name: text("profile.levelFilmHistorian", "Film Historian"), count: 300 };
     return null;
   }, [moviesWatched, text]);
 
@@ -1840,7 +1836,7 @@ export default function Profile() {
         animate="visible"
       >
         {/* Widescreen Cover Backdrop */}
-        <div className="absolute inset-x-0 top-0 z-0 h-[200px] md:h-[260px] w-full overflow-hidden border-b border-border">
+        <div className="absolute inset-x-0 top-0 z-0 h-36 md:h-44 w-full overflow-hidden border-b border-border">
           {profileCoverBackdrop ? (
             <img
               src={getBackdropUrl(profileCoverBackdrop, "w1280") ?? ""}
@@ -1859,7 +1855,7 @@ export default function Profile() {
 
         {!isLoadingProfile && (
           <TooltipProvider>
-            <div className="relative z-10 mt-10 md:mt-20">
+            <div className="relative z-10 mt-4 md:mt-8">
               <motion.section variants={itemVariants} className="mb-8">
                 <ProfileIdentityHero
                   profilePhoto={profilePhoto}
@@ -1983,50 +1979,9 @@ export default function Profile() {
                   ) : null}
 
                   {shouldShowProfileSection("taste") ? (
-                  <motion.section variants={itemVariants}>
-                    <div className="mb-4 space-y-1">
-                      <h2 className="flex items-center gap-2 text-xl font-bold">
-                        <Sparkles className="h-5 w-5 text-primary" />
-                        {t("profile.actorMatches")}
-                      </h2>
-                      <p className="text-sm text-muted-foreground">
-                        {text(
-                          "profile.actorMatchesIntro",
-                          "Discover performers whose age range and genre footprint line up with the movies you rate most.",
-                        )}
-                      </p>
-                    </div>
-                    <Suspense
-                      fallback={
-                        <div className="grid grid-cols-1 gap-3">
-                          {[...Array(4)].map((_, index) => (
-                            <div
-                              key={index}
-                              className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-3"
-                            >
-                              <div className="flex gap-3">
-                                <div className="h-32 w-24 rounded-md skeleton-shimmer" />
-                                <div className="flex-1 space-y-2">
-                                  <div className="h-4 w-1/2 rounded skeleton-shimmer" />
-                                  <div className="h-3 w-1/3 rounded skeleton-shimmer" />
-                                  <div className="h-3 w-2/3 rounded skeleton-shimmer" />
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      }
-                    >
-                      <ActorMatchesSection
-                        dateOfBirth={dateOfBirth}
-                        userAge={userAge}
-                        language={i18n.language}
-                        hasPreferences={favoriteGenres.length > 0}
-                        ratingsCount={ratingsCount}
-                        favoriteGenres={favoriteGenres}
-                      />
-                    </Suspense>
-                  </motion.section>
+                    <ProfileActorMatches variants={itemVariants} dateOfBirth={dateOfBirth}
+                      userAge={userAge} language={i18n.language} hasPreferences={favoriteGenres.length > 0}
+                      ratingsCount={ratingsCount} favoriteGenres={favoriteGenres} />
                   ) : null}
                 </div>
 

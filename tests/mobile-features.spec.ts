@@ -59,7 +59,7 @@ test.describe("Mobile navigation", () => {
   });
 
   test("hamburger menu opens, shows links, and closes", async ({ page }) => {
-    const openMenuButton = page.getByRole("button", { name: /^menu$/i });
+    const openMenuButton = page.getByRole("button", { name: /^menu$/i }).and(page.locator('[aria-haspopup="dialog"]'));
     const mobileDialog = page.getByRole("dialog", { name: /menu/i });
 
     await expect(openMenuButton).toBeVisible();
@@ -80,7 +80,7 @@ test.describe("Mobile navigation", () => {
     const mobileNav = page.locator("nav.mobile-nav-safe");
     await expect(mobileNav.getByRole("button", { name: /^discover$/i })).toBeVisible();
     await expect(mobileNav.getByRole("button", { name: /^search$/i })).toBeVisible();
-    await expect(mobileNav.getByRole("button", { name: /^watchlist$/i })).toBeVisible();
+    await expect(mobileNav.getByRole("button", { name: /^library$/i })).toBeVisible();
     await mobileNav.getByRole("button", { name: /^search$/i }).click();
     await expect(page).toHaveURL(/\/search$/);
 

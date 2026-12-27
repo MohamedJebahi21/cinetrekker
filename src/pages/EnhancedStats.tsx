@@ -334,12 +334,13 @@ export default function EnhancedStats() {
 
           {/* Filtering controls inside main header bar */}
           <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm font-medium text-muted-foreground">Time range and filters</span>
             {/* Year selector */}
             <Select
               value={selectedYear.toString()}
               onValueChange={(value) => setSelectedYear(value === "all" ? "all" : Number(value))}
             >
-              <SelectTrigger className="w-28 border-border/50 bg-card/60 text-foreground">
+              <SelectTrigger aria-label="Time range" className="w-28 border-border/50 bg-card/60 text-foreground">
                 <SelectValue placeholder="Year" />
               </SelectTrigger>
               <SelectContent className="border-border/50 bg-popover/95 backdrop-blur-sm">
@@ -444,7 +445,7 @@ export default function EnhancedStats() {
                   <Flame className="h-4.5 w-4.5 fill-current animate-pulse" />
                   Screen Time Summary
                 </p>
-                <h2 className="text-xl font-black text-foreground">Annual Watch Time</h2>
+                <h2 className="text-xl font-semibold text-foreground">Watch time</h2>
                 <p className="text-sm text-muted-foreground max-w-md">
                   A comprehensive breakdown of hours spent watching movies and episodes within the selected filters.
                 </p>
@@ -665,7 +666,7 @@ export default function EnhancedStats() {
             {/* Average Rating & comparison grid */}
             <div className="grid gap-6 md:grid-cols-3">
               {/* Highlight Card 1: Avg User Rating */}
-              <div className="ct-panel bg-card/50 backdrop-blur-sm border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
+              <div className="border-b border-border/70 py-4 flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Average User Rating
@@ -683,7 +684,7 @@ export default function EnhancedStats() {
               </div>
 
               {/* Highlight Card 2: TMDB rating comparison */}
-              <div className="ct-panel bg-card/50 backdrop-blur-sm border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
+              <div className="border-b border-border/70 py-4 flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     vs Global Community
@@ -704,7 +705,7 @@ export default function EnhancedStats() {
               </div>
 
               {/* Highlight Card 3: Genre archetypes match */}
-              <div className="ct-panel bg-card/50 backdrop-blur-sm border-border/50 p-5 rounded-2xl flex items-center justify-between gap-4">
+              <div className="border-b border-border/70 py-4 flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Top Genre Preference

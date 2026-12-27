@@ -6,6 +6,7 @@ import {
 import { createFallbackMedia } from "@/lib/mediaFallback";
 import { createLogger } from "@/lib/logger";
 import type { Media } from "@/types/media";
+import { mapWithConcurrency } from "@/lib/mapWithConcurrency";
 
 const enrichmentLogger = createLogger("media-enrichment");
 
@@ -68,9 +69,13 @@ export async function enrichMediaItems<
     logScope = "media-enrichment",
   } = options;
 
-  const settled = await Promise.allSettled(
-    items.map((item) => fetchMediaDetailsByReference(getReference(item), language)),
-  );
+  const settled = await mapWithConcurrency(items, 5, async (item): Promise<PromiseSettledResult<MediaDetails>> => {
+    try {
+      return { status: "fulfilled", value: await fetchMediaDetailsByReference(getReference(item), language) };
+    } catch (reason) {
+      return { status: "rejected", reason };
+    }
+  });
 
   const fallbackEntries = settled.flatMap((result, index) => {
     if (result.status === "fulfilled") {

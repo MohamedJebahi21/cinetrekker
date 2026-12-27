@@ -25,7 +25,7 @@ export default function Measurement() {
   ];
 
   return (
-    <div className="ct-page-shell min-h-screen">
+    <div className="ct-page-shell document-page min-h-screen">
       <SEO
         title={t("measurement.seoTitle", "Measurement methodology")}
         description={t("measurement.seoDescription", "How CineTrekker handles consent-gated, privacy-preserving aggregate product measurement.")}

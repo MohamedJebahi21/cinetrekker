@@ -12,7 +12,8 @@ function getCaptchaConfig() {
   const turnstileSecret = getServerEnv("TURNSTILE_SECRET_KEY");
   const recaptchaSecret = getServerEnv("RECAPTCHA_SECRET_KEY");
 
-  if (turnstileSecret) {
+  const client = getBotProtectionClientConfig();
+  if (turnstileSecret && (!client.provider || client.provider === "turnstile")) {
     return {
       provider: "turnstile",
       secret: turnstileSecret,
@@ -20,7 +21,7 @@ function getCaptchaConfig() {
     };
   }
 
-  if (recaptchaSecret) {
+  if (recaptchaSecret && (!client.provider || client.provider === "recaptcha")) {
     return {
       provider: "recaptcha",
       secret: recaptchaSecret,
@@ -40,8 +41,8 @@ export function getBotProtectionClientConfig() {
   const recaptchaSiteKey = getServerEnv("VITE_RECAPTCHA_SITE_KEY");
 
   return {
-    provider: turnstileSiteKey ? "turnstile" : recaptchaSiteKey ? "recaptcha" : null,
-    siteKey: turnstileSiteKey || recaptchaSiteKey || "",
+    provider: turnstileSiteKey && getServerEnv("TURNSTILE_SECRET_KEY") ? "turnstile" : recaptchaSiteKey && getServerEnv("RECAPTCHA_SECRET_KEY") ? "recaptcha" : null,
+    siteKey: turnstileSiteKey && getServerEnv("TURNSTILE_SECRET_KEY") ? turnstileSiteKey : recaptchaSiteKey && getServerEnv("RECAPTCHA_SECRET_KEY") ? recaptchaSiteKey : "",
     honeypotFieldName: DEFAULT_HONEYPOT_FIELD,
   };
 }

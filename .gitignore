@@ -31,8 +31,9 @@ node_modules
 !.env.example
 !supabase/functions/.env.example
 
-# ── Vercel local project link (do NOT commit; re-link with `vercel link`) ────
+# ── Vercel / Cloudflare local project caches ─────────────────────────────────
 .vercel
+.wrangler
 
 # ── Supabase ──────────────────────────────────────────────────────────────────
 .supabase

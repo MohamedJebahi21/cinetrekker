@@ -34,7 +34,7 @@ function HeroSectionSkeleton({ isMobileViewport }: { isMobileViewport: boolean }
       <section className="w-full border-b border-border/30 bg-background" aria-busy="true" aria-label="Loading weekly spotlight">
         <div className="md:hidden">
           <h1 className="sr-only">CineTrekker movie and TV tracker</h1>
-          <div className="min-h-[54svh] bg-card/45 skeleton-shimmer sm:min-h-[60svh]" />
+          <div className="min-h-[34svh] bg-card/45 skeleton-shimmer sm:min-h-[40svh]" />
           <div className="space-y-3 px-4 pb-3 pt-2">
             <div className="h-11 w-full rounded-md bg-card/45 skeleton-shimmer" />
             <div className="rounded-[1.75rem] border border-border/50 bg-card/45 p-4">
@@ -51,7 +51,7 @@ function HeroSectionSkeleton({ isMobileViewport }: { isMobileViewport: boolean }
 
   return (
     <section className="w-full border-b border-border/30 bg-background" aria-busy="true" aria-label="Loading weekly spotlight">
-      <div className="relative min-h-[550px] overflow-hidden bg-card/45 skeleton-shimmer lg:min-h-[600px]">
+      <div className="relative min-h-[340px] overflow-hidden bg-card/45 skeleton-shimmer lg:min-h-[390px]">
         <div className="absolute inset-y-0 left-0 flex w-full max-w-[700px] flex-col justify-center p-8 lg:p-16">
           <div className="h-4 w-32 rounded-md skeleton-shimmer" />
           <div className="mt-5 h-8 w-4/5 rounded-md skeleton-shimmer lg:h-12" />
@@ -95,7 +95,7 @@ export function HeroSection() {
     return () => mql.removeEventListener("change", onChange);
   }, []);
 
-  const { data: weeklyResponse } = useQuery({
+  const { data: weeklyResponse, isLoading, isError, refetch } = useQuery({
     queryKey: ["hero-top-weekly", language, includeAdult],
     queryFn: () => getTrending("all", "week", language, 1, includeAdult),
   });
@@ -150,7 +150,19 @@ export function HeroSection() {
   }, [activeIndex, topWeekly.length, goToSlide]);
 
   if (topWeekly.length === 0) {
-    return <HeroSectionSkeleton isMobileViewport={isMobileViewport} />;
+    if (isLoading) return <HeroSectionSkeleton isMobileViewport={isMobileViewport} />;
+    return (
+      <section className="page-container border-b border-border/60 py-8" aria-label={t("home.spotlight", "Weekly spotlight")}>
+        <h2 className="section-title">{t("home.spotlight", "Weekly spotlight")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {isError ? t("common.loadFailed", "The spotlight could not be loaded.") : t("home.spotlightEmpty", "No spotlight titles are available right now.")}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {isError && <Button variant="outline" onClick={() => void refetch()}>{t("common.retry", "Retry")}</Button>}
+          <Button asChild><Link to="/discover">{t("nav.discover", "Discover")}</Link></Button>
+        </div>
+      </section>
+    );
   }
 
   const activeItem = topWeekly[activeIndex];
@@ -195,7 +207,7 @@ export function HeroSection() {
     >
       {/* ── Desktop layout: full-width backdrop with floating elements ── */}
       {!isMobileViewport && (
-      <div className="relative min-h-[520px] lg:min-h-[560px] w-full overflow-hidden">
+      <div className="relative min-h-[340px] lg:min-h-[390px] w-full overflow-hidden">
         {/* Animated backdrop */}
         <img
           key={`hero-bg-${activeItem.id}`}
@@ -235,7 +247,7 @@ export function HeroSection() {
             </p>
 
             {/* Title */}
-            <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white drop-shadow-md lg:text-5xl xl:text-6xl">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white drop-shadow-md lg:text-4xl xl:text-5xl">
               {activeTitle}
             </h1>
 
@@ -367,7 +379,7 @@ export function HeroSection() {
         <h1 className="sr-only">{t("home.mobilePageTitle", "CineTrekker movie and TV tracker")}</h1>
         <div className="relative overflow-hidden bg-background">
           {/* Backdrop */}
-          <div className="relative min-h-[54svh] sm:min-h-[60svh]">
+          <div className="relative min-h-[34svh] sm:min-h-[40svh]">
             <img
               key={`hero-mob-bg-${activeItem.id}`}
               src={heroImage}
@@ -456,14 +468,9 @@ export function HeroSection() {
                 {activeTitle}
               </h2>
 
-              <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
-                {t(
-                  "home.heroValueProp",
-                  "Track what you watch, save what is next, and discover your next favorite in one place.",
-                )}
-              </p>
 
-              <div className="mt-3 grid grid-cols-[1fr_auto_auto] gap-2">
+
+              <div className="mt-3 flex flex-wrap gap-2">
                 <Button asChild className="h-11 rounded-lg bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
                   <Link to={activeMediaPath}>
                     <Info className="mr-2 h-4 w-4" />{t("common.details", "Details")}
@@ -471,8 +478,7 @@ export function HeroSection() {
                 </Button>
                 <Button
                   variant="outline"
-                  size="icon"
-                  className="h-11 w-11 rounded-lg border-border/50 bg-foreground/5 text-foreground hover:bg-foreground/10"
+                  className="h-11 gap-1.5 rounded-lg border-border/50 bg-foreground/5 text-foreground hover:bg-foreground/10"
                   onClick={() => { void (inWatchlist ? removeFromWatchlist(activeItem.id, activeMediaType) : addToWatchlist(activeItem.id, activeMediaType)); }}
                   aria-label={
                     inWatchlist
@@ -481,11 +487,11 @@ export function HeroSection() {
                   }
                 >
                   <Bookmark className={cn("h-4 w-4", inWatchlist && "fill-current")} />
+                  {inWatchlist ? t("details.inWatchlist", "In Watchlist") : t("common.save", "Save")}
                 </Button>
                 <Button
                   variant="outline"
-                  size="icon"
-                  className={cn("h-11 w-11 rounded-lg border-border/50 bg-foreground/5 text-foreground hover:bg-foreground/10", inWatched && "border-green-500/40 bg-green-500/10 text-green-700 dark:text-green-300")}
+                  className={cn("h-11 gap-1.5 rounded-lg border-border/50 bg-foreground/5 text-foreground hover:bg-foreground/10", inWatched && "border-green-500/40 bg-green-500/10 text-green-700 dark:text-green-300")}
                   onClick={() => { void (inWatched ? removeFromWatched(activeItem.id, activeMediaType) : addToWatched(activeItem.id, activeMediaType, undefined, undefined, "completed")); }}
                   aria-label={
                     inWatched
@@ -494,6 +500,7 @@ export function HeroSection() {
                   }
                 >
                   <Check className="h-4 w-4" />
+                  {inWatched ? t("details.watched", "Watched") : t("actions.markWatched", "Mark watched")}
                 </Button>
               </div>
             </div>

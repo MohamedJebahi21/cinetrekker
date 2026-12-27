@@ -1,5 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isAllowedTmdbEndpoint } from "../_shared/tmdbPolicy.js";
+import { checkTmdbEdgeRateLimit, getTmdbEdgeClientKey } from "../_shared/tmdbRateLimit.js";
 
 // Environment-based CORS configuration
 // Only allow localhost if NOT in production AND NOT deployed
@@ -8,6 +10,8 @@ const isDev =
   Deno.env.get("DENO_DEPLOYMENT_ID") === undefined;
 
 const ALLOWED_ORIGINS = [
+  "https://cinetrekker.pages.dev",
+  "https://cinetrekker.cinetrekker.workers.dev",
   "https://cinetrekker.vercel.app",
   "https://www.cinetrekker.vercel.app",
   ...(isDev
@@ -41,7 +45,8 @@ function getCorsHeaders(req: Request): Record<string, string> {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers":
       "authorization, x-client-info, apikey, content-type, x-requested-with",
-    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Vary": "Origin",
     "Access-Control-Max-Age": "86400",
   };
 }
@@ -194,7 +199,7 @@ function applyServerSideSafetyFilter(
         maturityRating,
       )
     ) {
-      return { ...nextPayload, blocked_by_policy: true };
+      return { id: payload.id, error: "This content is blocked by maturity rating policy.", blocked_by_policy: true };
     }
   }
 
@@ -253,6 +258,10 @@ serve(async (req) => {
     });
   }
 
+  if (req.method !== "GET") {
+    return new Response(null, { status: 405, headers: { ...corsHeaders, Allow: "GET, OPTIONS" } });
+  }
+
   try {
     const TMDB_API_ID = Deno.env.get("TMDB_API_KEY");
     if (!TMDB_API_ID) {
@@ -272,21 +281,29 @@ serve(async (req) => {
     // Validate endpoint: must be a path-only string (no query params - those are
     // handled separately via tmdbParams). Must start with '/', must not contain
     // '..' (path traversal), and must only contain characters valid in TMDB API paths.
-    if (
-      !endpoint.startsWith("/") ||
-      endpoint.includes("..") ||
-      !/^\/[a-zA-Z0-9/_-]+$/.test(endpoint)
-    ) {
+    if (!isAllowedTmdbEndpoint(endpoint)) {
       return new Response(JSON.stringify({ error: "Invalid endpoint" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
+    const limit = await checkTmdbEdgeRateLimit({
+      url: Deno.env.get("UPSTASH_REDIS_REST_URL"),
+      token: Deno.env.get("UPSTASH_REDIS_REST_TOKEN"),
+      clientKey: await getTmdbEdgeClientKey(req),
+    });
+    if (!limit.allowed) {
+      return new Response(JSON.stringify({ error: "Request protection unavailable or limit exceeded." }), {
+        status: limit.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60" },
+      });
+    }
+
     // 2. Build TMDB URL
     const tmdbParams = new URLSearchParams();
     for (const [key, value] of url.searchParams.entries()) {
-      if (!EXCLUDED_PARAMS.has(key) && value) {
+      if (!EXCLUDED_PARAMS.has(key) && key !== "api_key" && value) {
         tmdbParams.set(key, value);
       }
     }
@@ -314,6 +331,7 @@ serve(async (req) => {
 
     // 3. Fetch from TMDB
     const response = await fetch(tmdbUrl, {
+      signal: AbortSignal.timeout(6000),
       headers: isV4Token
         ? {
             Authorization: `Bearer ${TMDB_API_ID}`,

@@ -51,6 +51,8 @@ test("the public status route and localized support label remain available", () 
 test("the public readiness probe checks only safe read-only routes", () => {
   const probe = read("scripts/check-public-readiness.mjs");
 
+  assert.match(probe, /CINETREKKER_PUBLIC_URL \|\| "https:\/\/cinetrekker\.pages\.dev"/);
+
   for (const route of ["/api/health", "/status", "/notifications", "/trust", "/measurement", "/partnerships"]) {
     assert.match(probe, new RegExp(route));
   }
@@ -58,4 +60,16 @@ test("the public readiness probe checks only safe read-only routes", () => {
   assert.match(probe, /redirect: "manual"/);
   assert.doesNotMatch(probe, /supabase|service.role|authorization|insert|update|delete/i);
   assert.doesNotMatch(probe, /console\.log\(.*text/);
+});
+
+test("the Pages schedule calls the protected endpoint with the Actions secret", () => {
+  const workflow = read(".github/workflows/followed-updates.yml");
+  const runner = read("scripts/run-followed-updates.mjs");
+  assert.match(workflow, /cron: '0 3 \* \* \*'/);
+  assert.match(workflow, /secrets\.CRON_SECRET/);
+  assert.match(workflow, /run: node scripts\/run-followed-updates\.mjs/);
+  assert.match(runner, /https:\/\/cinetrekker\.pages\.dev/);
+  assert.match(runner, /api\/jobs\/check-followed-updates/);
+  assert.match(runner, /redirect: "error"/);
+  assert.doesNotMatch(workflow, /echo.*CRON_SECRET/);
 });

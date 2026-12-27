@@ -1,3 +1,4 @@
+import { setBoundedCache } from "../../boundedCache.js";
 /**
  * OMDb Metadata Provider Client
  *
@@ -105,7 +106,7 @@ export async function getRatingsByImdbId(
           : null,
     };
 
-    ratingsCache.set(imdbId, {
+    setBoundedCache(ratingsCache, imdbId, {
       data: result,
       expiresAt: Date.now() + CACHE_TTL_MS,
     });

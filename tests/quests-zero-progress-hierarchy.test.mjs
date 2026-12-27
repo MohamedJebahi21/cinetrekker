@@ -32,6 +32,6 @@ test("Quests prioritizes starter missions and one discovery action before the fu
 
 test("Quest cards retain normal activity links outside the starter preview", () => {
   assert.match(cardSource, /showAction = true/);
-  assert.match(cardSource, /\{showAction \? \(/);
+  assert.match(cardSource, /\{showAction && !quest\.completed \? \(/);
   assert.match(cardSource, /<Link to="\/watched"/);
 });

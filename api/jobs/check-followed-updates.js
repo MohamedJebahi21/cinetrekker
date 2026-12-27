@@ -340,7 +340,13 @@ export default async function handler(req, res) {
     let cursorReset = false;
     if (movieIds.length === 0 && state.cursor_movie_id) {
       cursorReset = true;
-      movieIds = await readTitlePage(supabase, null, batchSize);
+      await writeWorkerState(supabase, {
+        cursor_movie_id: null,
+        last_completed_at: new Date().toISOString(),
+        last_error_at: null,
+        last_error_code: null,
+      });
+      return json(res, 200, { ok: true, processedTitles: 0, notificationsCreated: 0, cursorReset, hasNextPage: false });
     }
 
     if (movieIds.length === 0) {
@@ -348,7 +354,7 @@ export default async function handler(req, res) {
         cursor_movie_id: null,
         last_completed_at: new Date().toISOString(),
       });
-      return json(res, 200, { ok: true, processedTitles: 0, notificationsCreated: 0, cursorReset });
+      return json(res, 200, { ok: true, processedTitles: 0, notificationsCreated: 0, cursorReset, hasNextPage: false });
     }
 
     const parsedTitles = movieIds.map(parseMovieKey).filter(Boolean);
@@ -404,6 +410,9 @@ export default async function handler(req, res) {
       } catch (error) {
         errors += 1;
         logger.error(`Failed processing ${parsed.movieKey}`, error);
+        // Keep the cursor before the failed title so the next run can retry it.
+        deadlineReached = true;
+        break;
       }
       lastProcessedIndex = i;
     }
@@ -418,7 +427,7 @@ export default async function handler(req, res) {
     });
     await writeWorkerState(supabase, {
       cursor_movie_id: nextCursor,
-      last_completed_at: nextCursor ? null : new Date().toISOString(),
+      last_completed_at: nextCursor || errors ? null : new Date().toISOString(),
       last_error_at: errors ? new Date().toISOString() : null,
       last_error_code: errors ? "title_processing_failed" : null,
     });
@@ -429,13 +438,13 @@ export default async function handler(req, res) {
       scope: "check-followed-updates",
       message: "Scheduled notification worker completed a bounded title page.",
       req,
-      details: { processedTitles: parsedTitles.length, notificationsCreated, errors, cursorReset, hasNextPage: Boolean(nextCursor) },
-      shouldAlert: false,
+      details: { processedTitles: lastProcessedIndex + 1, notificationsCreated, errors, cursorReset, hasNextPage: Boolean(nextCursor) },
+      shouldAlert: errors > 0,
     });
 
     return json(res, 200, {
       ok: true,
-      processedTitles: parsedTitles.length,
+      processedTitles: lastProcessedIndex + 1,
       notificationsCreated,
       errors,
       cursorReset,

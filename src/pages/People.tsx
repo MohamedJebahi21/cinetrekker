@@ -170,12 +170,8 @@ export default function People() {
         canonical={buildCanonicalUrl("/people")}
       />
       <main className="page-container pt-24 pb-24 md:pb-12 max-w-6xl">
-        <header className="max-w-2xl mb-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-4">
-            <Compass className="h-3.5 w-3.5" />
-            Cinephile community
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Find people with great taste.</h1>
+        <header className="max-w-2xl mb-5">
+          <h1 className="section-title mb-0 flex items-center gap-2"><Compass className="h-5 w-5 text-primary" />People</h1>
           <p className="mt-3 text-muted-foreground leading-relaxed">
             Find CineTrekker members by name, explore public profiles, and follow fellow cinephiles.
           </p>

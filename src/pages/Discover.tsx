@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Compass, Flame, Layers, Sparkles, Trophy, Tv, Film, Star, ChevronRight, Play, TrendingUp, Clock, Popcorn } from "lucide-react";
+import { Info, Compass, Flame, Layers, Sparkles, Trophy, Tv, Film, Star, ChevronRight, TrendingUp, Clock, Popcorn } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -45,10 +45,11 @@ const MOODS = [
 
 // ── Spotlight auto-cycle hero ────────────────────────────────────────────────
 function SpotlightHeroSkeleton() {
+  const { t } = useTranslation();
   return (
     <section
       aria-busy="true"
-      aria-label="Loading featured title"
+      aria-label={t("common.loading")}
       className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-card/45 shadow-2xl"
       style={{ minHeight: "clamp(370px, 52vh, 560px)" }}
     >
@@ -66,7 +67,7 @@ function SpotlightHeroSkeleton() {
   );
 }
 
-function SpotlightHero({ items }: { items: Media[] }) {
+function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
   const [active, setActive] = useState(0);
   const [fading, setFading] = useState(false);
   const { t } = useTranslation();
@@ -86,7 +87,7 @@ function SpotlightHero({ items }: { items: Media[] }) {
 
   return (
     <section
-      aria-label="Featured title"
+      aria-label={t("discover.featuredTitle")}
       className="discover-spotlight relative isolate overflow-hidden rounded-2xl border border-white/10 shadow-2xl"
       style={{ minHeight: "clamp(370px, 52vh, 560px)" }}
     >
@@ -118,10 +119,10 @@ function SpotlightHero({ items }: { items: Media[] }) {
           {/* Badges */}
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="border border-primary/25 bg-primary/90 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground shadow-sm">
-              Today’s spotlight
+              {view === "week" ? t("discover.weekSpotlight") : view === "new" ? t("discover.newSpotlight") : t("discover.todaySpotlight")}
             </Badge>
             <Badge variant="outline" className="border-white/20 bg-black/35 text-[0.65rem] font-medium uppercase tracking-[0.12em] text-white/80 backdrop-blur-sm">
-              {item.media_type === "tv" ? "TV Show" : "Movie"}
+              {item.media_type === "tv" ? t("common.tvShow") : t("common.movie")}
             </Badge>
           </div>
 
@@ -151,11 +152,11 @@ function SpotlightHero({ items }: { items: Media[] }) {
           {/* CTAs */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button asChild size="lg" className="gap-2 bg-white font-semibold text-black shadow-lg hover:bg-white/90">
-              <Link to={href}><Play className="w-4 h-4 fill-black" />View Details</Link>
+              <Link to={href}><Info className="w-4 h-4" />{t("common.details")}</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="gap-2 border-white/20 bg-black/20 font-medium text-white hover:bg-white/15 backdrop-blur-sm">
               <Link to="/search">
-                <Compass className="w-4 h-4" />Explore All
+                <Compass className="w-4 h-4" />{t("discover.exploreAll")}
               </Link>
             </Button>
           </div>
@@ -163,14 +164,14 @@ function SpotlightHero({ items }: { items: Media[] }) {
 
         {/* Pagination dots */}
         {items.length > 1 && (
-          <div className="absolute bottom-5 right-6 flex items-center gap-1.5 sm:bottom-6 sm:right-8">
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-1.5 sm:mt-2 xl:hidden">
             {items.slice(0, 5).map((_, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => cycle(i)}
                 className="flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-200 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                aria-label={`Go to slide ${i + 1}`}
+                aria-label={t("discover.goToSlide", { number: i + 1 })}
               >
                 <span
                   aria-hidden="true"
@@ -188,6 +189,7 @@ function SpotlightHero({ items }: { items: Media[] }) {
               key={it.id}
               onClick={() => cycle(i)}
               className={cn("h-16 w-11 shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", i === active ? "border-white opacity-100 shadow-lg" : "border-white/20 opacity-55 hover:border-white/50 hover:opacity-90")}
+              aria-pressed={i === active}
               aria-label={it.title || it.name}
             >
               {it.poster_path ? (
@@ -317,7 +319,10 @@ export default function Discover() {
     enabled: deferredDiscoveryReady,
   });
 
-  const spotlightItems = trendingNow?.results?.slice(0, 5) ?? [];
+  const spotlightItems = (activeTab === "week" ? trendingWeek?.results : activeTab === "new" ? nowPlayingMovies?.results : trendingNow?.results)?.slice(0, 5) ?? [];
+  const spotlightLoading = activeTab === "week" ? trendingWeekLoading : activeTab === "new" ? nowPlayingMoviesLoading : trendingNowLoading;
+  const spotlightError = activeTab === "week" ? trendingWeekError : activeTab === "new" ? nowPlayingMoviesError : trendingNowError;
+  const retrySpotlight = activeTab === "week" ? retryTrendingWeek : activeTab === "new" ? retryNowPlayingMovies : retryTrendingNow;
 
   return (
     <div className="ct-page-shell min-h-screen">
@@ -333,16 +338,16 @@ export default function Discover() {
         {/* ── Page header & Discovery tabs ── */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="ct-kicker mb-2">Curated selection</p>
+            <p className="ct-kicker mb-2">{t("discover.curated")}</p>
             <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight sm:text-4xl">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
                 <Compass className="h-5 w-5" />
               </span>
-              Discover
+              {t("discover.heading")}
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <div role="tablist" aria-label="Discovery views" className="inline-flex rounded-xl border border-border/60 bg-card/60 p-1 backdrop-blur-sm shadow-sm">
+            <div role="tablist" aria-label={t("discover.views")} className="inline-flex rounded-xl border border-border/60 bg-card/60 p-1 backdrop-blur-sm shadow-sm">
               <button
                 type="button"
                 role="tab"
@@ -355,7 +360,7 @@ export default function Discover() {
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                Today
+                {t("discover.today")}
               </button>
               <button
                 type="button"
@@ -369,7 +374,7 @@ export default function Discover() {
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                Week
+                {t("discover.week")}
               </button>
               <button
                 type="button"
@@ -383,7 +388,7 @@ export default function Discover() {
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                For You
+                {t("discover.forYou")}
               </button>
               <button
                 type="button"
@@ -397,31 +402,36 @@ export default function Discover() {
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                New
+                {t("discover.new")}
               </button>
             </div>
             <Button asChild variant="outline" className="hidden gap-2 sm:flex">
-              <Link to="/search"><Sparkles className="w-4 h-4" />Search</Link>
+              <Link to="/search"><Sparkles className="w-4 h-4" />{t("common.search")}</Link>
             </Button>
           </div>
         </div>
 
         {/* ── Spotlight Hero ── */}
         <div
-          aria-busy={spotlightItems.length === 0 || undefined}
+          aria-busy={spotlightLoading || undefined}
           style={{ minHeight: "clamp(370px, 52vh, 560px)" }}
         >
-          {spotlightItems.length > 0 ? <SpotlightHero items={spotlightItems} /> : <SpotlightHeroSkeleton />}
+          {spotlightItems.length > 0 ? <SpotlightHero items={spotlightItems} view={activeTab} /> : spotlightLoading ? <SpotlightHeroSkeleton /> : (
+            <div className="flex min-h-[370px] flex-col items-center justify-center gap-3 rounded-2xl border border-border/60 bg-card p-6 text-center">
+              <p role="status" className="text-muted-foreground">{spotlightError ? t("common.loadFailed", "The spotlight could not be loaded.") : t("discover.spotlightEmpty", "No spotlight titles are available right now.")}</p>
+              {spotlightError && <Button variant="outline" onClick={() => void retrySpotlight()}>{t("common.retry", "Retry")}</Button>}
+            </div>
+          )}
         </div>
 
         {/* ── Compact discovery controls ── */}
-        <section className="ct-toolbar flex flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4" aria-label="Discovery controls">
+        <section className="ct-toolbar flex flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4" aria-label={t("discover.controls")}>
           <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
             <div className="shrink-0">
-              <p className="ct-kicker">Browse</p>
-              <p className="hidden text-xs text-muted-foreground sm:block">Start with a category</p>
+              <p className="ct-kicker">{t("discover.browse")}</p>
+              <p className="hidden text-xs text-muted-foreground sm:block">{t("discover.startCategory")}</p>
             </div>
-            <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1 sm:pb-0" aria-label="Browse discovery categories">
+            <div className="hide-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" aria-label={t("discover.categories")}>
               {CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 return (
@@ -434,7 +444,7 @@ export default function Discover() {
                     )}
                   >
                     <Icon className={cn("h-4 w-4", cat.color)} />
-                    {cat.label}
+                    {t("discoverCategory." + cat.label, cat.label)}
                   </Link>
                 );
               })}
@@ -450,13 +460,15 @@ export default function Discover() {
             onClick={() => setMoodPickerOpen((current) => !current)}
           >
             <Sparkles className="h-4 w-4" />
-            Mood picks
+            {t("discover.moodPicks")}
           </Button>
         </section>
 
         
         {/* ── Streaming Providers Rail ── */}
-        <section className="ct-panel px-4 py-3 sm:px-5" aria-label="Stream by provider">
+        <details className="rounded-lg border border-border/60 px-4 py-3">
+          <summary className="cursor-pointer text-sm font-semibold">{t("discover.providers", "Streaming services")}</summary>
+        <section className="mt-3" aria-label={t("discover.providers")}>
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <Tv className="h-4 w-4 text-primary" />
@@ -464,7 +476,7 @@ export default function Discover() {
                 {t("discover.streamOn", "Stream On Your Services")}
               </p>
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0" aria-label="Filter by streaming service">
+            <div className="hide-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" aria-label={t("discover.providers")}>
               {STREAMING_PROVIDERS.map((provider) => (
                 <Link
                   key={provider.id}
@@ -475,21 +487,22 @@ export default function Discover() {
                     provider.text
                   )}
                 >
-                  <Play className="h-3 w-3 fill-current" />
+                  <Tv className="h-3 w-3" />
                   {provider.label}
                 </Link>
               ))}
             </div>
           </div>
         </section>
+        </details>
 
         {/* ── Mood / Vibe filter ── */}
         {(moodPickerOpen || activeMood !== null) && (
-          <section id="discover-mood-picker" className="ct-panel p-5 sm:p-6" aria-label="Mood picks">
+          <section id="discover-mood-picker" className="ct-panel p-5 sm:p-6" aria-label={t("discover.moodPicks")}>
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold">What’s your mood?</h2>
-                <p className="mt-0.5 text-sm text-muted-foreground">Find something that fits how you feel right now</p>
+                <h2 className="text-base font-bold">{t("discover.moodQuestion")}</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">{t("discover.moodDescription")}</p>
               </div>
               {activeMood !== null && (
                 <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" onClick={() => setActiveMood(null)}>
@@ -518,7 +531,7 @@ export default function Discover() {
                       : "border-border/60 bg-card/40 text-muted-foreground hover:border-border hover:bg-card hover:text-foreground",
                   )}
                 >
-                  {mood.label}
+                  {t("discoverMood." + mood.label, mood.label)}
                 </button>
               ))}
             </div>
@@ -526,11 +539,11 @@ export default function Discover() {
             {activeMood !== null && (
               <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-5">
                 <p className="text-sm text-muted-foreground">
-                  Showing <span className="font-semibold text-foreground">{MOODS[activeMood].label}</span> picks
+                  {t("discover.showingMood", { mood: t("discoverMood." + MOODS[activeMood].label, MOODS[activeMood].label) })}
                 </p>
                 <Button asChild size="sm" className="gap-1.5 rounded-xl">
                   <Link to={`/search?genre=${MOODS[activeMood].genre}&sort=${MOODS[activeMood].sort}`}>
-                    See All Results <ChevronRight className="h-3.5 w-3.5" />
+                    {t("discover.allResults")} <ChevronRight className="h-3.5 w-3.5" />
                   </Link>
                 </Button>
               </div>
@@ -540,23 +553,23 @@ export default function Discover() {
 
         {/* ── For You Recommendations Highlight ── */}
         {activeTab === "for-you" && (
-          <section className="ct-panel p-6 sm:p-7 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-card to-card motion-safe:animate-fade-in" aria-label="Personalized recommendations">
+          <section className="ct-panel p-6 sm:p-7 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-card to-card motion-safe:animate-fade-in" aria-label={t("discover.personalized")}>
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="max-w-xl">
                 <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-3">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Taste-Matched Engine
+                  {t("discover.tasteEngine")}
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                  Personalized for your screen taste
+                  {t("discover.personalized")}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                  Based on your tracked watchlist, ratings, and watch history. Explore dynamic recommendations with runtime, mood, and streaming service filters.
+                  {t("discover.personalizedDescription")}
                 </p>
               </div>
               <Button asChild size="lg" className="rounded-xl font-semibold gap-2 shrink-0 shadow-sm">
                 <Link to="/recommendations">
-                  Launch Recs Engine <ChevronRight className="h-4 w-4" />
+                  {t("discover.launchRecs")} <ChevronRight className="h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -566,14 +579,14 @@ export default function Discover() {
         {/* ── Trending Today ── */}
         {(activeTab === "today" || activeTab === "for-you") && (
           <MediaSection
-            title="Trending Today"
+            title={t("discover.trendingToday")}
             icon={Flame}
             items={trendingNow?.results || []}
             loading={trendingNowLoading}
             error={trendingNowError}
             onRetry={() => void retryTrendingNow()}
             showMoreLink="/trending"
-            emptyMessage="Trending titles will appear shortly."
+            emptyMessage={t("common.noTitlesAvailable")}
           />
         )}
 
@@ -582,121 +595,121 @@ export default function Discover() {
             {/* ── Trending This Week ── */}
             {activeTab === "week" && (
               <MediaSection
-                title="Trending This Week"
+                title={t("discover.trendingWeek")}
                 icon={TrendingUp}
                 items={trendingWeek?.results || []}
                 loading={trendingWeekLoading}
                 error={trendingWeekError}
                 onRetry={() => void retryTrendingWeek()}
                 showMoreLink="/trending"
-                emptyMessage="Weekly trending will appear shortly."
+                emptyMessage={t("common.noTitlesAvailable")}
               />
             )}
 
             {/* ── Now Playing in Cinemas ── */}
             {activeTab === "new" && (
               <MediaSection
-                title="Now Playing in Cinemas"
+                title={t("discover.nowPlaying")}
                 icon={Film}
                 items={nowPlayingMovies?.results || []}
                 loading={nowPlayingMoviesLoading}
                 error={nowPlayingMoviesError}
                 onRetry={() => void retryNowPlayingMovies()}
                 showMoreLink="/search?type=movie&sort=release_date.desc"
-                emptyMessage="Now playing movies will appear shortly."
+                emptyMessage={t("common.noTitlesAvailable")}
               />
             )}
 
             {/* ── Upcoming Movies ── */}
             {activeTab === "new" && (
               <MediaSection
-                title="Coming Soon"
+                title={t("discover.comingSoon")}
                 icon={Clock}
                 items={upcomingMovies?.results || []}
                 loading={upcomingMoviesLoading}
                 error={upcomingMoviesError}
                 onRetry={() => void retryUpcomingMovies()}
                 showMoreLink="/search?type=movie&sort=release_date.asc"
-                emptyMessage="Upcoming movies will appear shortly."
+                emptyMessage={t("common.noTitlesAvailable")}
               />
             )}
 
             {/* ── Airing on TV Today ── */}
             {(activeTab === "today" || activeTab === "new") && (
               <MediaSection
-                title="Airing on TV Today"
+                title={t("discover.airingToday")}
                 icon={Tv}
                 items={airingTodayTV?.results || []}
                 loading={airingTodayTVLoading}
                 error={airingTodayTVError}
                 onRetry={() => void retryAiringTodayTV()}
                 showMoreLink="/search?type=tv"
-                emptyMessage="Today's airing shows will appear shortly."
+                emptyMessage={t("common.noTitlesAvailable")}
               />
             )}
 
             {/* ── Currently Airing TV ── */}
             {(activeTab === "week" || activeTab === "new") && (
               <MediaSection
-                title="Currently Airing Shows"
+                title={t("discover.currentlyAiring")}
                 icon={Tv}
                 items={onTheAirTV?.results || []}
                 loading={onTheAirTVLoading}
                 error={onTheAirTVError}
                 onRetry={() => void retryOnTheAirTV()}
                 showMoreLink="/search?type=tv"
-                emptyMessage="On the air shows will appear shortly."
+                emptyMessage={t("common.noTitlesAvailable")}
               />
             )}
 
             {/* ── Top Rated Movies ── */}
             {(activeTab === "today" || activeTab === "week") && (
               <MediaSection
-                title="Top Rated Movies of All Time"
+                title={t("discover.topMovies")}
                 icon={Star}
                 items={topRatedMovies?.results || []}
                 loading={topRatedMoviesLoading}
                 error={topRatedMoviesError}
                 onRetry={() => void retryTopRatedMovies()}
                 showMoreLink="/search?type=movie&sort=vote_average.desc"
-                emptyMessage="Top rated movies will appear shortly."
+                emptyMessage={t("common.noTitlesAvailable")}
               />
             )}
 
         {/* ── Top Rated TV ── */}
         <MediaSection
-          title="Top Rated TV Shows"
+          title={t("discover.topTV")}
           icon={Star}
           items={topRatedTV?.results || []}
           loading={topRatedTVLoading}
           error={topRatedTVError}
           onRetry={() => void retryTopRatedTV()}
           showMoreLink="/search?type=tv&sort=vote_average.desc"
-          emptyMessage="Top rated TV shows will appear shortly."
+          emptyMessage={t("common.noTitlesAvailable")}
         />
 
         {/* ── Popular Movies ── */}
         <MediaSection
-          title="Popular Movies"
+          title={t("discover.popularMovies")}
           icon={Film}
           items={popularMovies?.results || []}
           loading={popularMoviesLoading}
           error={popularMoviesError}
           onRetry={() => void retryPopularMovies()}
           showMoreLink="/search?type=movie"
-          emptyMessage="Popular movies will appear shortly."
+          emptyMessage={t("common.noTitlesAvailable")}
         />
 
         {/* ── Popular TV ── */}
         <MediaSection
-          title="Popular TV Shows"
+          title={t("discover.popularTV")}
           icon={Tv}
           items={popularTV?.results || []}
           loading={popularTVLoading}
           error={popularTVError}
           onRetry={() => void retryPopularTV()}
           showMoreLink="/search?type=tv"
-          emptyMessage="Popular TV shows will appear shortly."
+          emptyMessage={t("common.noTitlesAvailable")}
         />
           </>
         ) : (

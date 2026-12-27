@@ -8,8 +8,8 @@ const source = await readFile(
 );
 
 test("Search keeps one focused page task surface with international-title support", () => {
-  assert.match(source, /rounded-3xl border border-border\/60/);
-  assert.match(source, /<form className="relative mt-4 max-w-3xl" onSubmit=\{handleSearchSubmit\}>/);
+  assert.match(source, /<h1[^>]*>[\s\S]*?t\("nav.search"\)/);
+  assert.match(source, /<form className="relative mt-3 w-full" onSubmit=\{handleSearchSubmit\}>/);
   assert.match(source, /search\.internationalTitleHint/);
   assert.match(source, /onChange=\{\(e\) => setQuery\(e\.target\.value\)\}/);
   assert.match(source, /onClick=\{clearSearch\}/);

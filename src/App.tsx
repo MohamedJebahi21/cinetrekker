@@ -30,6 +30,7 @@ import { useCookieConsent } from "@/hooks/useCookieConsent";
 import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import { UmamiAnalytics } from "@/components/UmamiAnalytics";
 import { scheduleIdleTask } from "@/lib/idleCallback";
+import { toast } from "sonner";
 const AppRoutes = lazy(() => import("./AppRoutes"));
 const KeyboardShortcuts = lazy(() => import("@/components/KeyboardShortcuts"));
 const CommandPalette = lazy(() => import("@/components/CommandPalette"));
@@ -73,6 +74,11 @@ const Analytics = lazy(() =>
 function NetworkMonitor() {
   const { isOnline } = useNetworkStatus();
   const { t } = useTranslation();
+  useEffect(() => {
+    const onStorageError = () => toast.error(t("common.error"));
+    window.addEventListener("cinetrekker:guest-storage-error", onStorageError);
+    return () => window.removeEventListener("cinetrekker:guest-storage-error", onStorageError);
+  }, [t]);
 
   if (isOnline) return null;
 

@@ -41,8 +41,7 @@ test("mobile audit remediations preserve navigation position, form access, and c
   assert.match(nav, /topbar-search min-w-0 flex-1/);
   assert.match(nav, /@\/navigation\/routes/);
   assert.doesNotMatch(nav, /className="inline-flex h-11 min-w-11[\s\S]*sm:hidden/);
-  assert.doesNotMatch(nav, /SheetClose/);
-  assert.doesNotMatch(nav, /lucide-react\/dist\/esm\/icons\/x/);
+  assert.match(nav, /<SheetClose asChild>[\s\S]*?aria-label=\{t\("common.close", "Close"\)\}/);
 
   assert.match(guestBanner, /GUEST_SYNC_GUIDANCE_KEY/);
   assert.match(guestBanner, /guest\.localSyncCompact/);
@@ -58,7 +57,8 @@ test("mobile audit remediations preserve navigation position, form access, and c
   assert.match(detailsHero, /className="details-hero relative overflow-hidden md:min-h-\[clamp\(420px,68vh,740px\)\]"/);
   assert.match(details, /const isSelectedSeasonAvailable =/);
   assert.match(details, /enabled: isSelectedSeasonAvailable/);
-  assert.match(details, /Promise\.allSettled\(availableSeasonNumbers\.map/);
+  assert.match(details, /mapWithConcurrency\(availableSeasonNumbers, 4,/);
+  assert.match(details, /Could not load season details/);
   assert.match(styles, /\.details-hero\s*\{\s*min-height: auto;/);
   assert.match(lintConfig, /test-results/);
   assert.match(chunkRecovery, /stopImmediatePropagation/);

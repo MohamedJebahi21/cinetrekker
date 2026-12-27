@@ -1,3 +1,4 @@
+import { BrowseHeader } from "@/components/BrowseHeader";
 import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -209,29 +210,7 @@ export default function DecadeExplorer() {
       />
 
       <div className="page-container pt-20 pb-24 md:pb-12 space-y-8">
-        {/* Header Block */}
-        <section className="rounded-2xl border border-border/60 bg-card/60 p-6 md:p-8 shadow-sm">
-
-          <div className="relative z-10 flex items-start gap-4">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary">
-              <Calendar className="h-6 w-6 animate-pulse" />
-            </span>
-            <div>
-              <p className="ct-kicker mb-1">
-                {t("decades.kicker", "Browse by era")}
-              </p>
-              <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
-                {t("decades.title", "Explore by Decade")}
-              </h1>
-              <p className="mt-2 max-w-3xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                {t(
-                  "decades.intro",
-                  "Travel through film and TV history decade by decade. Switch eras to surface standout titles and compare how storytelling trends evolved over time.",
-                )}
-              </p>
-            </div>
-          </div>
-        </section>
+        <BrowseHeader icon={<Calendar className="h-5 w-5" />} title={t("decades.title", "Explore by Decade")} description={t("decades.intro", "Browse standout movies and TV shows by decade.")} />
 
         {/* Tab Format Controls */}
         <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
@@ -260,7 +239,7 @@ export default function DecadeExplorer() {
             {t("decades.pickEra", "Choose an era to open its collection")}
           </p>
 
-          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3">
+          <div className="flex gap-2 overflow-x-auto pb-2">
             {DECADES.map((decade) => {
               const isActive = selectedDecade.value === decade.value;
 
@@ -269,7 +248,7 @@ export default function DecadeExplorer() {
                   key={decade.value}
                   onClick={() => updateParams({ decade: decade.value })}
                   className={cn(
-                    "group flex flex-col items-center justify-center p-3 sm:p-4 border rounded-xl transition-colors duration-150 gap-2 cursor-pointer text-center",
+                    "group flex min-h-11 shrink-0 items-center justify-center px-3 py-2 border rounded-lg transition-colors duration-150 gap-2 cursor-pointer text-center",
                     isActive
                       ? "border-primary/50 bg-primary/10 text-primary"
                       : "border-border/60 bg-card/60 hover:border-border hover:bg-card text-muted-foreground hover:text-foreground"

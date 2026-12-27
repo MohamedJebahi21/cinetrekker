@@ -1,9 +1,23 @@
-import { getRequiredServerEnv } from "./env.js";
-
-const fetch = globalThis.fetch;
-
-const TMDB_BASE = "https://api.themoviedb.org/3";
+import { fetchTmdbJson } from "./tmdbFetch.js";
 const DEFAULT_DYNAMIC_LIMIT = 10000;
+let lastGoodRoutes = null;
+let lastGoodAt = 0;
+const CACHE_URL = "https://cinetrekker.pages.dev/.internal/sitemap-catalog-v1";
+
+async function readPersistentRoutes() {
+  try {
+    const cache = globalThis.caches?.default;
+    const response = cache && await cache.match(CACHE_URL);
+    return response ? await response.json() : null;
+  } catch { return null; }
+}
+
+async function savePersistentRoutes(routes) {
+  try {
+    const cache = globalThis.caches?.default;
+    if (cache) await cache.put(CACHE_URL, Response.json(routes, { headers: { "Cache-Control": "public, max-age=604800" } }));
+  } catch { /* Cache availability must not prevent a fresh sitemap. */ }
+}
 
 /**
  * Slugify a title for URL path usage (server-side, no DOMPurify needed).
@@ -31,17 +45,7 @@ function buildMediaPath(mediaType, id, title) {
 }
 
 async function fetchTmdb(pathname, params = {}) {
-  const apiKey = getRequiredServerEnv("TMDB_API_KEY");
-  const query = new URLSearchParams({ api_key: apiKey, ...params });
-  const response = await fetch(`${TMDB_BASE}${pathname}?${query.toString()}`);
-
-  if (!response.ok) {
-    throw new Error(
-      `TMDB sitemap fetch failed (${response.status}) for ${pathname}`,
-    );
-  }
-
-  return response.json();
+  return fetchTmdbJson(pathname, params);
 }
 
 /**
@@ -51,22 +55,22 @@ async function fetchTmdb(pathname, params = {}) {
 async function collectTitlesForType(mediaType, limit = 10000) {
   // Fetch from multiple sources for better coverage
   const sources = [
-    fetchTmdb(`/trending/${mediaType}/day`, { language: "en-US" }).catch(() => ({ results: [] })),
-    fetchTmdb(`/trending/${mediaType}/week`, { language: "en-US" }).catch(() => ({ results: [] })),
-    fetchTmdb(`/${mediaType}/popular`, { language: "en-US", page: "1" }).catch(() => ({ results: [] })),
-    fetchTmdb(`/${mediaType}/top_rated`, { language: "en-US", page: "1" }).catch(() => ({ results: [] })),
+    fetchTmdb(`/trending/${mediaType}/day`, { language: "en-US" }),
+    fetchTmdb(`/trending/${mediaType}/week`, { language: "en-US" }),
+    fetchTmdb(`/${mediaType}/popular`, { language: "en-US", page: "1" }),
+    fetchTmdb(`/${mediaType}/top_rated`, { language: "en-US", page: "1" }),
   ];
 
   // Add "now playing" for movies, "airing today" / "on the air" for TV
   if (mediaType === "movie") {
     sources.push(
-      fetchTmdb(`/movie/now_playing`, { language: "en-US", page: "1" }).catch(() => ({ results: [] })),
-      fetchTmdb(`/movie/upcoming`, { language: "en-US", page: "1" }).catch(() => ({ results: [] })),
+      fetchTmdb(`/movie/now_playing`, { language: "en-US", page: "1" }),
+      fetchTmdb(`/movie/upcoming`, { language: "en-US", page: "1" }),
     );
   } else {
     sources.push(
-      fetchTmdb(`/tv/airing_today`, { language: "en-US", page: "1" }).catch(() => ({ results: [] })),
-      fetchTmdb(`/tv/on_the_air`, { language: "en-US", page: "1" }).catch(() => ({ results: [] })),
+      fetchTmdb(`/tv/airing_today`, { language: "en-US", page: "1" }),
+      fetchTmdb(`/tv/on_the_air`, { language: "en-US", page: "1" }),
     );
   }
 
@@ -84,11 +88,12 @@ async function collectTitlesForType(mediaType, limit = 10000) {
 
       const title = item.title || item.name || "";
       const release = item.release_date || item.first_air_date || "";
+      const releaseDate = new Date(release);
       seen.set(item.id, {
         id: item.id,
         title,
         mediaType,
-        lastmod: release ? new Date(release).toISOString().slice(0, 10) : null,
+        lastmod: release && Number.isFinite(releaseDate.getTime()) ? releaseDate.toISOString().slice(0, 10) : null,
       });
 
       if (seen.size >= limit) break;
@@ -96,6 +101,7 @@ async function collectTitlesForType(mediaType, limit = 10000) {
     if (seen.size >= limit) break;
   }
 
+  if (!seen.size) throw new Error(`No ${mediaType} sitemap routes available`);
   return Array.from(seen.values());
 }
 
@@ -104,10 +110,21 @@ async function collectTitlesForType(mediaType, limit = 10000) {
  * Returns routes as /movie/{slug}-{id} or /tv/{slug}-{id}.
  */
 export async function fetchDynamicContentRoutes(limit = DEFAULT_DYNAMIC_LIMIT) {
-  const [movieEntries, tvEntries] = await Promise.all([
-    collectTitlesForType("movie", limit),
-    collectTitlesForType("tv", limit),
-  ]);
+  if (limit === DEFAULT_DYNAMIC_LIMIT && lastGoodRoutes && Date.now() - lastGoodAt < 3600000) return lastGoodRoutes;
+  let movieEntries, tvEntries;
+  try {
+    [movieEntries, tvEntries] = await Promise.all([
+      collectTitlesForType("movie", limit),
+      collectTitlesForType("tv", limit),
+    ]);
+  } catch (error) {
+    if (limit === DEFAULT_DYNAMIC_LIMIT && lastGoodRoutes) return lastGoodRoutes;
+    if (limit === DEFAULT_DYNAMIC_LIMIT) {
+      const cached = await readPersistentRoutes();
+      if (Array.isArray(cached) && cached.length) return cached;
+    }
+    throw error;
+  }
 
   const routes = [];
 
@@ -128,6 +145,11 @@ export async function fetchDynamicContentRoutes(limit = DEFAULT_DYNAMIC_LIMIT) {
   // Sort by path to ensure stable ordering in sitemap
   routes.sort((a, b) => a.path.localeCompare(b.path));
 
+  if (limit === DEFAULT_DYNAMIC_LIMIT) {
+    lastGoodRoutes = routes;
+    lastGoodAt = Date.now();
+    await savePersistentRoutes(routes);
+  }
   return routes;
 }
 
