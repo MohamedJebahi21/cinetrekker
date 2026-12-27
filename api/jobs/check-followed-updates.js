@@ -5,12 +5,11 @@ import { getServerEnv } from "../_lib/env.js";
 import { createServerLogger } from "../_lib/logger.js";
 import { reportSecurityEvent } from "../_lib/securityMonitor.js";
 import { reportOperationalEvent } from "../_lib/operationalMonitor.js";
+import { fetchTmdbJson } from "../_lib/tmdbFetch.js";
 
-const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const WORKER_NAME = "followed-title-updates";
 const DEFAULT_BATCH_SIZE = 12;
 const MAX_BATCH_SIZE = 50;
-const TMDB_TIMEOUT_MS = 4000;
 const NOTIFICATION_RETENTION_DAYS = 90;
 const logger = createServerLogger("check-followed-updates");
 
@@ -74,23 +73,9 @@ function getExpiryIso(now = Date.now()) {
   return new Date(now + NOTIFICATION_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
 }
 
-async function fetchTmdbDetails(mediaType, tmdbId, tmdbApiKey) {
+async function fetchTmdbDetails(mediaType, tmdbId) {
   const endpoint = mediaType === "tv" ? "tv" : "movie";
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), TMDB_TIMEOUT_MS);
-
-  try {
-    const response = await fetch(
-      `${TMDB_BASE_URL}/${endpoint}/${tmdbId}?api_key=${encodeURIComponent(tmdbApiKey)}&language=en-US`,
-      { signal: controller.signal },
-    );
-    if (!response.ok) {
-      throw new Error(`TMDB request failed (${response.status}) for ${endpoint}-${tmdbId}`);
-    }
-    return response.json();
-  } finally {
-    clearTimeout(id);
-  }
+  return fetchTmdbJson(`/${endpoint}/${tmdbId}`, { language: "en-US" });
 }
 
 function getSnapshotFromTmdb(parsed, details) {
@@ -228,8 +213,8 @@ async function insertNotifications(supabase, rows) {
   return rows.length;
 }
 
-async function processTitle({ supabase, parsed, tmdbApiKey, followers, stateByUserMovieId, releaseUpdatesByUser }) {
-  const details = await fetchTmdbDetails(parsed.mediaType, parsed.tmdbId, tmdbApiKey);
+async function processTitle({ supabase, parsed, followers, stateByUserMovieId, releaseUpdatesByUser }) {
+  const details = await fetchTmdbDetails(parsed.mediaType, parsed.tmdbId);
   const title = parsed.mediaType === "tv"
     ? String(details?.name || `TV ${parsed.tmdbId}`)
     : String(details?.title || `Movie ${parsed.tmdbId}`);
@@ -296,6 +281,7 @@ function computeNextCursor({
 }
 
 export const __testables = {
+  fetchTmdbDetails,
   isAuthorizedCronCall,
   getBatchSize,
   parseMovieKey,
@@ -402,7 +388,6 @@ export default async function handler(req, res) {
         notificationsCreated += await processTitle({
           supabase,
           parsed,
-          tmdbApiKey,
           followers: followersByMovie.get(parsed.movieKey) || [],
           stateByUserMovieId,
           releaseUpdatesByUser,

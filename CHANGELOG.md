@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed scheduled updates
+
+- Use the shared TMDB authentication helper for scheduled title checks, including bearer tokens.
+
 ### Complete audit production rollout
 
 - Apply the cursor execution restriction and owner-only viewing diary migration in production.
