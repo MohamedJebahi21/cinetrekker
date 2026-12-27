@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { __testables } from "../api/jobs/check-followed-updates.js";
 
 const {
+  fetchTmdbDetails,
   parseMovieKey,
   getExpiryIso,
   createChangeEvents,
@@ -12,6 +13,31 @@ const {
   DEFAULT_BATCH_SIZE,
   MAX_BATCH_SIZE,
 } = __testables;
+
+test("notification metadata requests support TMDB keys and bearer tokens", async () => {
+  const previousKey = process.env.TMDB_API_KEY;
+  const previousFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url: new URL(url), headers: options.headers });
+    return Response.json({ id: 42 });
+  };
+  try {
+    process.env.TMDB_API_KEY = "test-v3-key";
+    assert.deepEqual(await fetchTmdbDetails("movie", 42), { id: 42 });
+    process.env.TMDB_API_KEY = "Bearer test.v4.token";
+    await fetchTmdbDetails("tv", 42);
+    assert.equal(requests[0].url.pathname, "/3/movie/42");
+    assert.equal(requests[0].url.searchParams.get("api_key"), "test-v3-key");
+    assert.equal(requests[1].url.pathname, "/3/tv/42");
+    assert.equal(requests[1].url.searchParams.has("api_key"), false);
+    assert.equal(requests[1].headers.Authorization, "Bearer test.v4.token");
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousKey === undefined) delete process.env.TMDB_API_KEY;
+    else process.env.TMDB_API_KEY = previousKey;
+  }
+});
 
 test("notification worker accepts only deterministic TMDB title keys", () => {
   assert.deepEqual(parseMovieKey("movie-42"), { movieKey: "movie-42", mediaType: "movie", tmdbId: 42 });
