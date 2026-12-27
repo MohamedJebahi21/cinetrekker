@@ -29,10 +29,11 @@ Source: [Complete audit](CINETREKKER_COMPLETE_AUDIT.md). Checked items have a lo
 - [x] Paginate watchlist and watched reads by stable ID through the server row cap, then sort by date. Test capped pages and errors.
 - [x] Expose health and feedback handlers in local Vite development and preview. Check public health without sending feedback.
 - [x] Probe production health and feedback without submitting a message. Health returned 503 with scheduled jobs unconfigured, and feedback reported unavailable.
-- [ ] Configure production feedback bindings and repeat the availability probe. The matching cron secret has been set in Cloudflare and GitHub. Verify health after the new deployment.
+- [x] Verify production health after deployment. Readiness returns 200 and the security-header check passes.
+- [ ] Configure production feedback bindings. The public availability response remains false because the required credentials were unavailable.
 - [ ] Verify distributed limiter behavior and mutation quotas under staging traffic.
 - [x] Add bounded, resumable scheduled-update batches and a failure-reporting GitHub Actions workflow.
-- [ ] Merge the workflow to the default branch and verify a successful run and failure notifications. Matching `CRON_SECRET` values are now configured in Actions and Pages.
+- [x] Merge the workflow to the default branch, align `CRON_SECRET` in Actions and Pages, and verify a successful manual dispatch. The failed dispatch surfaced a TMDB authentication issue that was fixed. The next timed run and notification delivery remain unverified.
 - [x] Check the fresh initial bundle budget, deduplicate direct recommendation searches and cap fallback expansions. Add optional aggregate provider metrics without search text.
 - [ ] Collect real staging request counts, latency, chunk attribution and upstream quota usage before setting capacity targets.
 
@@ -65,6 +66,6 @@ Source: [Complete audit](CINETREKKER_COMPLETE_AUDIT.md). Checked items have a lo
 - [ ] Run the staging checks with synthetic fixtures. Record p50/p95/p99, errors, rate limits, upstream usage and database saturation for representative workloads. The included HTTP probe is a starting point, not a full user-journey load test.
 - [ ] Exercise authenticated writes, interrupted imports, account switching, refresh and cross-device sync using isolated accounts.
 - [ ] Review backup retention, restore objectives and rollback with the database owner. Rehearse restore and a previous known-good deployment in staging.
-- [ ] Complete the remaining real-user journeys and accessibility review, including form validation, trailer playback, navigation history and settings persistence.
+- [ ] Complete authenticated journeys, real trailer playback and assisted accessibility review. Live read-only search, diary and title navigation passed at mobile and desktop widths with no page errors. Automated tests cover date validation and dialog focus return.
 
 See [the verification runbook](docs/complete-audit-remediation.md) for commands and configuration.

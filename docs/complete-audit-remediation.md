@@ -14,8 +14,9 @@ On 2026-12-27, the cursor permission migration and additive diary migration were
 
 The hardened `tmdb-proxy` was deployed as version 20 with JWT verification retained. Missing authorization returned 401, an invalid path 400, POST 405, and an allowed search 200. The previous function source is saved locally outside the repository for rollback. The Edge limiter uses a hash of the first forwarded address. Gateway rewriting and distributed quota behavior still need validation in an isolated environment.
 
-A new random `CRON_SECRET` was installed in both Cloudflare Pages and GitHub Actions. Deploy the app with `npm run deploy:cf`, then run `npm run readiness:public` and `npm run check:deployment-headers`. The followed-title workflow runs from the default branch. Dispatch it after the merge to verify the authenticated request and inspect the next scheduled run. Repository notification settings determine who receives failure notifications.
+A new random `CRON_SECRET` was installed in Cloudflare Pages and GitHub Actions. The workflow is on the default branch. Production readiness and security-header checks passed after deployment. A manual dispatch initially reported title processing errors. The scheduled worker now uses the shared TMDB authentication helper, and the [second dispatch](https://github.com/MohamedJebahi21/cinetrekker/actions/runs/52123535289) completed successfully. The next timed run and notification delivery remain unverified.
 
+The [release quality gate](https://github.com/MohamedJebahi21/cinetrekker/actions/runs/52123476210) passed on the default branch. Read-only live browser checks at 390 and 1440 pixels opened search, diary and a title without horizontal overflow or page errors.
 Feedback requires `RESEND_API_KEY`, `FEEDBACK_TO_EMAIL`, a verified `FEEDBACK_FROM_EMAIL` and matching Turnstile or reCAPTCHA keys. These credentials were unavailable during the audit. Check the public GET availability response after configuration without sending a message.
 
 ## Staging and recovery
