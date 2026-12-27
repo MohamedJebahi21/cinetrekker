@@ -1,8 +1,6 @@
 import type { CrewMember, Creator, CastMember } from "@/types/media";
 import { useTranslation } from "react-i18next";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -72,9 +70,7 @@ import {
   searchTV,
 } from "@/services/tmdb";
 
-const ActorMatchesSection = lazy(
-  () => import("@/components/profile/ActorMatchesSection"),
-);
+import { ProfileActorMatches } from "@/components/profile/ProfileActorMatches";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -1983,50 +1979,9 @@ export default function Profile() {
                   ) : null}
 
                   {shouldShowProfileSection("taste") ? (
-                  <motion.section variants={itemVariants}>
-                    <div className="mb-4 space-y-1">
-                      <h2 className="flex items-center gap-2 text-xl font-bold">
-                        <Sparkles className="h-5 w-5 text-primary" />
-                        {t("profile.actorMatches")}
-                      </h2>
-                      <p className="text-sm text-muted-foreground">
-                        {text(
-                          "profile.actorMatchesIntro",
-                          "Discover performers whose age range and genre footprint line up with the movies you rate most.",
-                        )}
-                      </p>
-                    </div>
-                    <Suspense
-                      fallback={
-                        <div className="grid grid-cols-1 gap-3">
-                          {[...Array(4)].map((_, index) => (
-                            <div
-                              key={index}
-                              className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-3"
-                            >
-                              <div className="flex gap-3">
-                                <div className="h-32 w-24 rounded-md skeleton-shimmer" />
-                                <div className="flex-1 space-y-2">
-                                  <div className="h-4 w-1/2 rounded skeleton-shimmer" />
-                                  <div className="h-3 w-1/3 rounded skeleton-shimmer" />
-                                  <div className="h-3 w-2/3 rounded skeleton-shimmer" />
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      }
-                    >
-                      <ActorMatchesSection
-                        dateOfBirth={dateOfBirth}
-                        userAge={userAge}
-                        language={i18n.language}
-                        hasPreferences={favoriteGenres.length > 0}
-                        ratingsCount={ratingsCount}
-                        favoriteGenres={favoriteGenres}
-                      />
-                    </Suspense>
-                  </motion.section>
+                    <ProfileActorMatches variants={itemVariants} dateOfBirth={dateOfBirth}
+                      userAge={userAge} language={i18n.language} hasPreferences={favoriteGenres.length > 0}
+                      ratingsCount={ratingsCount} favoriteGenres={favoriteGenres} />
                   ) : null}
                 </div>
 

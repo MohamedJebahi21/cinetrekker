@@ -2,7 +2,7 @@
 
 ## Runtime Model
 
-CineTrekker runs as a `Vite + React + TypeScript` single-page application deployed to Vercel, with Vercel serverless functions under `api/` handling server-side TMDB proxying, multi-provider enrichment, scheduled background jobs, and dynamic sitemap generation.
+CineTrekker runs as a `Vite + React + TypeScript` single-page application. Cloudflare Pages is the primary deployment. `functions/[[path]].js` delegates to `worker.js`, which adapts the handlers under `api/`. Vercel configuration and the optional Supabase TMDB Edge Function are also retained. The GitHub Actions schedule calls the Pages job endpoint using `CRON_SECRET`.
 
 The architectural separation is:
 
@@ -12,6 +12,10 @@ The architectural separation is:
   Serverless functions (strictly capped at 12 on Vercel Hobby), secret-backed TMDB requests, OMDb & TVmaze enrichment, cron jobs, and server-side utilities in `api/_lib/`.
 - `supabase/`
   PostgreSQL database migrations, Row Level Security (RLS) policies, and `SECURITY DEFINER` stored procedures / RPCs.
+
+Library and diary reads use ordered keyset pagination. The viewing diary stores separate dated entries under owner-only RLS, leaving watched-title and episode progress semantics unchanged. Guest diary entries remain local until the user explicitly imports them. Shared collection links contain a user-selected snapshot in the URL fragment and can be copied by anyone with the link.
+
+The application proxy and optional Edge proxy share the TMDB endpoint allowlist. The Edge proxy has per-client and global limits, with optional shared Redis enforcement. The Pages adapter supplies the Cloudflare client address to request security. Verify trusted header behavior and distributed limiter configuration in the deployed environment.
 
 ---
 
@@ -29,9 +33,9 @@ Exposed to the browser build (must start with `VITE_`):
 
 *Rule: Never place server-only secrets in `VITE_` variables.*
 
-### Vercel Server Runtime (Serverless Functions)
+### Server Runtime (Pages or Vercel)
 
-Available exclusively to serverless functions in `api/`:
+Available exclusively to server-side handlers in `api/`:
 
 - `TMDB_API_KEY` — Canonical server-side TMDB read key
 - `SUPABASE_URL` — Supabase database URL
@@ -41,6 +45,7 @@ Available exclusively to serverless functions in `api/`:
 - `OMDB_API_KEY` — External ratings enrichment key (IMDb, Rotten Tomatoes, Metacritic)
 - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` — Distributed rate limiting cache
 - `RESEND_API_KEY` — Contact and feedback email dispatch key
+- `ENABLE_PROVIDER_METRICS` — Optional aggregate provider-request counters without search text
 
 *Legacy compatibility:* `VITE_TMDB_API_KEY` is accepted as a fallback by `api/_lib/env.js`, but `TMDB_API_KEY` is the canonical key.
 

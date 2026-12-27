@@ -119,8 +119,10 @@ test("bundled Pages adapter returns JSON health, rejects unknown APIs and limits
     assert.equal((await health.json()).service, "cinetrekker-api");
     const workerPolicy = health.headers.get("content-security-policy");
     const staticHeaders = await readFile(new URL("../_headers", import.meta.url), "utf8");
+    const publicHeaders = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
     const vercel = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
     assert.equal(staticHeaders.match(/Content-Security-Policy: ([^\r\n]+)/)[1], workerPolicy);
+    assert.equal(publicHeaders.match(/Content-Security-Policy: ([^\r\n]+)/)[1], workerPolicy);
     const vercelPolicy = vercel.headers.flatMap((entry) => entry.headers)
       .find((header) => header.key === "Content-Security-Policy").value;
     for (const origin of ["https://challenges.cloudflare.com", "https://www.google.com", "https://www.gstatic.com"]) {

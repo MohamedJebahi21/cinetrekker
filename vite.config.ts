@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import type { ServerResponse } from "node:http";
 import type { Plugin } from "vite";
+import { isAllowedTmdbEndpoint } from "./supabase/functions/_shared/tmdbPolicy.js";
+import { localSupportApi } from "./scripts/vite-local-api.mjs";
 
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const TMDB_PROXY_PATH = "/functions/v1/tmdb-proxy";
@@ -43,11 +45,16 @@ function makeTmdbMiddleware(
       next();
       return;
     }
+    const requestedEndpoint = new URL(url, "http://localhost").searchParams.get("endpoint");
+    if (req.method !== "GET" || !requestedEndpoint || !isAllowedTmdbEndpoint(requestedEndpoint)) {
+      writeJsonResponse(res, 400, { error: "Invalid endpoint" });
+      return;
+    }
 
     // If no direct TMDB key, fall back to the Supabase edge function.
     if (!tmdbApiKey) {
       if (!supabaseFallback) {
-        next();
+        writeJsonResponse(res, 503, { error: "TMDB proxy is not configured" });
         return;
       }
       try {
@@ -66,6 +73,7 @@ function makeTmdbMiddleware(
         const passParams = new URLSearchParams(parsed.searchParams);
         const edgeFnUrl = `${supabaseFallback.origin}/functions/v1/tmdb-proxy?${passParams.toString()}`;
         const edgeRes = await fetch(edgeFnUrl, {
+          signal: AbortSignal.timeout(8000),
           headers: {
             Authorization: `Bearer ${supabaseFallback.anonKey}`,
             apikey: supabaseFallback.anonKey,
@@ -120,6 +128,7 @@ function makeTmdbMiddleware(
 
       const tmdbUrl = `${TMDB_BASE_URL}${endpoint}?${tmdbParams.toString()}`;
       const response = await fetch(tmdbUrl, {
+        signal: AbortSignal.timeout(8000),
         headers: isV4Token
           ? {
               Authorization: `Bearer ${tmdbApiKey}`,
@@ -276,12 +285,6 @@ export default defineConfig(({ mode }) => {
       },
       proxy: supabaseOrigin
         ? {
-            "/api/tmdb-proxy": {
-              target: supabaseOrigin,
-              changeOrigin: true,
-              secure: true,
-              rewrite: (path) => path.replace(/^\/api\/tmdb-proxy/, "/functions/v1/tmdb-proxy"),
-            },
             "/functions/v1": {
               target: supabaseOrigin,
               changeOrigin: true,
@@ -309,6 +312,7 @@ export default defineConfig(({ mode }) => {
         : undefined,
     },
     plugins: [
+      localSupportApi(env),
       devTmdbProxyPlugin(
         normalizeSecret(env.TMDB_API_KEY),
         supabaseOrigin && env.VITE_SUPABASE_ANON_KEY

@@ -1,3 +1,4 @@
+import { setBoundedCache } from "../../boundedCache.js";
 /**
  * TVmaze Metadata Provider Client
  *
@@ -235,8 +236,8 @@ export async function getShowByImdbId(imdbId: string): Promise<TVmazeShow | null
   const show = await fetchFromTVmaze<TVmazeShow>(url);
 
   if (show) {
-    showCache.set(cacheKey, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
-    showCache.set(`id:${show.id}`, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
+    setBoundedCache(showCache, cacheKey, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
+    setBoundedCache(showCache, `id:${show.id}`, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
   }
 
   return show;
@@ -256,8 +257,8 @@ export async function getShowByThetvdbId(thetvdbId: number): Promise<TVmazeShow 
   const show = await fetchFromTVmaze<TVmazeShow>(url);
 
   if (show) {
-    showCache.set(cacheKey, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
-    showCache.set(`id:${show.id}`, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
+    setBoundedCache(showCache, cacheKey, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
+    setBoundedCache(showCache, `id:${show.id}`, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
   }
 
   return show;
@@ -286,7 +287,7 @@ export async function getShowDetails(
   const show = await fetchFromTVmaze<TVmazeShow>(url);
 
   if (show) {
-    showCache.set(cacheKey, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
+    setBoundedCache(showCache, cacheKey, { data: show, expiresAt: Date.now() + SHOW_CACHE_TTL_MS });
   }
 
   return show;
@@ -343,7 +344,7 @@ export async function getEpisodes(
     };
   });
 
-  episodeCache.set(cacheKey, {
+  setBoundedCache(episodeCache, cacheKey, {
     data: normalized,
     expiresAt: Date.now() + EPISODE_CACHE_TTL_MS,
   });

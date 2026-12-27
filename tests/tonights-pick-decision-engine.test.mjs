@@ -53,8 +53,10 @@ test("TonightsPick provides a clean hero trigger with guided step-by-step modal"
   assert.match(pickSource, /Pre-2000 Classics/);
 
   // Watched exclusion to never recommend finished titles
-  assert.match(pickSource, /new Set\(watched\.map\(\(w\) => w\.mediaId\)\)/);
-  assert.match(pickSource, /!watchedIds\.has\(item\.id\)/);
+  assert.match(pickSource, /new Set\(watched\.map\(\(w\) =>/);
+  assert.match(pickSource, /watchedIds\.has\(/);
+  assert.match(pickSource, /isHiddenFromRecommendations\(item\.id, type\)/);
+  assert.match(pickSource, /hideFromRecommendations\(currentPick\.id, currentMediaType\)/);
 
   // Decisive actions on pick within modal result view
   assert.match(pickSource, /handleRollAnother/);

@@ -11,6 +11,7 @@ import { json, parseBody } from "./_lib/http.js";
 import { requireAuthenticatedUser } from "./_lib/requestSecurity.js";
 import { getMissingServerEnv, getServerEnv } from "./_lib/env.js";
 import { createServerLogger } from "./_lib/logger.js";
+import { reportOperationalEvent } from "./_lib/operationalMonitor.js";
 
 const logger = createServerLogger("recommend");
 
@@ -119,6 +120,12 @@ export default async function handler(req, res) {
   const normalizedLimit = Number.isFinite(Number(limit))
     ? Math.max(MIN_LIMIT, Math.min(MAX_LIMIT, Math.trunc(Number(limit))))
     : 12;
+  const startedAt = Date.now();
+  let providerCalls = 0;
+  const requestTmdb = (...args) => {
+    providerCalls++;
+    return fetchTmdb(...args);
+  };
 
   const openAiKey = getServerEnv("OPENAI_API_KEY");
   const tmdbKey = getServerEnv("TMDB_API_KEY");
@@ -222,62 +229,49 @@ export default async function handler(req, res) {
       return true;
     };
 
-    // Process suggestions with bounded concurrency
-    await mapConcurrently(suggestions, CONCURRENCY_LIMIT, async (suggestion) => {
-      if (resolved.length >= normalizedLimit) return;
+    // Resolve distinct suggestions first. Expand only when the direct matches
+    // leave room, and cap expansions to limit provider fan-out.
+    const distinct = [...new Map(suggestions.map((item) => [
+      `${item.media_type}:${item.title.trim().toLowerCase()}`, item,
+    ])).values()];
+    const matches = await mapConcurrently(distinct, CONCURRENCY_LIMIT, async (suggestion) => {
       const media = suggestion.media_type === "tv" ? "tv" : "movie";
       const searchUrl = `${TMDB_BASE}/search/${media}?query=${encodeURIComponent(suggestion.title)}&include_adult=false&language=${encodeURIComponent(language)}`;
-
-      try {
-        const searchResponse = await fetchTmdb(searchUrl, tmdbKey);
-
-        if (!searchResponse.ok) return;
-
-        const searchJson = await searchResponse.json();
-        const first = (searchJson.results || [])[0];
-        if (!first || first.adult) return;
-
-        pushIfNew({
-          id: first.id,
-          media_type: media,
-          title: first.title || first.name || suggestion.title,
-          poster_path: first.poster_path || null,
-          overview: first.overview || "",
-          vote_average: first.vote_average ?? 0,
-        });
-
-        // Optional recommendation expansion (best effort)
-        try {
-          const recommendationsUrl = `${TMDB_BASE}/${media}/${first.id}/recommendations?language=${encodeURIComponent(language)}`;
-          const recommendationsResponse = await fetchTmdb(recommendationsUrl, tmdbKey, 3000);
-
-          if (recommendationsResponse.ok) {
-            const recommendationsJson = await recommendationsResponse.json();
-            for (const recommendation of recommendationsJson.results || []) {
-              if (resolved.length >= normalizedLimit) break;
-              if (recommendation.adult) continue;
-              pushIfNew({
-                id: recommendation.id,
-                media_type: media,
-                title: recommendation.title || recommendation.name || "",
-                poster_path: recommendation.poster_path || null,
-                overview: recommendation.overview || "",
-                vote_average: recommendation.vote_average ?? 0,
-              });
-            }
-          }
-        } catch {
-          // Recommendation expansion timeout or error is non-fatal
-        }
-      } catch {
-        // Individual search failure is non-fatal
-      }
+      const response = await requestTmdb(searchUrl, tmdbKey);
+      if (!response.ok) return null;
+      const first = ((await response.json()).results || [])[0];
+      if (!first || first.adult || !Number.isSafeInteger(first.id)) return null;
+      return {
+        id: first.id, media_type: media, title: first.title || first.name || suggestion.title,
+        poster_path: first.poster_path || null, overview: first.overview || "",
+        vote_average: first.vote_average ?? 0,
+      };
     });
+    for (const match of matches) if (match) pushIfNew(match);
+    const seeds = resolved.slice(0, Math.min(3, normalizedLimit));
+    if (resolved.length < normalizedLimit) {
+      const expansions = await mapConcurrently(seeds, 2, async (seed) => {
+        const url = `${TMDB_BASE}/${seed.media_type}/${seed.id}/recommendations?language=${encodeURIComponent(language)}`;
+        const response = await requestTmdb(url, tmdbKey, 3000);
+        if (!response.ok) return [];
+        return ((await response.json()).results || []).filter((item) => !item.adult && Number.isSafeInteger(item.id))
+          .slice(0, normalizedLimit).map((item) => ({
+            id: item.id, media_type: seed.media_type, title: item.title || item.name || "",
+            poster_path: item.poster_path || null, overview: item.overview || "", vote_average: item.vote_average ?? 0,
+          }));
+      });
+      for (const expansion of expansions) {
+        for (const item of expansion || []) {
+          if (resolved.length >= normalizedLimit) break;
+          pushIfNew(item);
+        }
+      }
+    }
 
     if (resolved.length === 0) {
       try {
         const searchUrl = `${TMDB_BASE}/search/multi?query=${encodeURIComponent(normalizedPrompt)}&include_adult=false&language=${encodeURIComponent(language)}`;
-        const searchResponse = await fetchTmdb(searchUrl, tmdbKey);
+        const searchResponse = await requestTmdb(searchUrl, tmdbKey);
 
         if (searchResponse.ok) {
           const searchJson = await searchResponse.json();
@@ -328,6 +322,14 @@ export default async function handler(req, res) {
       }
     }
 
+    if (process.env.ENABLE_PROVIDER_METRICS === "true") {
+      await reportOperationalEvent({
+        event: "recommendation_provider_usage", severity: "info", scope: "recommend",
+        message: "Recommendation provider usage summary.",
+        details: { providerCalls, durationMs: Date.now() - startedAt, resultCount: resolved.length },
+        shouldAlert: false,
+      });
+    }
     return res
       .status(200)
       .json({ summary: parsed.summary || "", results: resolved.slice(0, normalizedLimit) });

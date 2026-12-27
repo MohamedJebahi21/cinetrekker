@@ -1666,6 +1666,7 @@ button:active,
 }
 
 body { font-variant-numeric: tabular-nums; }
+.details-main.page-container { padding-top: 0; }
 .page-container {
   width: min(100%, var(--ct-content-width));
   padding-top: clamp(2rem, 4vw, 3.75rem);

@@ -54,6 +54,9 @@
     "deploy:cf:cron": "npx wrangler deploy",
     "check:bundle": "node ./scripts/check-bundle-budget.mjs",
     "readiness:public": "node ./scripts/check-public-readiness.mjs",
+    "check:deployment-headers": "node ./scripts/verify-deployment-headers.mjs",
+    "check:staging-isolation": "node ./scripts/verify-staging-isolation.mjs",
+    "measure:staging": "node ./scripts/measure-staging-traffic.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "type-check": "tsc --noEmit && tsc -p tsconfig.api.json --noEmit",
@@ -72,7 +75,7 @@
     "test:e2e:desktop": "playwright test --grep-invert 'CineTrekker visual regression' --project=chromium --workers=2 && playwright test --grep-invert 'CineTrekker visual regression' --project=firefox --workers=1 && playwright test --grep-invert 'CineTrekker visual regression' --project=webkit --workers=1",
     "test:e2e:visual:chromium": "playwright test tests/visual-regression.spec.ts --project=chromium --workers=2",
     "test:e2e:mobile:search-regressions": "playwright test tests/mobile-features.spec.ts --project=mobile-safari --grep \"slash shortcuts do not open a second search dialog\"",
-    "test:audit": "node --experimental-strip-types --test tests/audit-remediation.test.mjs tests/design-theme-contrast.test.mjs"
+    "test:audit": "node --experimental-strip-types --test tests/audit-remediation.test.mjs tests/design-theme-contrast.test.mjs tests/audit-roadmap.test.mjs tests/audit-rls-integration.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.3.6",
@@ -121,6 +124,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/typography": "^0.5.20",
@@ -139,13 +143,13 @@
     "globals": "^15.15.0",
     "postcss": "^8.5.35",
     "postcss-selector-parser": "^7.2.1",
+    "rolldown": "1.3.4",
     "rollup": "^4.71.1",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.5",
-    "wait-on": "^8.0.5",
-    "rolldown": "1.3.4"
+    "wait-on": "^8.0.5"
   },
   "overrides": {
     "source-map-js": "1.2.2",

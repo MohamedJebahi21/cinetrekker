@@ -5,6 +5,7 @@ import { UserMediaItem } from '@/types/media';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { logSupabaseIssue } from '@/lib/supabaseRuntime';
+import { readAllLibraryRows, newestLibraryRowsFirst } from '@/lib/readAllLibraryRows';
 
 const WATCHLIST_QUERY_ID = 'watchlist';
 const WATCHLIST_STORAGE_ID = 'mywatch_watchlist';
@@ -21,12 +22,16 @@ export function useWatchlistQuery() {
       if (user) {
         try {
           // Verify table schema is accessible
-          const { data, error } = await supabase
-            .from('user_watchlist')
-            .select('id,user_id,media_id,media_type,added_at')
-            .eq('user_id', user.id);
-
-          if (error) throw error;
+          const data = await readAllLibraryRows(async (after) => {
+            let query = supabase.from('user_watchlist')
+              .select('id,user_id,media_id,media_type,added_at')
+              .eq('user_id', user.id).order('id').limit(500);
+            if (after) query = query.gt('id', after);
+            const { data, error } = await query;
+            if (error) throw error;
+            return data ?? [];
+          });
+          newestLibraryRowsFirst(data, (row) => row.added_at);
 
           const mapped = (data || []).map(item => ({
             id: item.id,

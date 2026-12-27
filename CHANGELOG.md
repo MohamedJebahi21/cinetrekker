@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Complete audit production rollout
+
+- Apply the cursor execution restriction and owner-only viewing diary migration in production.
+- Deploy the hardened TMDB Edge proxy with JWT verification and align the Pages and Actions cron secret.
+- Test diary isolation in PostgreSQL and improve episode labels, trailer dialog focus return and video selection.
+- Record remaining staging, feedback configuration and assisted accessibility checks in the audit runbook.
+
+### Complete audit follow-up
+- Paginate library reads, bound metadata caches and provider expansion, and share the TMDB proxy allowlist with the optional Edge function.
+- Scope follow operations to the caller, separate request envelope checks from quotas, and align deployment security headers.
+- Add dated viewing entries and opt-in guest import, saved discovery filters, followed-release calendar export, and explicit collection snapshot links.
+- Explain and dismiss Tonight's Pick, improve search control labels, and move the daily check-in below discovery.
+- Add a migration to revoke direct client access to the internal episode cursor helper. Improve mobile menu dismissal and detail action spacing.
+- Add staging isolation, traffic measurement and deployment-header checks. Track remaining deployment verification in `CINETREKKER_COMPLETE_AUDIT_TODO.md`.
+
 ### Fixed
+- Replace the media card overflow menu with a direct watched button in the same poster position, including in carousels and grids.
 - Reconcile the dependency security updates from `main` and add a GitHub Actions schedule for Cloudflare Pages followed-title updates. Production and Actions must share `CRON_SECRET`.
 - Point the public readiness probe at the Cloudflare Pages production URL by default, retaining the environment override and health checks.
 - Restore all eligible unfinished shows to the Continue Watching rail and retain lazy episode enrichment for later cards. Add regression coverage for the rail and ranking limit.

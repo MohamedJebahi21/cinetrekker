@@ -12,14 +12,11 @@ import {
 import { SafetyLevel, type MaturityRating } from "@/lib/contentFilter";
 import { createLogger } from "@/lib/logger";
 import { createRequestReferenceError } from "@/lib/requestReference";
-import { ENV, getTmdbProxyUrl } from "@/lib/envValidation";
+import { getTmdbProxyUrl } from "@/lib/envValidation";
 import { toDisplayTitle } from "@/lib/displayTitle";
 
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
 const logger = createLogger("tmdb-client");
-const SUPABASE_URL = ENV.VITE_SUPABASE_URL;
-const SUPABASE_API_KEY = ENV.VITE_SUPABASE_ANON_KEY;
-const USE_SUPABASE_EDGE_PROXY = import.meta.env.DEV;
 const TMDB_PROXY_URL = getTmdbProxyUrl();
 
 const CONTENT_POLICY_STORAGE_KEY = "cinetrekker_content_policy";
@@ -143,11 +140,6 @@ const fetchTMDB = async <T>(
   extraParams: Record<string, string> = {},
   signal?: AbortSignal,
 ): Promise<T> => {
-  if (USE_SUPABASE_EDGE_PROXY && (!SUPABASE_URL || !SUPABASE_API_KEY)) {
-    throw new Error(
-      "TMDB proxy not configured. Check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env",
-    );
-  }
 
   const { maturityLevel } = parseMaturityFromStorage();
   const includeAdultFromStorage =
@@ -198,10 +190,6 @@ const fetchTMDB = async <T>(
         "Content-Type": "application/json",
       };
 
-      if (USE_SUPABASE_EDGE_PROXY && SUPABASE_API_KEY) {
-        headers.Authorization = `Bearer ${SUPABASE_API_KEY}`;
-        headers.apikey = SUPABASE_API_KEY;
-      }
 
       const response = await fetch(`${TMDB_PROXY_URL}?${params.toString()}`, {
         headers,

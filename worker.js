@@ -9,7 +9,7 @@ import feedbackHandler from "./api/feedback.js";
 import recommendHandler from "./api/recommend.js";
 import clientErrorsHandler from "./api/client-errors.js";
 import checkFollowedUpdatesHandler from "./api/jobs/check-followed-updates.js";
-import { enforceRequestSecurity } from "./api/_lib/requestSecurity.js";
+import { checkRequestEnvelope } from "./api/_lib/requestSecurity.js";
 import { safeRequestPath } from "./api/_lib/safeRequestPath.js";
 
 const SECURITY_HEADERS = {
@@ -222,6 +222,7 @@ async function runNodeHandler(handler, request, url, extraQuery = {}, isApi = fa
     socket: {
       remoteAddress: headersObj["cf-connecting-ip"] || "unknown",
     },
+    trustedClientIp: headersObj["cf-connecting-ip"] || undefined,
   };
 
   let statusCode = 200;
@@ -233,7 +234,7 @@ async function runNodeHandler(handler, request, url, extraQuery = {}, isApi = fa
 
   const cronRequest = url.pathname === "/api/jobs/check-followed-updates";
   if (isApi && !cronRequest && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
-    const security = await enforceRequestSecurity(req, {
+    const security = await checkRequestEnvelope(req, {
       setHeader: (name, value) => responseHeaders.set(name, value),
     }, "worker-body");
     if (!security.ok) return Response.json({ error: security.error }, { status: security.status, headers: responseHeaders });
@@ -374,12 +375,16 @@ export default {
     if (pathname === "/api" || pathname.startsWith("/api/")) {
       return Response.json({ error: "Not found" }, { status: 404, headers: { ...SECURITY_HEADERS, ...API_SECURITY_HEADERS } });
     }
-    const knownPage = /^\/(?:|search|trending|privacy|about|feedback|terms|cookies|auth(?:\/callback)?|login|signup|discover|movie-tracker|profile|user\/[^/]+|people|settings|watchlist|collections(?:\/[^/]+)?|watched|following|notifications|recommendations|calendar|upcoming|movies|tv|stats|enhanced-stats|statistics|achievements|quests|print-watchlist|genres|decades|awards|year-in-review|watch-history|accessibility|status|trust|partnerships|measurement|\d+)\/?$/;
+    const knownPage = /^\/(?:|search|trending|privacy|about|feedback|terms|cookies|auth(?:\/callback)?|login|signup|discover|movie-tracker|profile|user\/[^/]+|people|settings|watchlist|collections(?:\/[^/]+)?|shared-collection|diary|watched|following|notifications|recommendations|calendar|upcoming|movies|tv|stats|enhanced-stats|statistics|achievements|quests|print-watchlist|genres|decades|awards|year-in-review|watch-history|accessibility|status|trust|partnerships|measurement|\d+)\/?$/;
     if (["GET", "HEAD"].includes(request.method) && !knownPage.test(pathname) && !/\.[a-z0-9]+$/i.test(pathname)) {
       const shell = await env.ASSETS.fetch(new Request(new URL("/", url)));
       return new Response(request.method === "HEAD" ? null : shell.body, { status: 404, headers: { ...Object.fromEntries(shell.headers), ...SECURITY_HEADERS } });
     }
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    if (!asset.headers.get("content-type")?.includes("text/html")) return asset;
+    const headers = new Headers(asset.headers);
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+    return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
   },
 
   async scheduled(_controller, env, ctx) {

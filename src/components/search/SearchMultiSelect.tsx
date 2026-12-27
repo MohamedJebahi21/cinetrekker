@@ -39,7 +39,7 @@ export function SearchMultiSelect({
 
   return (
     <div className="space-y-1">
-      <label className="text-xs font-medium text-muted-foreground">{label}</label>
+      <span className="block text-xs font-medium text-muted-foreground">{label}</span>
       <Popover>
         <PopoverTrigger asChild>
           <Button

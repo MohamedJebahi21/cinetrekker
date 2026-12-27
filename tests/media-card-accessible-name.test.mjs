@@ -17,4 +17,7 @@ test("MediaCard detail links do not override their visible accessible name", () 
 test("MediaCard quick actions keep title-specific accessible labels", () => {
   assert.match(source, /mediaCard\.addToWatchlist/);
   assert.match(source, /mediaCard\.markWatched/);
+  assert.match(source, /mediaCard\.markUnwatched/);
+  assert.match(source, /onClick=\{\(event\) => void handleWatchedClick\(event\)\}/);
+  assert.doesNotMatch(source, /MoreHorizontal|DropdownMenuTrigger/);
 });

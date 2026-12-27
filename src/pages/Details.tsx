@@ -2,6 +2,8 @@ import { useParams, Link, useLocation, useNavigate, useSearchParams } from "reac
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { mapWithConcurrency } from "@/lib/mapWithConcurrency";
+import { LogViewingDialog } from "@/components/LogViewingDialog";
 import {
   Star,
   Clock,
@@ -750,6 +752,7 @@ export default function Details() {
                 {isWatchedPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 {t("details.watched", "Watched")}
               </Button>
+              <LogViewingDialog id={mediaId} type={mediaType} title={title} />
 
         </>}
       />
@@ -784,7 +787,7 @@ export default function Details() {
       <div className="details-main page-container pb-28 md:pb-12 space-y-0">
 
         {/* ─── ACTION BAR ─────────────────────────────────────── */}
-        <Reveal className="mt-8">
+        <div className="mt-6">
           <div className="details-panel rounded-2xl border border-border bg-card p-5 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <div>
@@ -827,10 +830,10 @@ export default function Details() {
               )}
             </div>
           </div>
-        </Reveal>
+        </div>
 
         <WatchedStatusDialog open={statusDialogOpen} onOpenChange={setStatusDialogOpen} onSave={handleSaveStatus} initialRating={tempRating} initialNote={tempNote} initialStatus={tempStatus} mediaTitle={title} />
-        <TrailerModal id={mediaId} mediaType={mediaType} open={trailerOpen} onClose={() => { setTrailerOpen(false); setTrailerVideoKey(undefined); }} />
+        <TrailerModal id={mediaId} mediaType={mediaType} videoKey={trailerVideoKey} open={trailerOpen} onClose={() => { setTrailerOpen(false); setTrailerVideoKey(undefined); }} />
 
         {/* ─── OVERVIEW + SIDEBAR GRID ───────────────────────── */}
         <div
@@ -921,10 +924,15 @@ export default function Details() {
                           </Button>
                           <Button variant="outline" size="sm" className="rounded-xl gap-1 shrink-0" onClick={async () => {
                             if (!availableSeasonNumbers.length) return;
-                            const allSeasonResults = await Promise.allSettled(availableSeasonNumbers.map(n => getTVSeasonDetails(mediaId, n, language)));
-                            const allSeasonData = allSeasonResults.flatMap((result, i) =>
-                              result.status === "fulfilled" ? [{ seasonNumber: availableSeasonNumbers[i], details: result.value }] : []
-                            );
+                            let allSeasonData;
+                            try {
+                              allSeasonData = await mapWithConcurrency(availableSeasonNumbers, 4, async (seasonNumber) => ({
+                                seasonNumber, details: await getTVSeasonDetails(mediaId, seasonNumber, language),
+                              }));
+                            } catch {
+                              toast({ title: t("details.loadSeasonError", "Could not load season details. Please try again."), variant: "destructive" });
+                              return;
+                            }
                             const allEpisodes = allSeasonData.flatMap(({ seasonNumber, details: sd }) =>
                               (sd?.episodes ?? []).filter((ep: { air_date?: string | null }) => ep.air_date && ep.air_date <= todayDateKey).map((ep: { episode_number: number; name: string; air_date?: string | null }) => ({
                                 season_number: seasonNumber,

@@ -6,7 +6,7 @@ test.describe("mobile profile and social compatibility", () => {
   test("people directory fits the mobile viewport and keeps search touch-ready", async ({ page }) => {
     await page.goto("/people");
     await expect(
-      page.getByRole("heading", { name: "Find people with great taste." }),
+      page.getByRole("heading", { name: "People", exact: true }),
     ).toBeVisible({ timeout: 15_000 });
 
     const search = page.getByRole("textbox", { name: "Search CineTrekker members" });

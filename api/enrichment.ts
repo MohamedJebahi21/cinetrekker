@@ -1,3 +1,4 @@
+import { setBoundedCache } from "./_lib/boundedCache.js";
 import { json } from "./_lib/http.js";
 import { enforceRequestSecurity } from "./_lib/requestSecurity.js";
 import { getServerEnv } from "./_lib/env.js";
@@ -61,7 +62,7 @@ async function handleRatings(
 
   const result = await getRatingsByImdbId(imdbId);
 
-  ratingsCache.set(imdbId, {
+  setBoundedCache(ratingsCache, imdbId, {
     expiresAt: Date.now() + RATINGS_CACHE_TTL_MS,
     data: result,
   });
@@ -149,7 +150,7 @@ async function handleTvSchedule(
 
     const result: TVSchedule = { network, days, time, nextEpisode };
 
-    tvScheduleCache.set(imdbId, {
+    setBoundedCache(tvScheduleCache, imdbId, {
       expiresAt: Date.now() + TV_SCHEDULE_CACHE_TTL_MS,
       data: result,
     });
@@ -207,7 +208,7 @@ async function handleTvDetails(
       })),
     };
 
-    tvDetailsCache.set(imdbId, {
+    setBoundedCache(tvDetailsCache, imdbId, {
       expiresAt: Date.now() + TV_DETAILS_CACHE_TTL_MS,
       data: result,
     });
@@ -239,7 +240,7 @@ async function handleTvEpisodes(
 
     const episodes = await getEpisodes(show.id, /* includeSpecials */ true);
 
-    tvEpisodesCache.set(imdbId, {
+    setBoundedCache(tvEpisodesCache, imdbId, {
       expiresAt: Date.now() + TV_EPISODES_CACHE_TTL_MS,
       data: episodes,
     });

@@ -9,7 +9,7 @@ import {
   Share2,
   MessageSquare,
   Flame,
-  MoreHorizontal,
+  CircleCheck,
 } from "lucide-react";
 import { Media } from "@/types/media";
 import {
@@ -23,7 +23,6 @@ import { useUserLists } from "@/contexts/UserListsContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { TVWatchStatusModal } from "@/components/TVWatchStatusModal";
 import { useWatchedEpisodes } from "@/hooks/useFollowedShows";
 import { Image } from "@/components/ui/Image";
@@ -135,7 +134,6 @@ export const MediaCard = React.memo(function MediaCard({
   mediaType: mediaTypeProp,
   showType = true,
   showStatus = false,
-  interactionMode = "full",
   selectable = false,
   selected = false,
   onToggleSelect,
@@ -245,7 +243,7 @@ export const MediaCard = React.memo(function MediaCard({
         setOptimisticWatched(true);
         setIsWatchedPending(true);
         try {
-          await addToWatched(media.id, mediaType);
+          await addToWatched(media.id, mediaType, undefined, undefined, "completed");
         } catch {
           setOptimisticWatched(false);
         } finally {
@@ -379,20 +377,19 @@ export const MediaCard = React.memo(function MediaCard({
                     : t("mediaCard.addToWatchlist", "Add {{title}} to watchlist", { title })}>
                   {isWatchlistPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bookmark className={cn("h-4 w-4", optimisticInWatchlist && "fill-current")} />}
                 </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button type="button" size="icon" variant="outline"
-                      className="h-11 w-11 rounded-full border-white/25 bg-black/65 text-white hover:bg-black/80"
-                      aria-label={t("mediaCard.moreActions", "More actions for {{title}}", { title })}>
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuCheckboxItem checked={optimisticWatched} disabled={isWatchedPending} onSelect={() => void handleWatchedClick({ preventDefault() {}, stopPropagation() {} })}>
-                      {optimisticWatched ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title }) : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}
-                    </DropdownMenuCheckboxItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <Button type="button" size="icon" variant="outline"
+                  className={cn("h-11 w-11 rounded-full border-white/25 bg-black/65 text-white hover:bg-black/80",
+                    optimisticWatched && "border-success bg-success text-success-foreground hover:bg-success/90")}
+                  onClick={(event) => void handleWatchedClick(event)}
+                  disabled={isWatchedPending} aria-pressed={optimisticWatched}
+                  title={optimisticWatched
+                    ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
+                    : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}
+                  aria-label={optimisticWatched
+                    ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
+                    : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}>
+                  {isWatchedPending ? <Loader2 className="h-4 w-4 animate-spin" /> : optimisticWatched ? <Check className="h-4 w-4" /> : <CircleCheck className="h-4 w-4" />}
+                </Button>
               </div>
             )}
 

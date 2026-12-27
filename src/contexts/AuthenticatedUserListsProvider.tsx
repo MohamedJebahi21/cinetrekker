@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { HiddenRecommendation, UserMediaItem } from "@/types/media";
 import { useAuth } from "@/contexts/AuthContext";
@@ -28,7 +28,7 @@ import {
   type UserListsContextType,
 } from "@/contexts/UserListsContext";
 import { createLogger } from "@/lib/logger";
-import { STORAGE_KEYS } from "@/contexts/userListsStorageKeys";
+import { useHiddenRecommendations } from "@/hooks/useHiddenRecommendations";
 import { trackEngagementEvent } from "@/lib/engagement";
 
 const logger = createLogger("user-lists");
@@ -55,9 +55,7 @@ export function AuthenticatedUserListsProvider({
   const guestWatchlist = useGuestWatchlist();
   const guestWatched = useGuestWatched();
 
-  const [hiddenRecommendations, setHiddenRecommendations] = useState<
-    HiddenRecommendation[]
-  >([]);
+  const { hiddenRecommendations, setHiddenRecommendations } = useHiddenRecommendations(user?.id);
 
   const watchlist = useMemo(
     () => (user ? watchlistData || [] : guestWatchlist.items),
@@ -80,32 +78,6 @@ export function AuthenticatedUserListsProvider({
   const hiddenSet = useMemo(() => {
     return new Set(hiddenRecommendations.map((item) => `${item.mediaType}-${item.mediaId}`));
   }, [hiddenRecommendations]);
-
-  useEffect(() => {
-    const storageKey = user
-      ? `${STORAGE_KEYS.hidden}_${user.id}`
-      : STORAGE_KEYS.hidden;
-    const storedHidden = localStorage.getItem(storageKey);
-    if (storedHidden) {
-      try {
-        const parsed = JSON.parse(storedHidden);
-        setHiddenRecommendations(Array.isArray(parsed) ? parsed : []);
-      } catch {
-        logger.warn("Corrupted hidden recommendations in localStorage; resetting.");
-        setHiddenRecommendations([]);
-      }
-      return;
-    }
-
-    setHiddenRecommendations([]);
-  }, [user]);
-
-  useEffect(() => {
-    const storageKey = user
-      ? `${STORAGE_KEYS.hidden}_${user.id}`
-      : STORAGE_KEYS.hidden;
-    localStorage.setItem(storageKey, JSON.stringify(hiddenRecommendations));
-  }, [hiddenRecommendations, user]);
 
   const syncedUserIdRef = useRef<string | null>(null);
 
@@ -332,7 +304,7 @@ export function AuthenticatedUserListsProvider({
         return next;
       });
     },
-    [t, user],
+    [setHiddenRecommendations, t, user],
   );
 
   const isHiddenFromRecommendations = useCallback(

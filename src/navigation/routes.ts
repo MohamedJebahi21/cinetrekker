@@ -100,6 +100,7 @@ export const guestBurgerGroups: NavigationGroup[] = [
     defaultTitle: "Explore",
     links: [
       allRouteDefinitions.find((r) => r.path === "/discover")!,
+      allRouteDefinitions.find((r) => r.path === "/search")!,
       allRouteDefinitions.find((r) => r.path === "/calendar")!,
     ],
   },

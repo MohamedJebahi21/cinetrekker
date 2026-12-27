@@ -174,6 +174,7 @@ export default function Watched() {
                 {t("watchedPage.kicker", "Your History")}
               </p>
               <h1 className="section-title mb-0">{t("watched.title", "Watched")}</h1>
+              <Link to="/diary" className="mt-2 inline-block text-sm text-primary underline">{t("auditRemediation.viewDiary", "Viewing diary")}</Link>
             </div>
                         <div className="flex items-center gap-2">
               {filteredMedia.length > 0 && (

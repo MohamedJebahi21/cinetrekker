@@ -4,9 +4,7 @@ import React, {
   lazy,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
 } from "react";
 import type { HiddenRecommendation, UserMediaItem } from "@/types/media";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,7 +14,7 @@ import {
   useGuestWatchlist,
   useGuestWatched,
 } from "@/hooks/useGuestMediaLists";
-import { STORAGE_KEYS } from "@/contexts/userListsStorageKeys";
+import { useHiddenRecommendations } from "@/hooks/useHiddenRecommendations";
 import { trackEngagementEvent } from "@/lib/engagement";
 
 export interface UserListsContextType {
@@ -78,32 +76,6 @@ export function useUserLists(): UserListsContextType {
     throw new Error("useUserLists must be used within a UserListsProvider");
   }
   return context;
-}
-
-function useHiddenRecommendations(userId?: string) {
-  const storageKey = userId ? `${STORAGE_KEYS.hidden}_${userId}` : STORAGE_KEYS.hidden;
-  const [hiddenRecommendations, setHiddenRecommendations] = useState<
-    HiddenRecommendation[]
-  >([]);
-
-  useEffect(() => {
-    const storedHidden = localStorage.getItem(storageKey);
-    if (storedHidden) {
-      setHiddenRecommendations(JSON.parse(storedHidden));
-      return;
-    }
-
-    setHiddenRecommendations([]);
-  }, [storageKey]);
-
-  useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(hiddenRecommendations));
-  }, [hiddenRecommendations, storageKey]);
-
-  return {
-    hiddenRecommendations,
-    setHiddenRecommendations,
-  };
 }
 
 function GuestUserListsProvider({ children }: { children: React.ReactNode }) {

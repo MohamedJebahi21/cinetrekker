@@ -42,3 +42,11 @@ Track the 29 findings in `CINETREKKER_AUDIT_TODO.md`. Run `npm run test:audit` f
 ## Design remediation
 
 See DESIGN_REMEDIATION_TODO.md for the design audit implementation and verification notes. Preserve the Library links, keyboard-accessible desktop menu, policy contents navigation and theme contrast checks when changing these surfaces. Build before running browser smoke tests because they serve the production preview.
+
+Keep the shared MediaCard watched action visible at the bottom-right of the poster, alongside the watchlist action. Preserve the TV episode selection dialog.
+
+## Complete audit follow-up
+
+Track local implementation and operational checks in `CINETREKKER_COMPLETE_AUDIT_TODO.md` and `docs/complete-audit-remediation.md`. Preserve owner-only diary RLS, opt-in guest imports, explicit collection sharing and stable library pagination. Verify staging and deployment separately from local tests.
+
+Production rollout applied the cursor and diary migrations and deployed the hardened TMDB Edge proxy as version 20. Keep the audit runbook current with staging and production evidence.

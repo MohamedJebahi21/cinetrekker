@@ -14,6 +14,12 @@ export type Database = {
   };
   public: {
     Tables: {
+      user_viewing_diary: {
+        Row: { id: string; user_id: string; media_id: number; media_type: string; title: string; watched_on: string; created_at: string };
+        Insert: { id?: string; user_id: string; media_id: number; media_type: string; title: string; watched_on: string; created_at?: string };
+        Update: { id?: string; user_id?: string; media_id?: number; media_type?: string; title?: string; watched_on?: string; created_at?: string };
+        Relationships: [];
+      };
       followed_title_state_user: {
         Row: {
           user_id: string;

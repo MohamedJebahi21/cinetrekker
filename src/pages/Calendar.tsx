@@ -68,6 +68,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { trackProductEvent } from '@/lib/analytics';
 import type { CalendarItem } from '@/components/calendar/calendarTypes';
+import { buildReleaseCalendar } from '@/lib/calendarExport';
 import { CalendarWeekView } from '@/components/calendar/CalendarWeekView';
 import { CalendarMonthView } from '@/components/calendar/CalendarMonthView';
 import { CalendarAgendaView } from '@/components/calendar/CalendarAgendaView';
@@ -527,6 +528,21 @@ export default function Calendar() {
   };
 
 
+  const exportTrackedReleases = () => {
+    const days = new Set((calendarRange === 'month' ? monthDays : weekDays).map((day) => format(day, 'yyyy-MM-dd')));
+    const { content, count } = buildReleaseCalendar(filteredCalendarItems.filter((item) => days.has(item.date.slice(0, 10))));
+    if (!count) {
+      toast.info(t('auditRemediation.noTrackedReleases', 'No tracked releases in this period.'));
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'cinetrekker-releases.ics';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   return (
     <>
       <SEO
@@ -559,6 +575,9 @@ export default function Calendar() {
               </div>
             </div>
 
+            <Button type="button" variant="outline" onClick={exportTrackedReleases}>
+              {t('auditRemediation.exportCalendar', 'Export tracked releases')}
+            </Button>
             {/* View Mode Switcher */}
             <div className="flex rounded-2xl border border-border/50 bg-card/60 p-1.5 backdrop-blur-sm shadow-sm shrink-0 self-start md:self-auto">
               {(

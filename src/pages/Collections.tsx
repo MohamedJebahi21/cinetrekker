@@ -40,7 +40,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCollections, useCollectionItems, useCreateCollection, useDeleteCollection, useAddToCollection, useUpdateCollection, type Collection } from "@/hooks/useCollections";
 import { enrichMediaItems } from "@/lib/mediaEnrichment";
-import { searchMulti, getImageUrl } from "@/services/tmdb";
+import { ShareCollectionDialog } from "@/components/collections/ShareCollectionDialog";
+import { searchMulti, getImageUrl, getMediaTitle } from "@/services/tmdb";
 import { useInView } from "@/hooks/useInView";
 import type { Media } from "@/types/media";
 import { cn } from "@/lib/utils";
@@ -350,6 +351,15 @@ function CollectionDetail() {
               <h1 className="text-3xl font-black tracking-tight text-foreground md:text-5xl">{collection.name}</h1>
               <p className="mt-3 text-sm leading-6 text-muted-foreground md:text-base">{collection.description || t("collections.noDescription", "A personal selection waiting for its first story.")}</p>
               <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-primary/80">{t("collections.privateByDefault", "Private by default · curated by you")}</p>
+              {!itemsLoading && <div className="mt-3">
+                <ShareCollectionDialog collection={{
+                  name: collection.name, description: collection.description || "",
+                  items: rawItems.map((item) => ({ mediaId: item.media_id, mediaType: item.media_type })),
+                }} titles={rawItems.map((item) => {
+                  const media = mediaItems.find((entry) => entry.id === item.media_id && entry.media_type === item.media_type);
+                  return media ? getMediaTitle(media) : `${item.media_type} #${item.media_id}`;
+                })} />
+              </div>}
             </div>
             <CollectionFormDialog
               collection={collection}

@@ -317,3 +317,15 @@ The site serves Android App Links association metadata at `public/.well-known/as
 ## Full audit remediation
 
 The local remediation branch addresses the 29 findings in [the audit checklist](../CINETREKKER_AUDIT_TODO.md). Production checks for metadata, sitemap, health and feedback remain pending. Release configuration and verification are documented in [audit remediation](audit-remediation.md).
+
+## Media card actions
+
+Shared media cards expose watchlist and watched actions directly on posters in grids and carousels. Signed-in TV viewers retain the episode selection dialog.
+
+## Complete audit follow-up
+
+The local implementation and remaining operational checks are tracked in [the complete audit checklist](../CINETREKKER_COMPLETE_AUDIT_TODO.md) and [verification runbook](complete-audit-remediation.md). Library reads use stable pagination. Discovery supports local saved filters, followed-release calendar export, explained picks and explicit collection snapshots. The optional viewing diary has its own additive owner-only migration and opt-in guest import.
+
+The public readiness probe reported scheduled jobs unconfigured. Read-only production inventory found the legacy TMDB Edge proxy active and the internal episode cursor helper directly executable by client roles. The local hardening and diary migrations remain unapplied. Staging RLS and load verification remain open. Reconcile migration history before applying migrations and deploy the diary migration before the diary UI.
+
+Production rollout on 2026-12-27 applied the cursor and diary migrations and deployed the hardened TMDB Edge proxy as version 20. The cron secret is aligned in Pages and Actions. The diary migration has isolated two-user PostgreSQL coverage. See [the audit runbook](complete-audit-remediation.md) for remaining staging, credential and accessibility checks.

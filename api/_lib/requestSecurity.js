@@ -84,6 +84,8 @@ export function getRequestId(req) {
 }
 
 export function getClientIP(req) {
+  // The Pages adapter supplies the platform-provided address directly.
+  if (typeof req?.trustedClientIp === "string" && req.trustedClientIp) return req.trustedClientIp;
   const forwarded = req?.headers?.["x-forwarded-for"];
   if (typeof forwarded === "string" && forwarded.length > 0) {
     return forwarded.split(",")[0].trim();
@@ -264,7 +266,7 @@ async function applyRateLimit(req, res, prefix, key, limitKind, limit) {
   };
 }
 
-export async function enforceRequestSecurity(req, res, prefixOrOptions) {
+export async function checkRequestEnvelope(req, res, prefixOrOptions) {
   ensureRequestId(req, res);
   const options =
     typeof prefixOrOptions === "object" && prefixOrOptions !== null
@@ -305,6 +307,15 @@ export async function enforceRequestSecurity(req, res, prefixOrOptions) {
     return { ok: false, status: 403, error: "Forbidden origin" };
   }
 
+  return { ok: true };
+}
+
+export async function enforceRequestSecurity(req, res, prefixOrOptions) {
+  const envelope = await checkRequestEnvelope(req, res, prefixOrOptions);
+  if (!envelope.ok) return envelope;
+  const options = typeof prefixOrOptions === "object" && prefixOrOptions !== null ? prefixOrOptions : {};
+  const prefix = typeof prefixOrOptions === "string"
+    ? prefixOrOptions : (options.rateLimitPrefix || options.prefix || "default");
   const config = getEndpointConfig(prefix);
   const ip = getClientIP(req);
   return applyRateLimit(req, res, prefix, `${prefix}:ip:${ip}`, "ip", config.ipMaxRequests);

@@ -6,6 +6,7 @@ import { UserMediaItem } from '@/types/media';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { logSupabaseIssue } from '@/lib/supabaseRuntime';
+import { readAllLibraryRows, newestLibraryRowsFirst } from '@/lib/readAllLibraryRows';
 
 const WATCHED_QUERY_ID = 'watched';
 const WATCHED_STORAGE_ID = 'mywatch_watched';
@@ -22,12 +23,16 @@ export function useWatchedQuery() {
       if (user) {
         try {
           // Fetch from Supabase
-          const { data, error } = await supabase
-            .from('user_watched')
-            .select('id,user_id,media_id,media_type,rating,note,status,watched_at')
-            .eq('user_id', user.id);
-
-          if (error) throw error;
+          const data = await readAllLibraryRows(async (after) => {
+            let query = supabase.from('user_watched')
+              .select('id,user_id,media_id,media_type,rating,note,status,watched_at')
+              .eq('user_id', user.id).order('id').limit(500);
+            if (after) query = query.gt('id', after);
+            const { data, error } = await query;
+            if (error) throw error;
+            return data ?? [];
+          });
+          newestLibraryRowsFirst(data, (row) => row.watched_at);
 
           const mapped = (data || []).map(item => ({
             id: item.id,

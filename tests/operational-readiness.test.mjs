@@ -64,9 +64,12 @@ test("the public readiness probe checks only safe read-only routes", () => {
 
 test("the Pages schedule calls the protected endpoint with the Actions secret", () => {
   const workflow = read(".github/workflows/followed-updates.yml");
+  const runner = read("scripts/run-followed-updates.mjs");
   assert.match(workflow, /cron: '0 3 \* \* \*'/);
   assert.match(workflow, /secrets\.CRON_SECRET/);
-  assert.match(workflow, /https:\/\/cinetrekker\.pages\.dev\/api\/jobs\/check-followed-updates/);
-  assert.match(workflow, /redirect: 'error'/);
+  assert.match(workflow, /run: node scripts\/run-followed-updates\.mjs/);
+  assert.match(runner, /https:\/\/cinetrekker\.pages\.dev/);
+  assert.match(runner, /api\/jobs\/check-followed-updates/);
+  assert.match(runner, /redirect: "error"/);
   assert.doesNotMatch(workflow, /echo.*CRON_SECRET/);
 });

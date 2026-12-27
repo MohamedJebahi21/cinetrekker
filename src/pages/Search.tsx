@@ -10,6 +10,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import SEO from "@/components/SEO";
+import { SavedSearchFilters } from "@/components/search/SavedSearchFilters";
 import {
   Drawer,
   DrawerContent,
@@ -896,6 +897,17 @@ export default function Search() {
         </p>
 
       </div>
+      <SavedSearchFilters params={searchParams} onApply={(params) => {
+        const type = params.get("type");
+        setMediaTypeFilter(type === "movie" || type === "tv" ? type : "all");
+        setGenreFilters(parseMultiValue(params.get("genre")));
+        setYearFilter(params.get("year") || "");
+        setLanguageFilters(parseMultiValue(params.get("lang")));
+        setCountryFilters(parseMultiValue(params.get("country")));
+        setSortBy(normalizeSortBy(params.get("sort") || "popularity.desc"));
+        setRuntimeFilter(params.get("runtime") || "");
+        setStreamingFilters(parseMultiValue(params.get("streaming")));
+      }} />
       {/* Advanced Filters (desktop) */}
       <div className="hidden md:block">
         <div className="ct-toolbar sticky top-20 z-20 mb-5 justify-between px-3 py-2.5">

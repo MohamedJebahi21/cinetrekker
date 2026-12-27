@@ -9,6 +9,7 @@ import Compass from "lucide-react/dist/esm/icons/compass";
 import Bookmark from "lucide-react/dist/esm/icons/bookmark";
 import CheckSquare from "lucide-react/dist/esm/icons/check-square";
 import Check from "lucide-react/dist/esm/icons/check";
+import X from "lucide-react/dist/esm/icons/x";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ import { UserProfileDropdown } from "@/components/UserProfileDropdown";
 import { NotificationBell } from "@/components/NotificationBell";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
@@ -608,6 +610,11 @@ export function UnifiedNav() {
                     </p>
                   </div>
                 </div>
+                <SheetClose asChild>
+                  <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={t("common.close", "Close")}>
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </Button>
+                </SheetClose>
               </div>
             </SheetHeader>
 
