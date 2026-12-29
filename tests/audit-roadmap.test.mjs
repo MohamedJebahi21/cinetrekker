@@ -15,6 +15,9 @@ import { runFollowedUpdates } from "../scripts/run-followed-updates.mjs";
 import { measureTraffic, percentile } from "../scripts/measure-staging-traffic.mjs";
 import { checkSecurityHeaders } from "../scripts/verify-deployment-headers.mjs";
 
+// Requests in these tests omit Origin, which is only accepted outside production.
+process.env.NODE_ENV ??= "test";
+
 test("library pagination continues through server caps and propagates errors", async () => {
   const source = ["a", "b", "c", "d", "e"].map(id => ({ id }));
   const rows = await readAllLibraryRows(async after => source.slice(after ? source.findIndex(row => row.id === after) + 1 : 0, after ? source.findIndex(row => row.id === after) + 3 : 2));

@@ -26,6 +26,9 @@ import { resetSecurityAlertsForTests } from "../api/_lib/securityMonitor.js";
 import { resetOperationalAlertsForTests } from "../api/_lib/operationalMonitor.js";
 import { parseBody } from "../api/_lib/http.js";
 
+// Requests in these tests omit Origin, which is only accepted outside production.
+process.env.NODE_ENV ??= "test";
+
 function createMockReq({
   method = "GET",
   headers = {},
