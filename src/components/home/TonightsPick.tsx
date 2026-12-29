@@ -354,21 +354,23 @@ export function TonightsPick() {
       className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6"
       aria-labelledby="tonights-pick-title"
     >
-      <div className="relative">
-        {/* Header Eyebrow & Title */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("home.tonightsPickKicker", "30-Second Decision Tool")}</span>
-            </div>
-            <h2
-              id="tonights-pick-title"
-              className="text-xl font-bold tracking-tight text-foreground md:text-2xl"
-            >
-              {t("home.tonightsPickTitle", "Tonight's Pick")}
-            </h2>
-          </div>
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="min-w-0">
+          <h2
+            id="tonights-pick-title"
+            className="heading-cinematic text-xl font-semibold text-foreground md:text-2xl"
+          >
+            {t("home.tonightsPickTitle", "Tonight's Pick")}
+          </h2>
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+            {t(
+              "home.tonightsPickDescription",
+              "Stop endless scrolling. Pick a vibe and your available time tonight to get one confident title recommendation.",
+            )}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
 
           {/* Secondary Watchlist toggle styled as a crisp segmented control */}
           {watchlist.length > 0 && (
@@ -401,18 +403,7 @@ export function TonightsPick() {
               </button>
             </div>
           )}
-        </div>
 
-        {/* Minimal, confident hero copy: clean, legible, restrained */}
-        <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          {t(
-            "home.tonightsPickDescription",
-            "Stop endless scrolling. Pick a vibe and your available time tonight to get one confident title recommendation.",
-          )}
-        </p>
-
-        {/* Clear, solid CTA button without neon glow */}
-        <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button
             type="button"
             onClick={handleOpenModal}
@@ -422,9 +413,6 @@ export function TonightsPick() {
             <span>{t("home.decideWhatToWatch", "Decide What to Watch")}</span>
           </Button>
 
-          <span className="text-xs text-muted-foreground">
-            {t("home.quickDecisionSubtext", "3 guided steps • Tailored to your time")}
-          </span>
         </div>
       </div>
 

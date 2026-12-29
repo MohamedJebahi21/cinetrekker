@@ -283,7 +283,7 @@ export function UnifiedNav() {
         isScrolled && "border-border bg-background shadow-sm",
       )}
     >
-      <div className="topbar-inner container mx-auto flex h-16 max-w-[84rem] items-center gap-3 px-4 sm:px-6">
+      <div className="topbar-inner container mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 md:px-8 lg:px-10">
         <Link to="/" className="topbar-brand group flex shrink-0 items-center gap-2.5">
           <img
             src="/apple-touch-icon.png"

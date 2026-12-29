@@ -406,7 +406,7 @@
     width: 0.5rem;
     margin-left: 0.25rem;
     background: transparent;
-    color: rgba(239, 68, 68, 1); /* red-500 */
+    color: hsl(var(--primary));
     animation: magic-blink 1s steps(2, end) infinite;
   }
 
@@ -453,14 +453,14 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: 0 0 30px 8px rgba(229, 9, 20, 0.18);
+    box-shadow: 0 0 30px 8px hsl(var(--primary) / 0.18);
     animation: redGlowPulse 2s ease-in-out infinite;
     pointer-events: none;
   }
 
   /* Slightly lighter primary for badges/icons */
   .primary-light {
-    color: hsl(358 94% 56%);
+    color: hsl(var(--primary));
   }
 
   /* Movie/show title styling */
@@ -603,7 +603,7 @@
   }
 
   .watchlist-btn:hover {
-    background-color: #e50914;
+    background-color: hsl(var(--primary));
     color: #ffffff;
   }
 
@@ -809,8 +809,8 @@
   .ai-picks-border {
     background: linear-gradient(
       90deg,
-      rgba(229, 9, 20, 0.9),
-      rgba(255, 94, 87, 0.3)
+      hsl(var(--primary) / 0.9),
+      hsl(var(--primary) / 0.3)
     );
     padding: 1px;
   }
@@ -823,13 +823,13 @@
   }
 
   .ai-search:focus {
-    box-shadow: 0 6px 30px rgba(229, 9, 20, 0.12);
+    box-shadow: 0 6px 30px hsl(var(--primary) / 0.12);
     transform: translateY(-1px);
   }
 
   .ai-search-loading {
-    box-shadow: 0 8px 36px rgba(229, 9, 20, 0.18);
-    outline: 2px solid rgba(229, 9, 20, 0.06);
+    box-shadow: 0 8px 36px hsl(var(--primary) / 0.18);
+    outline: 2px solid hsl(var(--primary) / 0.06);
   }
 
   @keyframes redPulse {
@@ -849,7 +849,7 @@
 
   .animate-red-pulse {
     animation: redPulse 1s ease-in-out infinite;
-    color: hsl(358 94% 46%);
+    color: hsl(var(--primary));
   }
 
   /* Section spacing after hero */
@@ -1354,10 +1354,10 @@ a:focus-visible {
 }
 
 .switch-track[data-state="checked"] {
-  background-color: #ff0000;
+  background-color: hsl(var(--primary));
   box-shadow:
-    0 0 20px rgba(255, 0, 0, 0.4),
-    0 0 40px rgba(255, 0, 0, 0.2);
+    0 0 20px hsl(var(--primary) / 0.4),
+    0 0 40px hsl(var(--primary) / 0.2);
 }
 
 .switch-thumb {
@@ -1437,15 +1437,12 @@ body {
   letter-spacing: -0.012em;
 }
 
-.ct-page-shell { background: var(--ct-gradient-shell); }
 .ct-page-shell::before,
 body::after { opacity: 0.16; }
 
-.page-container {
-  width: min(100%, 80rem);
-  padding-top: clamp(1.25rem, 2vw, 2rem);
-  padding-bottom: clamp(2rem, 4vw, 3.5rem);
-}
+.glass-card,
+.glass-card-premium,
+.glass-stat-card { border-radius: 0.875rem; }
 
 .ct-panel,
 .ct-panel-strong,
@@ -1454,16 +1451,10 @@ body::after { opacity: 0.16; }
 .glass-card,
 .glass-card-premium,
 .glass-stat-card {
-  border-radius: 0.875rem;
-  border-color: hsl(var(--border) / 0.86);
-  background: hsl(var(--card) / 0.96);
-  box-shadow: var(--shadow-card);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-.ct-panel,
-.ct-panel-strong { box-shadow: var(--shadow-card); }
 .glass-card-hover,
 .glass-card-premium { transition: border-color 180ms ease, box-shadow 220ms ease, transform 220ms ease; }
 .glass-card-hover:hover,
@@ -1493,8 +1484,6 @@ button:active,
 
 @media (max-width: 767px) {
   .page-container { padding-left: 1rem; padding-right: 1rem; }
-  .media-grid { gap: 0.7rem; }
-  .ct-panel, .ct-panel-strong { border-radius: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1921,7 +1910,7 @@ select:focus {
 
 /* Premium Badge Styles */
 .badge-premium {
-  background: linear-gradient(135deg, hsl(var(--primary)), hsl(358 94% 36%));
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8));
   color: white;
   padding: 0.375rem 0.75rem;
   border-radius: 0.375rem;

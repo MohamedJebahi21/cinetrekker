@@ -51,7 +51,7 @@ function HeroSectionSkeleton({ isMobileViewport }: { isMobileViewport: boolean }
 
   return (
     <section className="w-full border-b border-border/30 bg-background" aria-busy="true" aria-label="Loading weekly spotlight">
-      <div className="relative min-h-[340px] overflow-hidden bg-card/45 skeleton-shimmer lg:min-h-[390px]">
+      <div className="relative min-h-[440px] overflow-hidden bg-card/45 skeleton-shimmer lg:min-h-[520px]">
         <div className="absolute inset-y-0 left-0 flex w-full max-w-[700px] flex-col justify-center p-8 lg:p-16">
           <div className="h-4 w-32 rounded-md skeleton-shimmer" />
           <div className="mt-5 h-8 w-4/5 rounded-md skeleton-shimmer lg:h-12" />
@@ -77,7 +77,6 @@ export function HeroSection() {
   const language = i18n.language;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const [touchStart, setTouchStart] = useState<TouchPoint | null>(null);
   // Pick the hero backdrop resolution by viewport so phones don't download the
   // large desktop image. Only the matching layout block is mounted below, so a
@@ -182,32 +181,28 @@ export function HeroSection() {
 
   const handleTouchStart = (e: TouchEvent<HTMLElement>) => {
     setTouchStart({ x: e.touches[0].clientX, y: e.touches[0].clientY });
-    setIsPaused(true);
   };
 
   const handleTouchEnd = (e: TouchEvent<HTMLElement>) => {
-    if (!touchStart) { setIsPaused(false); return; }
+    if (!touchStart) return;
     const dx = e.changedTouches[0].clientX - touchStart.x;
     const dy = e.changedTouches[0].clientY - touchStart.y;
     if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
       goToSlide(activeIndex + (dx < 0 ? 1 : -1));
     }
     setTouchStart(null);
-    setIsPaused(false);
   };
 
   return (
     <section
       className="w-full border-b border-border/30 bg-background"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      onTouchCancel={() => setIsPaused(false)}
+      onTouchCancel={() => setTouchStart(null)}
     >
       {/* ── Desktop layout: full-width backdrop with floating elements ── */}
       {!isMobileViewport && (
-      <div className="relative min-h-[340px] lg:min-h-[390px] w-full overflow-hidden">
+      <div className="relative min-h-[440px] lg:min-h-[520px] w-full overflow-hidden">
         {/* Animated backdrop */}
         <img
           key={`hero-bg-${activeItem.id}`}
@@ -230,24 +225,17 @@ export function HeroSection() {
         <div
           key={`hero-content-${activeItem.id}`}
           className={cn(
-            "absolute inset-y-0 left-0 z-20 mt-8 flex max-w-[700px] flex-col justify-center p-8 lg:p-16",
+            "container absolute inset-y-0 left-0 right-0 z-20 mx-auto mt-8 flex max-w-7xl flex-col justify-center px-8 py-8 lg:px-10 lg:py-16 [&>*]:max-w-[36rem]",
             !prefersReducedMotion && "animate-slide-up",
           )}
         >
             {/* Kicker */}
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+            <p className="mb-3 text-sm font-semibold text-white/70">
               {t("home.topWatchedThisWeekKicker", "Weekly Spotlight")}
             </p>
 
-            <p className="max-w-xl text-sm leading-6 text-white/75 lg:text-base">
-              {t(
-                "home.heroValueProp",
-                "Track what you watch, save what is next, and discover your next favorite in one place.",
-              )}
-            </p>
-
             {/* Title */}
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white drop-shadow-md lg:text-4xl xl:text-5xl">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-white drop-shadow-md lg:text-4xl xl:text-5xl">
               {activeTitle}
             </h1>
 
@@ -263,7 +251,7 @@ export function HeroSection() {
 
             {/* Description */}
             {activeItem.overview && (
-              <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-white/70 lg:text-base">
+              <p className="mt-4 shrink-0 line-clamp-3 text-sm leading-relaxed text-white/70 lg:text-base">
                 {activeItem.overview}
               </p>
             )}
@@ -299,8 +287,8 @@ export function HeroSection() {
         </div>
 
         {/* Floating poster carousel in bottom right */}
-        <div className="absolute bottom-8 right-8 lg:bottom-12 lg:right-16 z-20 flex items-center gap-3">
-          {topWeekly.map((item, index) => {
+        <div className="absolute bottom-8 right-8 lg:bottom-12 lg:right-[max(2.5rem,calc((100%-80rem)/2+2.5rem))] z-20 flex items-center gap-3">
+          {topWeekly.length > 1 && topWeekly.map((item, index) => {
             const isActive = index === activeIndex;
             const thumb = item.poster_path
               ? getImageUrl(item.poster_path, "w185")
@@ -313,7 +301,8 @@ export function HeroSection() {
                 key={`hero-floating-${item.id}-${index}`}
                 type="button"
                 onClick={() => goToSlide(index)}
-                aria-label={`Select featured title: ${getMediaTitle(item)}`}
+                aria-label={t("home.selectFeaturedTitle", "Select featured title: {{title}}", { title: getMediaTitle(item) })}
+                aria-pressed={isActive}
                 title={getMediaTitle(item)}
                 className={cn(
                   "relative h-16 w-12 lg:h-20 lg:w-14 flex-shrink-0 overflow-hidden rounded-md border transition-[border-color,opacity,transform] duration-150 hover:-translate-y-0.5",
@@ -337,39 +326,6 @@ export function HeroSection() {
           })}
         </div>
 
-        {/* Progress bars overlay (bottom of image, subtle) */}
-        <div className="absolute bottom-0 left-0 right-0 z-30 flex gap-1 px-8 lg:px-16 pb-0">
-          {topWeekly.map((item, i) => {
-            const isActive = i === activeIndex;
-            return (
-              <button
-                key={`pb-${item.id}-${i}`}
-                type="button"
-                aria-label={t("home.selectFeaturedTitle", "Select featured title: {{title}}", { title: getMediaTitle(item) })}
-                aria-pressed={isActive}
-                onClick={() => goToSlide(i)}
-                className="group flex h-11 flex-1 items-end justify-center pb-0"
-              >
-                <div className="h-1 w-full overflow-hidden rounded-t-full bg-white/20 transition-all group-hover:bg-white/30">
-                  <div
-                    key={isActive ? `desktop-progress-${activeItem.id}` : `desktop-progress-${item.id}`}
-                    className={cn(
-                      "h-full bg-primary",
-                      isActive && !prefersReducedMotion
-                        ? "origin-left animate-hero-progress"
-                        : i < activeIndex
-                          ? "w-full"
-                          : "w-0",
-                    )}
-                    style={{
-                      animationPlayState: isPaused ? "paused" : "running",
-                    }}
-                  />
-                </div>
-              </button>
-            );
-          })}
-        </div>
       </div>
       )}
 
@@ -392,42 +348,27 @@ export function HeroSection() {
                 !prefersReducedMotion && "animate-fade-in",
               )}
             />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(247,37,37,0.14),transparent_36%),linear-gradient(180deg,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.4)_45%,rgba(8,8,10,0.94)_100%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(214,39,52,0.14),transparent_36%),linear-gradient(180deg,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.4)_45%,rgba(8,8,10,0.94)_100%)]" />
 
             <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/75">
+              <span className="text-xs font-semibold text-white/75">
                 {t("home.topWatchedThisWeekKicker", "Weekly Spotlight")}
               </span>
-              <span className="text-[10px] font-medium text-white/65">{activeYear}</span>
             </div>
 
             <div className="absolute inset-x-4 bottom-3 flex gap-1">
-              {topWeekly.map((item, i) => {
+              {topWeekly.length > 1 && topWeekly.map((item, i) => {
                 const isActive = i === activeIndex;
                 return (
                   <button
                     key={`mob-pb-${item.id}-${i}`}
                     type="button"
                     aria-label={t("home.selectFeaturedTitle", "Select featured title: {{title}}", { title: getMediaTitle(item) })}
+                    aria-pressed={isActive}
                     onClick={() => goToSlide(i)}
                     className="group flex h-11 flex-1 items-center justify-center"
                   >
-                    <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/20">
-                      <div
-                        key={isActive ? `mobile-progress-${activeItem.id}` : `mobile-progress-${item.id}`}
-                        className={cn(
-                          "h-full bg-primary",
-                          isActive && !prefersReducedMotion
-                            ? "origin-left animate-hero-progress"
-                            : i < activeIndex
-                              ? "w-full"
-                              : "w-0",
-                        )}
-                        style={{
-                          animationPlayState: isPaused ? "paused" : "running",
-                        }}
-                      />
-                    </div>
+                    <div className={cn("h-0.5 w-full rounded-full", isActive ? "bg-primary" : "bg-white/20")} />
                   </button>
                 );
               })}
@@ -459,19 +400,20 @@ export function HeroSection() {
                     </span>
                   )}
                 </div>
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground/5 text-muted-foreground" aria-hidden="true">
-                  <Info className="h-4.5 w-4.5" />
-                </div>
               </div>
 
-              <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground">
+              <h2 className="font-display mt-2 text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground">
                 {activeTitle}
               </h2>
 
+              {activeItem.overview && (
+                <p className="mt-2 line-clamp-2 text-[12.5px] leading-5 text-muted-foreground">
+                  {activeItem.overview}
+                </p>
+              )}
 
-
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button asChild className="h-11 rounded-lg bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button asChild className="col-span-2 h-11 rounded-lg bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
                   <Link to={activeMediaPath}>
                     <Info className="mr-2 h-4 w-4" />{t("common.details", "Details")}
                   </Link>
@@ -506,13 +448,6 @@ export function HeroSection() {
             </div>
         </div>
 
-        {activeItem.overview && (
-            <div className="px-4 pb-2 pt-0.5">
-              <p className="line-clamp-2 text-[12.5px] leading-5 text-muted-foreground">
-                {activeItem.overview}
-              </p>
-          </div>
-        )}
       </div>
       )}
     </section>

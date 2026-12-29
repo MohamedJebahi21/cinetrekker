@@ -219,10 +219,10 @@ export default function Index() {
     >
       <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] lg:items-end">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary/85">
+          <p className="text-sm font-semibold text-muted-foreground">
             {t("home.guestJourneyEyebrow", "Your movie and TV tracker")}
           </p>
-          <h2 id="guest-journey-title" className="mt-2 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          <h2 id="guest-journey-title" className="heading-cinematic mt-2 text-2xl font-bold text-foreground md:text-3xl">
             {t("home.guestJourneyTitle", "Keep every great watch in one place.")}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground md:text-base">
@@ -337,7 +337,7 @@ export default function Index() {
     <section className="border-y border-border py-6 md:py-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary/80">
+          <p className="mb-2 text-sm font-semibold text-muted-foreground">
             {t("home.discoveryHubLabel", "Discovery Hub")}
           </p>
           <h2 className="section-title mb-1">
@@ -407,6 +407,19 @@ export default function Index() {
     </section>
   );
 
+  // Guests see posters first. The weekly query is shared with HeroSection, so
+  // this row reads its cache and adds no request.
+  const guestTrendingItems = trendingWeekQuery.data?.results || [];
+  const guestTrendingRow = trendingWeekQuery.isPending ? (
+    <TrendingSectionSkeleton />
+  ) : guestTrendingItems.length > 0 ? (
+    <MediaSection
+      title={t("home.trendingWeek", "Trending This Week")}
+      items={guestTrendingItems}
+      showMoreLink="/discover?tab=week"
+    />
+  ) : null;
+
   const freshDiscoverySection = (
     <section className="border-t border-border pt-8 md:pt-10">
       <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
@@ -425,7 +438,7 @@ export default function Index() {
               { key: "trending-day", label: t("home.trendingToday", "Trending Today") },
               { key: "trending-week", label: t("home.trendingWeek", "Trending This Week") },
               { key: "new-releases", label: t("home.newReleases", "New Releases") },
-            ].map((tab) => (
+            ].filter((tab) => user || tab.key !== "trending-week").map((tab) => (
               <button
                 key={tab.key}
                 type="button"
@@ -563,6 +576,7 @@ export default function Index() {
           </>
         ) : (
           <>
+            {guestTrendingRow}
             <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
               <TonightsPick />
             </MotionRevealSection>

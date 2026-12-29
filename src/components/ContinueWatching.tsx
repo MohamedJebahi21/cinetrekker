@@ -170,7 +170,7 @@ function ContinueWatchingCard({
                 </div>
               ) : nextEpisodeCode ? (
                 <>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {hasNextEpisode
                       ? t("home.nextEpisode", "Next episode")
                       : t("home.upNext", "Up next")}
@@ -397,7 +397,7 @@ export function ContinueWatching() {
           <div>
             <div className="flex items-center gap-2">
               <Play className="h-5 w-5 text-primary" />
-              <h2 className="section-title mb-0">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
+              <h2 className="heading-cinematic text-xl font-semibold leading-tight md:text-2xl">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               {safeT(
@@ -414,7 +414,7 @@ export function ContinueWatching() {
 
         <div className="flex h-[220px] items-center justify-center rounded-2xl border border-dashed border-primary/25 bg-background/45 p-6 text-center shadow-inner">
           <div className="max-w-md space-y-3">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary shadow-[0_12px_30px_rgba(229,9,20,0.12)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary shadow-[0_12px_30px_hsl(var(--primary)/0.12)]">
               <Tv className="h-7 w-7" />
             </span>
             <h3 className="text-lg font-semibold text-foreground">
@@ -447,11 +447,31 @@ export function ContinueWatching() {
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6">
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Play className="h-5 w-5 text-primary" />
-            <h2 className="section-title mb-0">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <Play className="h-5 w-5 text-primary" aria-hidden="true" />
+            <h2 className="heading-cinematic text-xl font-semibold leading-tight md:text-2xl">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
+            <div className="flex flex-wrap gap-2 sm:ms-2" aria-label={t("home.continueWatchingSummary", "Your continue watching summary")}>
+              {readyToResumeCount > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("home.readyToResume", {
+                    count: readyToResumeCount,
+                    defaultValue: "{{count}} ready to resume",
+                  })}
+                </span>
+              ) : null}
+              {upcomingEpisodeCount > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/45 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                  <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("home.upcomingEpisodeCount", {
+                    count: upcomingEpisodeCount,
+                    defaultValue: "{{count}} upcoming",
+                  })}
+                </span>
+              ) : null}
+            </div>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {safeT(
@@ -460,26 +480,6 @@ export function ContinueWatching() {
               "Pick up the next released episode without hunting through your library.",
             )}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2" aria-label={t("home.continueWatchingSummary", "Your continue watching summary")}>
-            {readyToResumeCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("home.readyToResume", {
-                  count: readyToResumeCount,
-                  defaultValue: "{{count}} ready to resume",
-                })}
-              </span>
-            ) : null}
-            {upcomingEpisodeCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/45 px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("home.upcomingEpisodeCount", {
-                  count: upcomingEpisodeCount,
-                  defaultValue: "{{count}} upcoming",
-                })}
-              </span>
-            ) : null}
-          </div>
         </div>
         <Button asChild variant="outline" size="sm" className="relative min-h-9 rounded-xl border-border/60 bg-background/50 text-xs hover:border-primary/40 hover:bg-background/80 hover:text-primary">
           <Link to="/watched">{t("home.viewWatchingList", "View Watching List")} <ChevronRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" /></Link>
