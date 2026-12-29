@@ -22,6 +22,8 @@ async function prepareStableVisualState(page: Page) {
 }
 
 async function removeMotionForScreenshot(page: Page) {
+  // The route progress bar lasts 300ms and must not end up in a screenshot.
+  await expect(page.getByRole("status", { name: "Loading", exact: true })).toHaveCount(0);
   await page.addStyleTag({
     content: `
       *, *::before, *::after {
@@ -44,7 +46,7 @@ test.describe("CineTrekker visual regression — desktop", () => {
   test("home discovery shell remains visually stable", async ({ page }) => {
     await prepareStableVisualState(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Visual Spotlight" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Visual Spotlight" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
     await expect(page.locator("header").getByRole("combobox")).toBeVisible();
     await page.locator('img[src*="visual.svg"]').first().evaluate((img: HTMLImageElement) => img.decode());
@@ -95,7 +97,7 @@ test.describe("CineTrekker visual regression — mobile", () => {
   test("mobile home shell and bottom navigation remain visually stable", async ({ page }) => {
     await prepareStableVisualState(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Visual Spotlight" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Visual Spotlight" })).toBeVisible();
     await expect(page.locator("nav.mobile-nav-safe")).toBeVisible();
     await expect(page.locator("header").getByRole("combobox")).toBeVisible();
     await page.locator('img[src*="visual.svg"]').first().evaluate((img: HTMLImageElement) => img.decode());

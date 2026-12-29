@@ -12,7 +12,7 @@ test.describe("cold new-tab application bootstrap", () => {
 
     await newTab.waitForLoadState("domcontentloaded");
     await expect(
-      newTab.getByRole("heading", { name: "Find people with great taste." }),
+      newTab.getByRole("heading", { level: 1, name: "People", exact: true }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(newTab.locator("#app-shell")).toHaveCount(0);
   });

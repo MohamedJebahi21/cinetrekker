@@ -234,7 +234,7 @@ export function MediaCarouselEnhanced({
 
         {showMoreLink ? (
           <Link to={showMoreLink}>
-            <Button variant="ghost" size="sm" className="w-full gap-1 sm:w-auto">
+            <Button variant="ghost" size="sm" className="min-h-11 w-full gap-1 sm:min-h-0 sm:w-auto">
               {seeAllText}
               <ChevronRight className="h-4 w-4" />
             </Button>

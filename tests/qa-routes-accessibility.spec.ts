@@ -106,18 +106,22 @@ test.describe("accessibility focus and touch target checks", () => {
         })
         .slice(0, 30);
 
-      const failing = controls.filter((el) => {
-        const rect = el.getBoundingClientRect();
-        return rect.width < 44 || rect.height < 44;
-      });
+      // Name each undersized control so a failure shows which one to fix.
+      const failing = controls
+        .map((el) => {
+          const rect = el.getBoundingClientRect();
+          const label = el.getAttribute("aria-label") || el.textContent?.trim().slice(0, 40);
+          return { label, className: el.className, width: rect.width, height: rect.height };
+        })
+        .filter(({ width, height }) => width < 44 || height < 44);
 
       return {
         sampled: controls.length,
-        failingCount: failing.length,
+        failing,
       };
     });
 
     expect(results.sampled).toBeGreaterThan(0);
-    expect(results.failingCount).toBe(0);
+    expect(results.failing).toEqual([]);
   });
 });

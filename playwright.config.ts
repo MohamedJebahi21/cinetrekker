@@ -44,6 +44,7 @@ const previewUrl = `http://127.0.0.1:${previewPort}`;
 
 export default defineConfig({
   testDir: "./tests",
+  testMatch: "**/*.spec.ts",
   timeout: 30_000,
   expect: { timeout: 5000 },
   fullyParallel: true,
