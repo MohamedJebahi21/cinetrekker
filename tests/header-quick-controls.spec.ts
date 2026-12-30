@@ -5,7 +5,8 @@ test("Preferences exposes compact quick controls with reachable language and the
 
   await page.getByRole("button", { name: "Preferences" }).click();
   await expect(page.getByText("Quick controls", { exact: true })).toBeVisible();
-  await expect(page.getByText("Account, privacy, and notifications", { exact: true })).toBeVisible();
+  // Settings requires sign-in, so guests are not offered it.
+  await expect(page.getByText("Account, privacy, and notifications", { exact: true })).toHaveCount(0);
 
   const language = page.getByRole("menuitem", { name: /Change language English/ });
   await language.hover();
