@@ -99,6 +99,11 @@ export function getClientIP(req) {
   return req?.socket?.remoteAddress || "unknown";
 }
 
+// Anything not explicitly marked as development or test is treated as production.
+function isDevelopment() {
+  return ["development", "test"].includes(process.env.NODE_ENV);
+}
+
 export function isAllowedOrigin(origin, method = "GET") {
   if (!origin) {
     // Browsers omit Origin on ordinary same-origin safe requests. Keep
@@ -106,7 +111,7 @@ export function isAllowedOrigin(origin, method = "GET") {
     // serve the page that initiated them.
     const normalizedMethod = typeof method === "string" ? method.toUpperCase() : "GET";
     return (
-      process.env.NODE_ENV !== "production" ||
+      isDevelopment() ||
       normalizedMethod === "GET" ||
       normalizedMethod === "HEAD" ||
       normalizedMethod === "OPTIONS"
@@ -134,7 +139,7 @@ export function isAllowedOrigin(origin, method = "GET") {
     /^https:\/\/[a-zA-Z0-9-]+\.cinetrekker\.pages\.dev$/.test(origin) ||
     /^https:\/\/[a-zA-Z0-9-]+\.cinetrekker\.workers\.dev$/.test(origin);
   const isLocal =
-    process.env.NODE_ENV !== "production" &&
+    isDevelopment() &&
     /^http:\/\/localhost:(5173|5174|8080|4173)$/.test(origin);
 
   return allowedOrigins.has(origin) || isPreview || isLocal;

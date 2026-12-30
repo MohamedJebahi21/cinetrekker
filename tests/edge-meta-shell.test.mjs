@@ -1,4 +1,25 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+// Use a fixture build so the test does not depend on an earlier `npm run build`.
+const fixtureDir = mkdtempSync(path.join(tmpdir(), "edge-meta-"));
+mkdirSync(path.join(fixtureDir, "dist"));
+writeFileSync(
+  path.join(fixtureDir, "dist/index.html"),
+  `<!DOCTYPE html><html><head>
+<title>CineTrekker</title>
+<script defer src="/boot-watchdog.js"></script>
+<script type="module" crossorigin src="/assets/index-test.js"></script>
+<link rel="modulepreload" crossorigin href="/assets/vendor-test.js">
+</head><body><div id="root"></div></body></html>`,
+);
+process.chdir(fixtureDir);
+process.on("exit", () => {
+  process.chdir(tmpdir());
+  rmSync(fixtureDir, { recursive: true, force: true });
+});
 
 process.env.TMDB_API_KEY = "test-key";
 

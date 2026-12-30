@@ -73,4 +73,3 @@ export function CarouselSkeleton({ className = '' }: { className?: string }) {
   );
 }
 
-export default {} as Record<string, unknown>;
