@@ -70,10 +70,10 @@ test.describe("Mobile navigation", () => {
       mobileDialog.getByRole("navigation", { name: /main navigation/i }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /^close$/i })).toHaveCount(1);
-    await expect(mobileDialog.getByRole("link", { name: /^search$/i })).toBeVisible();
+    await expect(mobileDialog.getByRole("link", { name: /calendar/i })).toBeVisible();
 
-    await mobileDialog.getByRole("link", { name: /^search$/i }).click();
-    await expect(page).toHaveURL(/\/search$/);
+    await mobileDialog.getByRole("link", { name: /calendar/i }).click();
+    await expect(page).toHaveURL(/\/calendar$/);
   });
 
   test("bottom navigation routes to search and protected destinations", async ({ page }) => {
