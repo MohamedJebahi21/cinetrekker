@@ -118,7 +118,8 @@ test.describe("mobile overlays", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/search", { waitUntil: "domcontentloaded" });
 
-    const openFilters = page.getByRole("button", { name: /filters/i }).first();
+    // The hidden desktop toggle is also named "Filters", so only match what is on screen.
+    const openFilters = page.getByRole("button", { name: /filters/i }).filter({ visible: true }).first();
     await expect(openFilters).toBeVisible();
     await openFilters.click();
 
