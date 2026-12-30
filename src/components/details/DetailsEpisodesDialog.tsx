@@ -132,11 +132,11 @@ export function DetailsEpisodesDialog({
                               </span>
                             )}
                           </div>
-                          {ep.runtime && (
+                          {ep.runtime ? (
                             <span className="text-xs text-muted-foreground shrink-0">
                               {ep.runtime} {t("details.minutes")}
                             </span>
-                          )}
+                          ) : null}
                         </div>
                       );
                     })}

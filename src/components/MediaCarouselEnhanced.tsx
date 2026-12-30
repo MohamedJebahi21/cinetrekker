@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Film, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { Media } from "@/types/media";
 import { MediaCard, MediaCardSkeleton } from "@/components/MediaCard";
 import { useMediaEngagement } from "@/hooks/useMediaEngagement";
@@ -32,6 +32,8 @@ interface MediaCarouselProps {
   error?: unknown;
   onRetry?: () => void;
   icon?: LucideIcon;
+  /** Masque le titre visuellement (il reste lu par les lecteurs d'écran). */
+  hideTitle?: boolean;
 }
 
 const DEFAULT_SCROLL_STATE: ScrollState = {
@@ -40,12 +42,6 @@ const DEFAULT_SCROLL_STATE: ScrollState = {
   activePage: 0,
   pageCount: 1,
 };
-
-function toTitleCaseLabel(value: string): string {
-  return value
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-}
 
 function areScrollStatesEqual(a: ScrollState, b: ScrollState): boolean {
   return (
@@ -104,6 +100,7 @@ export function MediaCarouselEnhanced({
   error = null,
   onRetry,
   icon: TitleIcon,
+  hideTitle = false,
 }: MediaCarouselProps) {
   const engagementQuery = useMediaEngagement(
     items.map((item) => ({
@@ -202,14 +199,12 @@ export function MediaCarouselEnhanced({
     });
   }, []);
 
-  const headingText =
-    typeof title === "string" ? toTitleCaseLabel(title) : title;
-  const seeAllText = toTitleCaseLabel(showMoreLabel || t("common.seeAll"));
+  // Les libellés traduits sont affichés tels quels : remettre des majuscules abîme les mots accentués.
+  const headingText = title;
+  const seeAllText = showMoreLabel || t("common.seeAll", "See all");
   const emptyText = emptyMessage || t("common.noResults", "No titles found right now.");
-  const previousText = t("common.previous")
-    ? toTitleCaseLabel(t("common.previous"))
-    : "Previous";
-  const nextText = t("common.next") ? toTitleCaseLabel(t("common.next")) : "Next";
+  const previousText = t("common.previous", "Previous");
+  const nextText = t("common.next", "Next");
 
   if (!loading && !error && !loadingTimedOut && items.length === 0) return null;
 
@@ -220,8 +215,8 @@ export function MediaCarouselEnhanced({
       aria-describedby={description ? descriptionId : undefined}
     >
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-xl font-bold text-foreground md:text-2xl">
+        <div className={hideTitle ? "sr-only" : "min-w-0"}>
+          <h2 className="heading-cinematic flex items-center gap-2 text-xl font-semibold text-foreground md:text-2xl">
             {TitleIcon ? <TitleIcon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" /> : null}
             {headingText}
           </h2>
@@ -233,7 +228,7 @@ export function MediaCarouselEnhanced({
         </div>
 
         {showMoreLink ? (
-          <Link to={showMoreLink}>
+          <Link to={showMoreLink} className="sm:ml-auto">
             <Button variant="ghost" size="sm" className="min-h-11 w-full gap-1 sm:min-h-0 sm:w-auto">
               {seeAllText}
               <ChevronRight className="h-4 w-4" />
@@ -321,7 +316,7 @@ export function MediaCarouselEnhanced({
                     key={`${title}-page-${index}`}
                     onClick={() => scrollToPage(index)}
                     active={index === scrollState.activePage}
-                    aria-label={`Go to carousel page ${index + 1}`}
+                    aria-label={t("home.goToCarouselPage", { index: index + 1, defaultValue: "Go to carousel page {{index}}" })}
                     aria-pressed={index === scrollState.activePage}
                   />
                 ))}
@@ -331,11 +326,8 @@ export function MediaCarouselEnhanced({
         </div>
       ) : (
         <div className="flex items-center justify-center">
-          <div className="mx-4 flex max-w-md flex-col items-center rounded-[2rem] border border-border/60 bg-card/45 px-6 py-10 text-center shadow-[0_18px_60px_hsl(var(--background)/0.22)] backdrop-blur-sm">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
-              <Film className="h-7 w-7" aria-hidden="true" />
-            </div>
-            <h3 className="text-lg font-semibold tracking-tight text-foreground">
+          <div className="mx-4 flex max-w-md flex-col items-center rounded-2xl border border-border/60 bg-card/45 px-6 py-8 text-center">
+            <h3 className="text-lg font-semibold text-foreground">
               {t("common.noTitlesAvailable", "No titles available")}
             </h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{emptyText}</p>

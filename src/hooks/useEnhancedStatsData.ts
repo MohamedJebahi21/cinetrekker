@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useUserLists } from "@/contexts/UserListsContext";
+import { useWatchTime } from "@/hooks/useWatchTime";
 import { enrichMediaItems } from "@/lib/mediaEnrichment";
 import type { EnrichedUserMedia } from "@/types/enriched-media";
 import {
@@ -47,6 +48,8 @@ export function useEnhancedStatsData(language: string) {
     enabled: watched.length > 0,
   });
 
+  const watchTime = useWatchTime();
+
   const mediaDetails = useMemo(
     () => (Array.isArray(detailsQuery.data) ? detailsQuery.data : []),
     [detailsQuery.data],
@@ -60,8 +63,12 @@ export function useEnhancedStatsData(language: string) {
       })
       .filter((year): year is number => year !== null);
 
+    for (const entry of watchTime.entries) {
+      if (entry.date) allYears.push(new Date(entry.date).getFullYear());
+    }
+
     return Array.from(new Set(allYears)).sort((a, b) => b - a);
-  }, [mediaDetails]);
+  }, [mediaDetails, watchTime.entries]);
 
   const languages = useMemo(() => {
     const allLanguages = mediaDetails
@@ -101,39 +108,41 @@ export function useEnhancedStatsData(language: string) {
     [filteredMedia],
   );
 
+  // Watch time is filtered by when each movie or episode was watched.
+  const filteredEntries = useMemo(() => {
+    const languageKeys = new Set(
+      mediaDetails
+        .filter((item) => getEnrichedMediaLanguage(item) === selectedLang)
+        .map((item) => `${getEnrichedMediaType(item)}-${item.id}`),
+    );
+    return watchTime.entries.filter(
+      (entry) =>
+        (selectedType === "all" || entry.mediaType === selectedType) &&
+        (selectedLang === "all" || languageKeys.has(entry.key)) &&
+        (selectedYear === "all" || (entry.date !== null && new Date(entry.date).getFullYear() === selectedYear)),
+    );
+  }, [mediaDetails, watchTime.entries, selectedLang, selectedType, selectedYear]);
+
   const totalEpisodes = useMemo(
-    () =>
-      filteredMedia.reduce((sum, item) => {
-        if (getEnrichedMediaType(item) === "tv") {
-          return sum + (item.number_of_episodes ?? 1);
-        }
-        return sum + 1;
-      }, 0),
-    [filteredMedia],
+    () => filteredEntries.reduce((sum, entry) => sum + entry.episodes, 0),
+    [filteredEntries],
   );
 
   const totalHours = useMemo(
-    () =>
-      filteredMedia.reduce((sum, item) => {
-        const minutes =
-          getEnrichedMediaType(item) === "movie"
-            ? item.runtime ?? 0
-            : (item.episode_run_time?.[0] ?? item.runtime ?? 45) *
-              (item.number_of_episodes ?? 1);
-        return sum + minutes / 60;
-      }, 0),
-    [filteredMedia],
+    () => filteredEntries.reduce((sum, entry) => sum + entry.minutes / 60, 0),
+    [filteredEntries],
   );
 
   const genreStats = useMemo(() => {
     const map = new Map<number, { name: string; count: number; hours: number }>();
 
+    const minutesByKey = new Map<string, number>();
+    for (const entry of filteredEntries) {
+      minutesByKey.set(entry.key, (minutesByKey.get(entry.key) ?? 0) + entry.minutes);
+    }
+
     filteredMedia.forEach((item) => {
-      const minutes =
-        getEnrichedMediaType(item) === "movie"
-          ? item.runtime ?? 0
-          : (item.episode_run_time?.[0] ?? item.runtime ?? 45) *
-            (item.number_of_episodes ?? 1);
+      const minutes = minutesByKey.get(`${getEnrichedMediaType(item)}-${item.id}`) ?? 0;
 
       (item.genres ?? []).forEach((genre: GenreRecord) => {
         const existing = map.get(genre.id);
@@ -154,10 +163,11 @@ export function useEnhancedStatsData(language: string) {
     return Array.from(map.values())
       .sort((a, b) => b.count - a.count)
       .slice(0, 8);
-  }, [filteredMedia]);
+  }, [filteredMedia, filteredEntries]);
 
   return {
-    mediaLoading: userListsLoading || detailsQuery.isLoading,
+    filteredEntries,
+    mediaLoading: userListsLoading || detailsQuery.isLoading || watchTime.isLoading,
     hasWatchedItems: watched.length > 0,
     selectedYear,
     setSelectedYear,

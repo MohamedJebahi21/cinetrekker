@@ -109,6 +109,7 @@ export function buildContinueWatchingVM(params: {
     showId: progress.showId,
     title: showName,
     posterPath: details?.poster_path ?? progress.posterPath,
+    backdropPath: details?.backdrop_path ?? null,
     href,
     hrefLabel: showName,
     lastWatchedEpisode: progress.lastWatchedEpisode,

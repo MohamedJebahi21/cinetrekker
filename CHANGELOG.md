@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Returning guests see their library first
+
+- Hide the homepage hero for guests with saved titles, lead with their watchlist and keep all three discovery tabs (`src/pages/Index.tsx`).
+- Not yet type-checked or tested.
+
+### Search miss measurement
+
+- Send a consent-gated `search_outcome` event (`found` or `empty`) for settled, unfiltered text searches, without the search text (`src/pages/Search.tsx`, `src/lib/analytics.ts`).
+- Not yet type-checked, tested or deployed.
+
 ### Fixed scheduled updates
 
 - Use the shared TMDB authentication helper for scheduled title checks, including bearer tokens.

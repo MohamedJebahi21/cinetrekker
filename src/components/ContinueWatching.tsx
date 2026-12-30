@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, CheckCircle2, ChevronRight, Clock3, Loader2, Play, RefreshCw, Sparkles, Tv } from "lucide-react";
+import { Calendar, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,7 +36,7 @@ function ContinueWatchingSkeleton() {
         {Array.from({ length: 3 }).map((_, index) => (
           <div
             key={index}
-            className="h-[380px] w-[calc(50vw-1.5rem)] shrink-0 rounded-2xl border border-border/60 bg-background/40 skeleton-shimmer sm:w-[180px] md:w-[200px] lg:w-[220px] xl:w-[240px]"
+            className="h-[280px] w-[78vw] shrink-0 rounded-2xl border border-border/60 bg-background/40 skeleton-shimmer sm:w-[260px]"
           />
         ))}
       </div>
@@ -80,7 +80,7 @@ function ContinueWatchingCard({
     posterPath?: string | null;
   }) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const cardRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
 
@@ -112,6 +112,12 @@ function ContinueWatchingCard({
     ? formatEpisodeCode(display.nextEpisodeSeasonNumber!, display.nextEpisodeNumber!)
     : nextEpisodeLabel;
 
+  const imagePath = display.backdropPath ?? display.posterPath;
+  const airDate = display.nextEpisodeAirDate;
+  // « Nouveau » : épisode diffusé depuis moins de 14 jours.
+  const isNew =
+    hasNextEpisode && airDate != null && Date.now() - Date.parse(airDate) < 14 * 86_400_000;
+
   const isMarkingThisEpisode =
     markingEpisodeTarget?.showId === display.showId &&
     markingEpisodeTarget.seasonNumber === display.nextEpisodeSeasonNumber &&
@@ -120,145 +126,84 @@ function ContinueWatchingCard({
   return (
     <Card
       ref={cardRef}
-      className="group w-[calc(50vw-1.5rem)] shrink-0 snap-start overflow-hidden rounded-2xl border border-border/60 bg-card/80 shadow-sm transition-all duration-200 hover:border-primary/40 hover:bg-card/95 hover:shadow-md sm:w-[180px] md:w-[200px] lg:w-[220px] xl:w-[240px]"
+      className="group relative flex w-[78vw] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/80 transition-colors hover:border-primary/40 sm:w-[260px]"
     >
-      <CardContent className="p-0">
-        <div className="flex h-full flex-col">
-          <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden bg-muted/30">
-            <Image
-              src={display.posterPath ? `https://image.tmdb.org/t/p/w500${display.posterPath}` : ""}
-              alt={display.title}
-              width={500}
-              height={750}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              loading="lazy"
-              showSkeleton
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/25 to-transparent" />
-            {display.progressPercent != null ? (
-              <span className="absolute bottom-2.5 right-2.5 rounded-lg border border-white/10 bg-black/70 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white backdrop-blur-md">
-                {display.progressPercent}%
+      <div className="relative aspect-video w-full overflow-hidden bg-muted/30">
+        <Image
+          src={imagePath ? `https://image.tmdb.org/t/p/w780${imagePath}` : ""}
+          alt=""
+          width={780}
+          height={439}
+          className="h-full w-full object-cover object-top"
+          loading="lazy"
+          showSkeleton
+        />
+        {isNew ? (
+          <span className="absolute left-2 top-2 rounded-md bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+            {t("episodes.new", "New")}
+          </span>
+        ) : null}
+      </div>
+
+      <CardContent className="flex flex-1 flex-col p-3">
+        <h3 className="truncate text-sm font-bold text-foreground">
+          {/* Le lien couvre toute la carte ; le bouton reste au-dessus. */}
+          <Link to={display.href} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary">
+            <bdi dir="auto">{display.title}</bdi>
+          </Link>
+        </h3>
+        <p className="mt-1 truncate text-xs text-muted-foreground" aria-live="polite">
+          {isRefreshing
+            ? t("home.syncingEpisodeProgress", "Syncing your episode progress...")
+            : enrichment.isFetching && item.needsSeasonEnrichment
+              ? t("home.loadingNextEpisode", "Loading next episode...")
+              : nextEpisodeCode
+                ? [nextEpisodeCode, display.nextEpisodeName].filter(Boolean).join(" · ")
+                : t("home.upNext", "Up next")}
+        </p>
+        {display.nextEpisodeIsUpcoming && airDate ? (
+          <p className="mt-1 flex items-center gap-1 text-xs text-primary">
+            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            {new Date(airDate).toLocaleDateString(i18n.language, { dateStyle: "medium", timeZone: "UTC" })}
+          </p>
+        ) : null}
+
+        <div className="mt-auto pt-3">
+          {display.progressPercent != null ? (
+            <div className="flex items-center gap-2">
+              <Progress value={display.progressPercent} aria-label={t("home.seriesProgress", "Series progress")} className="h-1.5 flex-1 bg-muted/70 [&>div]:bg-primary" />
+              <span className="text-[11px] tabular-nums text-muted-foreground">
+                {display.watchedEpisodeCount} / {display.releasedEpisodeCount}
               </span>
-            ) : null}
-          </div>
-
-          <div className="flex min-h-0 flex-1 flex-col p-3.5">
-            <div className="min-w-0">
-              <h3 className="line-clamp-2 text-sm font-bold leading-tight text-foreground transition-colors group-hover:text-primary">
-                <bdi dir="auto">{display.title}</bdi>
-              </h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {display.releasedEpisodeCount != null
-                  ? `${display.watchedEpisodeCount} / ${display.releasedEpisodeCount} ${t("home.releasedEpisodes", "released episodes")}`
-                  : t("home.episodesTracked", {
-                      count: display.watchedEpisodeCount,
-                      defaultValue: "{{count}} episodes tracked",
-                    })}
-              </p>
             </div>
-
-            <div className="mt-3 min-h-[66px] border-l-2 border-primary/70 pl-3">
-              {isRefreshing ? (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  {t("home.syncingEpisodeProgress", "Syncing your episode progress...")}
-                </div>
-              ) : enrichment.isFetching && item.needsSeasonEnrichment ? (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  {t("home.loadingNextEpisode", "Loading next episode...")}
-                </div>
-              ) : nextEpisodeCode ? (
-                <>
-                  <p className="text-xs font-semibold text-muted-foreground">
-                    {hasNextEpisode
-                      ? t("home.nextEpisode", "Next episode")
-                      : t("home.upNext", "Up next")}
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-xs font-semibold leading-snug text-foreground">
-                    <span className="mr-1 text-xs font-bold text-primary">{nextEpisodeCode}</span>
-                    {display.nextEpisodeName}
-                  </p>
-                  {display.nextEpisodeAirDate ? (
-                    <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      {new Date(display.nextEpisodeAirDate).toLocaleDateString()}
-                    </p>
-                  ) : null}
-                </>
-              ) : display.lastWatchedEpisode ? (
-                <>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                    {t("home.lastWatched", "Last watched")}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-foreground">
-                    S{display.lastWatchedEpisode.season}E{display.lastWatchedEpisode.episode}
-                  </p>
-                </>
+          ) : null}
+          {hasNextEpisode ? (
+            <Button
+              type="button"
+              size="sm"
+              className="relative z-10 mt-3 min-h-10 w-full gap-1.5 rounded-xl text-xs font-semibold"
+              disabled={isMarkingThisEpisode}
+              aria-label={`${t("episodes.markWatched", "Mark Watched")}: ${display.title} ${nextEpisodeCode}`}
+              onClick={() => {
+                onMarkEpisode({
+                  showId: display.showId,
+                  seasonNumber: display.nextEpisodeSeasonNumber!,
+                  episodeNumber: display.nextEpisodeNumber!,
+                  episodeName: display.nextEpisodeName ?? undefined,
+                  airDate: display.nextEpisodeAirDate ?? undefined,
+                  showName: display.title,
+                  posterPath: display.posterPath,
+                });
+              }}
+            >
+              {isMarkingThisEpisode ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               ) : (
-                <p className="text-xs leading-5 text-muted-foreground">
-                  {t("home.episodeActivityPreserved", "Your watched episodes are saved and ready when the next episode is available.")}
-                </p>
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-            </div>
-
-            <div className="mt-3 space-y-1.5">
-              <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                <span className="font-medium">{t("home.seriesProgress", "Series progress")}</span>
-                {isRefreshing ? (
-                  <span>{t("home.progressSyncing", "Episodes saved")}</span>
-                ) : display.progressPercent != null ? (
-                  <span className="font-semibold tabular-nums text-foreground">{display.progressPercent}%</span>
-                ) : (
-                  <span>{t("home.progressSyncing", "Episodes saved")}</span>
-                )}
-              </div>
-              {display.progressPercent != null ? (
-                <Progress value={display.progressPercent} className="h-1.5 bg-muted/70 [&>div]:bg-primary" />
-              ) : (
-                <p className="text-right text-[11px] text-muted-foreground/80">
-                  {t("home.progressMetadataPending", "Progress will appear after the released episode total is confirmed.")}
-                </p>
-              )}
-            </div>
-
-            <div className="mt-3 flex items-center gap-2 border-t border-border/50 pt-3">
-              <Button asChild size="sm" className="h-8 min-w-0 flex-1 gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary">
-                <Link to={display.href}>
-                  <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                  {t("common.details", "Details")}
-                </Link>
-              </Button>
-              {hasNextEpisode ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm" className="h-8 shrink-0 gap-1.5 rounded-xl border-border/60 bg-background/50 px-2.5 text-xs font-semibold transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"
-                  disabled={isMarkingThisEpisode}
-                  aria-label={t("home.markNextEpisode", "Mark Next Episode")}
-                  title={t("home.markNextEpisode", "Mark Next Episode")}
-                  onClick={() => {
-                    onMarkEpisode({
-                      showId: display.showId,
-                      seasonNumber: display.nextEpisodeSeasonNumber!,
-                      episodeNumber: display.nextEpisodeNumber!,
-                      episodeName: display.nextEpisodeName ?? undefined,
-                      airDate: display.nextEpisodeAirDate ?? undefined,
-                      showName: display.title,
-                      posterPath: display.posterPath,
-                    });
-                  }}
-                >
-                  {isMarkingThisEpisode ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  {t("common.mark", "Mark")}
-                </Button>
-              ) : null}
-            </div>
-          </div>
+              {t("episodes.markWatched", "Mark Watched")}
+            </Button>
+          ) : null}
         </div>
       </CardContent>
     </Card>
@@ -393,30 +338,10 @@ export function ContinueWatching() {
   if (!data || data.length === 0) {
     return (
       <section className="relative min-h-[280px] overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:min-h-[320px] md:p-6">
-        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <Play className="h-5 w-5 text-primary" />
-              <h2 className="heading-cinematic text-xl font-semibold leading-tight md:text-2xl">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {safeT(
-                t,
-                "home.continueWatchingSubtitle",
-                "Pick up the next released episode without hunting through your library.",
-              )}
-            </p>
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/watched">{t("home.viewWatchingList", "View Watching List")} <ChevronRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" /></Link>
-          </Button>
-        </div>
+        <h2 className="heading-cinematic mb-5 text-xl font-semibold leading-tight md:text-2xl">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
 
-        <div className="flex h-[220px] items-center justify-center rounded-2xl border border-dashed border-primary/25 bg-background/45 p-6 text-center shadow-inner">
+        <div className="flex h-[220px] items-center justify-center rounded-2xl border border-border/60 bg-background/45 p-6 text-center">
           <div className="max-w-md space-y-3">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary shadow-[0_12px_30px_hsl(var(--primary)/0.12)]">
-              <Tv className="h-7 w-7" />
-            </span>
             <h3 className="text-lg font-semibold text-foreground">
               {t("home.continueWatchingEmptyTitle", "Nothing to continue yet")}
             </h3>
@@ -426,7 +351,7 @@ export function ContinueWatching() {
                 "Once you start a series, the next episode will appear here for fast access.",
               )}
             </p>
-            <Button asChild className="btn-primary-glow mt-2">
+            <Button asChild className="mt-2">
               <Link to="/search">{t("home.findShowToStart", "Find a show to start")}</Link>
             </Button>
           </div>
@@ -435,54 +360,36 @@ export function ContinueWatching() {
     );
   }
 
-  const readyToResumeCount = data.filter(
-    (item) =>
-      item.nextEpisodeSeasonNumber != null &&
-      item.nextEpisodeNumber != null &&
-      !item.nextEpisodeIsUpcoming,
+  const readyToResumeCount = data.filter((item) =>
+    // Les cartes pas encore chargées comptent si un épisode diffusé reste à voir.
+    item.needsSeasonEnrichment
+      ? item.releasedEpisodeCount != null
+      : item.nextEpisodeSeasonNumber != null && item.nextEpisodeNumber != null && !item.nextEpisodeIsUpcoming,
   ).length;
   const upcomingEpisodeCount = data.filter(
-    (item) => item.nextEpisodeIsUpcoming,
+    (item) => !item.needsSeasonEnrichment && item.nextEpisodeIsUpcoming,
   ).length;
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Play className="h-5 w-5 text-primary" aria-hidden="true" />
-            <h2 className="heading-cinematic text-xl font-semibold leading-tight md:text-2xl">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
-            <div className="flex flex-wrap gap-2 sm:ms-2" aria-label={t("home.continueWatchingSummary", "Your continue watching summary")}>
-              {readyToResumeCount > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t("home.readyToResume", {
-                    count: readyToResumeCount,
-                    defaultValue: "{{count}} ready to resume",
-                  })}
-                </span>
-              ) : null}
-              {upcomingEpisodeCount > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/45 px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t("home.upcomingEpisodeCount", {
-                    count: upcomingEpisodeCount,
-                    defaultValue: "{{count}} upcoming",
-                  })}
-                </span>
-              ) : null}
-            </div>
-          </div>
+          <h2 className="heading-cinematic text-xl font-semibold leading-tight md:text-2xl">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {safeT(
-              t,
-              "home.continueWatchingSubtitle",
-              "Pick up the next released episode without hunting through your library.",
-            )}
+            {[
+              readyToResumeCount > 0
+                ? t("home.readyToResume", { count: readyToResumeCount, defaultValue: "Ready to resume: {{count}}" })
+                : null,
+              upcomingEpisodeCount > 0
+                ? t("home.upcomingEpisodeCount", { count: upcomingEpisodeCount, defaultValue: "Upcoming: {{count}}" })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
         <Button asChild variant="outline" size="sm" className="relative min-h-9 rounded-xl border-border/60 bg-background/50 text-xs hover:border-primary/40 hover:bg-background/80 hover:text-primary">
-          <Link to="/watched">{t("home.viewWatchingList", "View Watching List")} <ChevronRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" /></Link>
+          <Link to="/watched">{t("home.viewWatchingList", "View Watching List")}</Link>
         </Button>
       </div>
 

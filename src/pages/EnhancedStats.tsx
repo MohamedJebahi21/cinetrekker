@@ -94,6 +94,7 @@ export default function EnhancedStats() {
     years,
     languages,
     filteredMedia,
+    filteredEntries,
     totalMovies,
     totalTV,
     totalEpisodes,
@@ -176,25 +177,21 @@ export default function EnhancedStats() {
     filteredMedia.forEach((item) => {
       const dateStr = item.watchedAt || item.addedAt;
       if (dateStr) {
-        const date = new Date(dateStr);
-        const monthIdx = date.getMonth();
-        if (monthIdx >= 0 && monthIdx < 12) {
-          const minutes =
-            getEnrichedMediaType(item) === "movie"
-              ? item.runtime ?? 0
-              : (item.episode_run_time?.[0] ?? item.runtime ?? 45) *
-                (item.number_of_episodes ?? 1);
-          data[monthIdx].count += 1;
-          data[monthIdx].hours += parseFloat((minutes / 60).toFixed(1));
-        }
+        const monthIdx = new Date(dateStr).getMonth();
+        if (monthIdx >= 0 && monthIdx < 12) data[monthIdx].count += 1;
       }
+    });
+    filteredEntries.forEach((entry) => {
+      if (!entry.date) return;
+      const monthIdx = new Date(entry.date).getMonth();
+      if (monthIdx >= 0 && monthIdx < 12) data[monthIdx].hours += entry.minutes / 60;
     });
 
     return data.map((d) => ({
       ...d,
       hours: Math.round(d.hours),
     }));
-  }, [filteredMedia, t]);
+  }, [filteredMedia, filteredEntries, t]);
 
   // 4. Rating Highlights
   const userRatedMedia = useMemo(() => {

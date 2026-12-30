@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { format, subDays } from "date-fns";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, CalendarCheck2, CalendarDays, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useEngagementLoop } from "@/hooks/useEngagementLoop";
@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
 
 const CHECKIN_EVENT_KEY = "cinetrekker_daily_checkin_event_day_v1";
 const RANKS = [
-  { threshold: 0, name: "Newcomer" },
-  { threshold: 3, name: "Regular" },
-  { threshold: 7, name: "Binge Builder" },
-  { threshold: 14, name: "Screen Scholar" },
-  { threshold: 30, name: "Cinematic Mainstay" },
-  { threshold: 60, name: "CineTrekker Legend" },
+  { threshold: 0, key: "newcomer", name: "Newcomer" },
+  { threshold: 3, key: "regular", name: "Regular" },
+  { threshold: 7, key: "dedicated", name: "Dedicated" },
+  { threshold: 14, key: "enthusiast", name: "Enthusiast" },
+  { threshold: 30, key: "expert", name: "Expert" },
+  { threshold: 60, key: "veteran", name: "Veteran" },
 ] as const;
 
 function getRank(streakDays: number) {
@@ -26,10 +26,9 @@ function getNextRank(streakDays: number) {
   return RANKS.find((rank) => rank.threshold > streakDays) ?? null;
 }
 
-export function DailyCheckInCard() {
-  const { t } = useTranslation();
+export function DailyCheckInCard({ compact = false }: { compact?: boolean }) {
+  const { t, i18n } = useTranslation();
   const { streakDays, checkedInToday, reminderTone } = useEngagementLoop();
-  const [celebrated, setCelebrated] = useState(false);
 
   const rank = useMemo(() => getRank(streakDays), [streakDays]);
   const nextRank = useMemo(() => getNextRank(streakDays), [streakDays]);
@@ -49,78 +48,58 @@ export function DailyCheckInCard() {
       streakDays,
       rank: rank.name,
     });
-    setCelebrated(true);
-    const timeout = window.setTimeout(() => setCelebrated(false), 2200);
-    return () => window.clearTimeout(timeout);
   }, [checkedInToday, rank.name, streakDays]);
 
   const toneCopy =
     reminderTone === "comeback"
-      ? t("home.checkInComeback", "Welcome back. Your watch rhythm is ready to restart.")
-      : reminderTone === "streak"
-        ? t("home.checkInStreak", "You are on a strong run. Keep the momentum alive today.")
-        : t("home.checkInNudge", "A tiny check-in keeps your cinematic rhythm moving.");
+      ? t("home.checkInComeback", "Welcome back. Your streak starts again today.")
+      : t("home.checkInNudge", "Visit tomorrow to extend your streak.");
+
+  const rankName = (item: (typeof RANKS)[number]) => t(`home.ranks.${item.key}`, item.name);
 
   return (
     <section
       className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6"
       aria-labelledby="daily-check-in-title"
     >
-      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)] lg:items-center">
+      <div className={cn("relative grid gap-6", !compact && "lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)] lg:items-center")}>
         <div>
-          <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            <CalendarCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <h2 id="daily-check-in-title" className={cn("font-semibold text-foreground", compact ? "text-base" : "text-xl md:text-2xl")}>
             {t("home.dailyCheckInEyebrow", "Daily check-in")}
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 id="daily-check-in-title" className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-              {checkedInToday
-                ? t("home.dailyCheckInCompleteTitle", "You are checked in")
-                : t("home.dailyCheckInTitle", "Keep your watch streak alive")}
-            </h2>
-            {celebrated && (
-              <span className="animate-fade-in rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-                {t("home.dailyCheckInSaved", "Saved for today")}
-              </span>
-            )}
-          </div>
-          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{toneCopy}</p>
+          </h2>
+          {!compact && <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{toneCopy}</p>}
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/[0.04] px-3 py-1.5">
-              <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mr-1.5">
-                  {t("home.currentStreak", "Current streak")}:
-                </span>
-                <span className="text-sm font-bold text-foreground">
-                  {streakDays} {t("home.days", "days")}
-                </span>
-              </div>
-            </div>
+            <span className="rounded-xl border border-primary/20 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              {t("home.currentStreak", "Current streak")}:{" "}
+              <span className="font-semibold text-foreground">
+                {/* Intl accorde l'unité : « 1 jour », « 2 jours ». */}
+                {new Intl.NumberFormat(i18n.language, { style: "unit", unit: "day", unitDisplay: "long" }).format(streakDays)}
+              </span>
+            </span>
             <span className="rounded-xl border border-border/60 bg-background/50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              {t("home.rankLabel", "Rank")}: <span className="font-semibold text-foreground">{rank.name}</span>
+              {t("home.rankLabel", "Rank")}: <span className="font-semibold text-foreground">{rankName(rank)}</span>
             </span>
             <Link
               to="/watched"
               className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              {t("home.logSomething", "Log something")}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("home.logSomething", "Open watched list")}
             </Link>
           </div>
         </div>
 
+        {!compact && (
         <div className="rounded-xl border border-border/60 bg-background/40 p-4">
           <div className="flex items-center justify-between gap-3 text-xs">
             <span className="font-medium text-muted-foreground">
               {nextRank ? t("home.nextRank", "Next rank") : t("home.maxRank", "Top rank")}:{" "}
-              <strong className="text-foreground">{nextRank ? nextRank.name : rank.name}</strong>
+              <strong className="text-foreground">{rankName(nextRank ?? rank)}</strong>
             </span>
             <span className="text-[11px] text-muted-foreground">
               {nextRank
-                ? t("home.daysToNextRank", "{{count}} days to go", { count: daysToNextRank })
-                : t("home.topRankReached", "All ranks unlocked")}
+                ? t("home.daysToNextRank", "Days left: {{count}}", { count: daysToNextRank })
+                : t("home.topRankReached", "Highest rank reached")}
             </span>
           </div>
 
@@ -137,7 +116,7 @@ export function DailyCheckInCard() {
               const isFilled = checkedInToday && index >= Math.max(0, 7 - Math.min(streakDays, 7));
               return (
                 <div key={format(day, "yyyy-MM-dd")} className="flex flex-col items-center gap-1">
-                  <span className="text-[9px] font-medium text-muted-foreground">{format(day, "EEE").slice(0, 1)}</span>
+                  <span className="text-[9px] font-medium text-muted-foreground">{new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" }).format(day)}</span>
                   <span
                     className={cn(
                       "inline-flex h-6 w-6 items-center justify-center rounded-lg border text-[10px] font-semibold transition-colors",
@@ -145,7 +124,7 @@ export function DailyCheckInCard() {
                         ? "border-primary/40 bg-primary text-primary-foreground"
                         : "border-border/50 bg-background/30 text-muted-foreground/80",
                     )}
-                    title={format(day, "MMM d")}
+                    title={new Intl.DateTimeFormat(i18n.language, { month: "short", day: "numeric" }).format(day)}
                   >
                     {isFilled ? <Check className="h-3 w-3" aria-hidden="true" /> : format(day, "d")}
                   </span>
@@ -154,6 +133,7 @@ export function DailyCheckInCard() {
             })}
           </div>
         </div>
+        )}
       </div>
     </section>
   );

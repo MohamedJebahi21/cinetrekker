@@ -1,11 +1,11 @@
 import type { ComponentType, RefObject } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, DollarSign, Film, Play, Star, Tv } from "lucide-react";
+import { ChevronLeft, Film, Play, Tv } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/Image";
 import { ScoreRing } from "@/components/details/ScoreRing";
-import { getStatusConfig } from "@/components/details/detailsFormatters";
+import { getStatusConfig, toLabelKey } from "@/components/details/detailsFormatters";
 import { getMediaAltText } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -32,8 +32,6 @@ export interface DetailsHeroProps {
   tagline?: string | null;
   numberOfSeasons?: number | null;
   numberOfEpisodes?: number | null;
-  directors: Array<{ name: string }>;
-  creators: Array<{ name: string }>;
   networks?: Array<{ name: string }>;
   genres?: Array<{ id: number; name: string }>;
   rating: number;
@@ -84,8 +82,6 @@ export function DetailsHero({
   tagline,
   numberOfSeasons,
   numberOfEpisodes,
-  directors,
-  creators,
   networks,
   genres,
   rating,
@@ -154,11 +150,11 @@ export function DetailsHero({
             <div className="details-hero-copy min-w-0 flex-1 space-y-3 md:pb-1">
               {/* Primary metadata */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-white/70">
-                <span className="uppercase tracking-[0.16em] text-primary">{mediaType === "movie" ? t("common.movie") : t("common.tvShow")}</span>
+                <span className="text-primary">{mediaType === "movie" ? t("common.movie") : t("common.tvShow")}</span>
                 {year && <><span aria-hidden="true">•</span><span>{year}</span></>}
                 {contentRatingTag && <><span aria-hidden="true">•</span><span>{contentRatingTag}</span></>}
                 {statusConfig && status && (
-                  <><span aria-hidden="true">•</span><span className="inline-flex items-center gap-1.5"><span className={cn("h-1.5 w-1.5 rounded-full", statusConfig.dot)} />{status}</span></>
+                  <><span aria-hidden="true">•</span><span className="inline-flex items-center gap-1.5"><span className={cn("h-1.5 w-1.5 rounded-full", statusConfig.dot)} />{t(`titlePage.status.${toLabelKey(status)}`, status)}</span></>
                 )}
               </div>
 
@@ -174,18 +170,12 @@ export function DetailsHero({
 
               {/* Meta row */}
               <div className="details-hero-meta flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/68">
-                {numberOfSeasons && (
+                {numberOfSeasons ? (
                   <span>{numberOfSeasons} {t("details.seasons")}</span>
-                )}
-                {numberOfEpisodes && (
+                ) : null}
+                {numberOfEpisodes ? (
                   <span>{numberOfEpisodes} {t("details.episodes")}</span>
-                )}
-                {(directors.length > 0 || creators.length > 0) && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Film className="w-3.5 h-3.5" />
-                    {(directors.length > 0 ? directors : creators).slice(0, 2).map((d) => d.name).join(", ")}
-                  </span>
-                )}
+                ) : null}
                 {networks && networks.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <Tv className="w-3.5 h-3.5" />
@@ -203,11 +193,11 @@ export function DetailsHero({
                 <div className="details-hero-facts flex min-w-0 flex-wrap items-center gap-2">
                   {watchedItem && (
                     <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-white/10 bg-black/25 px-3 py-1 text-xs text-white/80 backdrop-blur-sm">
-                      <span className="font-semibold uppercase tracking-[0.16em] text-white/55">
+                      <span className="font-semibold text-white/55">
                         {t("details.yourLibrary", "Your library")}
                       </span>
                       <span className="rounded-full border border-white/10 bg-black/30 px-2 py-0.5 font-medium">
-                        {watchedItem.status?.replace(/_/g, " ") || t("details.watched", "Watched")}
+                        {watchedItem.status ? t(`titlePage.libraryStatus.${toLabelKey(watchedItem.status)}`, watchedItem.status) : t("details.watched", "Watched")}
                       </span>
                       {typeof watchedItem.rating === "number" ? (
                         <span className="rounded-full border border-white/10 bg-black/30 px-2 py-0.5 font-medium">
@@ -237,68 +227,47 @@ export function DetailsHero({
                 </div>
               ) : null}
 
-              {/* Multi-API Enriched Ratings (Rotten Tomatoes, Metacritic, IMDb) */}
+              {/* Critic ratings */}
               {enrichedRatings && (enrichedRatings.rottenTomatoes || enrichedRatings.metascore || enrichedRatings.imdbRating) ? (
-                <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  {enrichedRatings.rottenTomatoes && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-950/50 px-3 py-1 text-xs font-semibold text-red-300 shadow-sm backdrop-blur-sm">
-                      <span aria-hidden="true">🍅</span>
-                      <span>{enrichedRatings.rottenTomatoes} Rotten Tomatoes</span>
-                    </span>
-                  )}
-                  {enrichedRatings.metascore && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/50 px-3 py-1 text-xs font-semibold text-emerald-300 shadow-sm backdrop-blur-sm">
-                      <span aria-hidden="true">Ⓜ️</span>
-                      <span>{enrichedRatings.metascore} Metascore</span>
-                    </span>
-                  )}
-                  {enrichedRatings.imdbRating && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-950/50 px-3 py-1 text-xs font-semibold text-amber-300 shadow-sm backdrop-blur-sm">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                      <span>{enrichedRatings.imdbRating}/10 IMDb</span>
-                    </span>
-                  )}
-                  {enrichedRatings.boxOffice && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm">
-                      <DollarSign className="h-3.5 w-3.5 text-emerald-400" />
-                      <span>{enrichedRatings.boxOffice}</span>
-                    </span>
-                  )}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/75">
+                  {enrichedRatings.rottenTomatoes && <span>Rotten Tomatoes {enrichedRatings.rottenTomatoes}</span>}
+                  {enrichedRatings.metascore && <span>Metascore {enrichedRatings.metascore}</span>}
+                  {enrichedRatings.imdbRating && <span>IMDb {enrichedRatings.imdbRating}/10</span>}
                 </div>
               ) : null}
 
               {/* TV Broadcast Schedule & Next Episode Countdown (TVMaze) */}
               {tvSchedule && (tvSchedule.network || tvSchedule.nextEpisode) ? (
-                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs text-white/90 shadow-sm backdrop-blur-sm">
+                <div className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/80">
                   <Tv className="h-3.5 w-3.5 text-primary shrink-0" />
                   {tvSchedule.network && (
-                    <span className="font-semibold text-primary">{tvSchedule.network}</span>
+                    <span className="font-semibold">{tvSchedule.network}</span>
                   )}
                   {tvSchedule.days.length > 0 && tvSchedule.time && (
                     <span className="text-white/70">
-                      {tvSchedule.days.join(", ")} at {tvSchedule.time}
+                      {tvSchedule.days.join(", ")} {tvSchedule.time}
                     </span>
                   )}
                   {tvSchedule.nextEpisode && (
-                    <span className="rounded-md bg-black/40 px-2 py-0.5 font-medium text-white/90">
-                      Next: S{tvSchedule.nextEpisode.season}E{tvSchedule.nextEpisode.number} &ldquo;{tvSchedule.nextEpisode.name}&rdquo; ({tvSchedule.nextEpisode.airdate})
+                    <span>
+                      {t("titlePage.nextEpisode", { episode: `S${tvSchedule.nextEpisode.season}E${tvSchedule.nextEpisode.number} ${tvSchedule.nextEpisode.name} (${tvSchedule.nextEpisode.airdate})`, interpolation: { escapeValue: false } })}
                     </span>
                   )}
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap gap-2">{primaryActions}</div>
-              {/* Hero CTA */}
-              {featuredTrailerKey && (
-                <Button
-                  size="lg"
-                  className="w-full justify-center gap-2 border border-white/30 bg-black/40 text-white hover:bg-black/60 font-semibold transition-all hover:scale-[1.02] active:scale-95 rounded-xl sm:w-auto"
-                  onClick={() => onPlayVideo(featuredTrailerKey)}
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  {t("details.watchTrailer", "Watch Trailer")}
-                </Button>
-              )}
+              <div className="flex flex-wrap gap-2">
+                {primaryActions}
+                {featuredTrailerKey && (
+                  <Button
+                    className="min-h-11 gap-2 rounded-xl border border-white/30 bg-black/55 font-semibold text-white hover:bg-black/70"
+                    onClick={() => onPlayVideo(featuredTrailerKey)}
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    {t("details.watchTrailer", "Watch Trailer")}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </div>

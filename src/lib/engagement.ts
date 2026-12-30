@@ -40,8 +40,12 @@ function canUseStorage() {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 }
 
+// Jour calendaire local (et non UTC), comme l'affiche la carte de check-in.
 function dayKeyFromTs(ts: number): string {
-  return new Date(ts).toISOString().slice(0, 10);
+  const date = new Date(ts);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function parseVisits(raw: string | null): EngagementVisitState {
@@ -116,7 +120,9 @@ function scheduleEventPersist() {
 
 export function registerEngagementVisit(nowTs = Date.now()) {
   const today = dayKeyFromTs(nowTs);
-  const yesterday = dayKeyFromTs(nowTs - 24 * 60 * 60 * 1000);
+  const previousDay = new Date(nowTs);
+  previousDay.setDate(previousDay.getDate() - 1);
+  const yesterday = dayKeyFromTs(previousDay.getTime());
 
   if (!canUseStorage()) {
     return {

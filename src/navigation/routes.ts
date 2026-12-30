@@ -10,6 +10,7 @@ import FolderHeart from "lucide-react/dist/esm/icons/folder-heart";
 import Heart from "lucide-react/dist/esm/icons/heart";
 import House from "lucide-react/dist/esm/icons/house";
 import Layers from "lucide-react/dist/esm/icons/layers";
+import Search from "lucide-react/dist/esm/icons/search";
 import Settings from "lucide-react/dist/esm/icons/settings";
 import Sparkles from "lucide-react/dist/esm/icons/sparkles";
 import Trophy from "lucide-react/dist/esm/icons/trophy";
@@ -40,7 +41,7 @@ export const allRouteDefinitions: NavigationRoute[] = [
   { path: "/", labelKey: "nav.home", defaultLabel: "Home", icon: House, group: "explore", bottomNav: true, descKey: "navDescription.home", defaultDesc: "Your personal feed and tonight's picks." },
   { path: "/watchlist", labelKey: "nav.watchlist", defaultLabel: "Watchlist", icon: Bookmark, group: "tracking", bottomNav: true, descKey: "navDescription.watchlist", defaultDesc: "Queue of titles you want to watch." },
   { path: "/discover", labelKey: "nav.discover", defaultLabel: "Discover", icon: Compass, group: "explore", bottomNav: true, descKey: "navDescription.discover", defaultDesc: "Explore releases, trending, and picks." },
-  { path: "/search", labelKey: "nav.search", defaultLabel: "Search", icon: Compass, group: "explore", bottomNav: true, descKey: "navDescription.search", defaultDesc: "Find movies, series, or people." },
+  { path: "/search", labelKey: "nav.search", defaultLabel: "Search", icon: Search, group: "explore", bottomNav: true, descKey: "navDescription.search", defaultDesc: "Find movies, series, or people." },
   { path: "/watched", labelKey: "nav.watched", defaultLabel: "Watched", icon: CheckSquare, group: "tracking", descKey: "navDescription.watched", defaultDesc: "Your logged watch history." },
   { path: "/calendar", labelKey: "nav.calendar", defaultLabel: "Calendar", icon: CalendarDays, group: "tracking", descKey: "navDescription.calendar", defaultDesc: "TV schedule and movie release tracker." },
   { path: "/collections", labelKey: "nav.collections", defaultLabel: "Collections", icon: FolderHeart, group: "tracking", descKey: "navDescription.collections", defaultDesc: "Curate themed lists worth sharing." },

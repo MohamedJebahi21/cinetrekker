@@ -33,7 +33,7 @@ Source: [Complete audit](CINETREKKER_COMPLETE_AUDIT.md). Checked items have a lo
 - [ ] Configure production feedback bindings. The public availability response remains false because the required credentials were unavailable.
 - [ ] Verify distributed limiter behavior and mutation quotas under staging traffic.
 - [x] Add bounded, resumable scheduled-update batches and a failure-reporting GitHub Actions workflow.
-- [x] Merge the workflow to the default branch, align `CRON_SECRET` in Actions and Pages, and verify a successful manual dispatch. The failed dispatch surfaced a TMDB authentication issue that was fixed. The next timed run and notification delivery remain unverified.
+- [x] Merge the workflow to the default branch, align `CRON_SECRET` in Actions and Pages, and verify a successful manual dispatch. The failed dispatch surfaced a TMDB authentication issue that was fixed. Timed runs succeeded on 2026-12-28, 29 and 30. Notification delivery remains unverified.
 - [x] Check the fresh initial bundle budget, deduplicate direct recommendation searches and cap fallback expansions. Add optional aggregate provider metrics without search text.
 - [ ] Collect real staging request counts, latency, chunk attribution and upstream quota usage before setting capacity targets.
 
@@ -56,7 +56,7 @@ Source: [Complete audit](CINETREKKER_COMPLETE_AUDIT.md). Checked items have a lo
 - [x] Share selected collection snapshots through an explicit preview. Links contain the selected titles and are copyable by anyone who receives them.
 - [x] Add optional dated diary entries and rewatches separately from watched-title and episode state, with opt-in guest import.
 - [ ] Verify authenticated diary import in an isolated staging project. The additive migration is applied in production and its RLS and grants are verified. Two-user policy tests pass in isolated PostgreSQL.
-- [ ] Measure search misses and demand before deciding whether a dedicated index is justified.
+- [ ] Measure search misses and demand before deciding whether a dedicated index is justified. A consent-gated `search_outcome` count is implemented locally; deployment and data collection are pending.
 - [ ] Review sharing abuse controls and privacy with the product owner before introducing hosted public lists.
 
 ## Operational verification

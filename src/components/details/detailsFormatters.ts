@@ -16,6 +16,11 @@ export function getPolicyRatingTag(mediaType: "movie" | "tv", details: unknown):
     .map(e => e?.rating?.trim()).find(Boolean);
 }
 
+/** "Returning Series" -> "returningSeries", "plan_to_watch" -> "planToWatch" */
+export function toLabelKey(value: string): string {
+  return value.toLowerCase().replace(/[ _]+(\w)/g, (_, c: string) => c.toUpperCase());
+}
+
 export function formatCurrency(amount: number): string {
   if (amount >= 1_000_000_000) return `$${(amount / 1_000_000_000).toFixed(1)}B`;
   if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(1)}M`;
@@ -27,6 +32,7 @@ export function getStatusConfig(status: string) {
     case "returning series": return { cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", dot: "bg-emerald-400" };
     case "in production":   return { cls: "bg-blue-500/15 text-blue-400 border-blue-500/30",   dot: "bg-blue-400" };
     case "ended":           return { cls: "bg-slate-500/15 text-slate-400 border-slate-500/30",   dot: "bg-slate-400" };
+    case "canceled":
     case "cancelled":       return { cls: "bg-red-500/15 text-red-400 border-red-500/30",     dot: "bg-red-400" };
     case "released":        return { cls: "bg-violet-500/15 text-violet-400 border-violet-500/30", dot: "bg-violet-400" };
     case "post production": return { cls: "bg-amber-500/15 text-amber-400 border-amber-500/30",   dot: "bg-amber-400" };

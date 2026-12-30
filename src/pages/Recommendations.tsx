@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUserLists } from "@/contexts/UserListsContext";
+import { SeenAnyRow } from "@/components/SeenAnyRow";
 import {
   getRecommendations,
   getSimilar,
@@ -133,6 +134,7 @@ function RecommendationCarousel({
   sectionTitle: string;
   onHide: (media: Media) => void;
 }) {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(true);
@@ -170,8 +172,8 @@ function RecommendationCarousel({
         type="button"
         onClick={() => scroll("left")}
         disabled={!canLeft}
-        className="absolute -left-4 top-1/3 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:opacity-30 md:flex"
-        aria-label="Scroll left"
+        className="absolute -left-4 top-1/3 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-colors disabled:opacity-30 md:flex"
+        aria-label={t("common.previous", "Previous")}
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -179,8 +181,8 @@ function RecommendationCarousel({
         type="button"
         onClick={() => scroll("right")}
         disabled={!canRight}
-        className="absolute -right-4 top-1/3 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:opacity-30 md:flex"
-        aria-label="Scroll right"
+        className="absolute -right-4 top-1/3 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-colors disabled:opacity-30 md:flex"
+        aria-label={t("common.next", "Next")}
       >
         <ChevronRight className="h-5 w-5" />
       </button>
@@ -667,6 +669,7 @@ export default function Recommendations() {
                 </Link>
               </Button>
             </motion.div>
+            <SeenAnyRow ignoreWatchlist className="mb-24 mt-10 w-full max-w-3xl" />
           </div>
         </div>
       </>

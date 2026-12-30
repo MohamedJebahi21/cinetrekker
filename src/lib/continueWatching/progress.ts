@@ -100,14 +100,19 @@ export function getShowsToMarkCompleted(
 export function getShowsToReopen(
   shows: UserShowProgress[],
   completedShowIds: ReadonlySet<number>,
+  completedAt?: ReadonlyMap<number, string>,
 ): number[] {
   return shows
-    .filter(
-      (show) =>
-        show.watchedEpisodeCount > 0 &&
-        completedShowIds.has(show.showId) &&
-        !isShowDefinitelyCompleted(show),
-    )
+    .filter((show) => {
+      if (show.watchedEpisodeCount <= 0 || !completedShowIds.has(show.showId)) return false;
+      // Total inconnu (TMDB indisponible) : on ne modifie jamais le statut.
+      if (!show.totalEpisodes || show.totalEpisodes <= 0) return false;
+      if (isShowDefinitelyCompleted(show)) return false;
+      if (!completedAt) return true;
+      // Un « terminé » choisi à la main n'est rouvert que si un épisode a été diffusé depuis.
+      const completedOn = completedAt.get(show.showId)?.slice(0, 10);
+      return Boolean(completedOn && show.lastAiredDate && show.lastAiredDate > completedOn);
+    })
     .map((show) => show.showId);
 }
 
@@ -203,6 +208,10 @@ export function mergeTMDBMetadata(
       ...p,
       totalEpisodes: getPublishedEpisodeTotal(d, now) ?? p.totalEpisodes,
       totalSeasons: d.number_of_seasons ?? p.totalSeasons,
+      lastAiredDate:
+        d.last_episode_to_air && d.last_episode_to_air.season_number > 0
+          ? d.last_episode_to_air.air_date
+          : null,
       // Note: status is NOT re-derived here. The original buildUserShowProgress
       // status is preserved. Completion detection via isDefinitelyCompleted()
       // reads totalEpisodes directly, not the status string.
@@ -266,20 +275,19 @@ export function buildUserShowProgress(input: {
     const showEps = episodesByShow.get(showId) ?? [];
     const follow = followIndex.get(showId);
 
-    const watchedCount = showEps.length;
+    // Les épisodes spéciaux (saison 0) sont absents du total publié : on ne les compte pas.
+    const watchedCount = showEps.filter((ep) => ep.season_number > 0).length;
     const lastEp = showEps.length > 0 ? showEps[showEps.length - 1] : null;
     const totalEps = totals.get(showId) ?? null;
     const totalSeasonsCount = seasons.get(showId) ?? null;
 
-    // Find the latest activity timestamp
-    const watchedAt = lastEp?.watched_at ?? null;
-    const followedAt = follow?.followed_at ?? null;
-    const lastActivityAt =
-      watchedAt && followedAt
-        ? watchedAt > followedAt
-          ? watchedAt
-          : followedAt
-        : (watchedAt ?? followedAt ?? new Date(0).toISOString());
+    // Activité = épisode vu le plus récemment (pas le numéro le plus élevé) ;
+    // le suivi ne sert que si aucun épisode n'a été vu.
+    const latestWatchedAt = showEps.reduce<string | null>(
+      (latest, ep) => (!latest || Date.parse(ep.watched_at) > Date.parse(latest) ? ep.watched_at : latest),
+      null,
+    );
+    const lastActivityAt = latestWatchedAt ?? follow?.followed_at ?? new Date(0).toISOString();
 
     // Build set of watched episode keys for fast lookup
     const watchedKeys = new Set<EpisodeKey>();

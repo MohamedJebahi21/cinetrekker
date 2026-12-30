@@ -81,3 +81,7 @@ No implementation should start until the owner approves a provider and confirms 
 [2]: https://umami.is/docs/track-events "Umami: Track Events"
 [3]: https://plausible.io/data-policy "Plausible Data Policy"
 [4]: https://plausible.io/docs/custom-event-goals "Plausible: Custom Event Tracking"
+
+## Addendum: search misses (2026-12-30)
+
+`search_outcome` carries one property, `outcome`: `found` or `empty`. It is sent for unfiltered text searches that stay unchanged for two seconds, under the same consent and Do Not Track rules as other events. The search text is never sent. `empty` means both the title and people searches returned nothing. Misses divided by all `search_outcome` events gives the miss rate, and the total indicates demand.

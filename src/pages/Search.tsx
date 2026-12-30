@@ -55,6 +55,7 @@ import {
   type PagedDiscoverMedia,
 } from "@/lib/discoverResults";
 import { createLogger } from "@/lib/logger";
+import { trackProductEvent } from "@/lib/analytics";
 import { mapWithConcurrency } from "@/lib/mapWithConcurrency";
 import { SearchFiltersPanel } from "@/components/search/SearchFiltersPanel";
 import { SearchActiveFilterPills } from "@/components/search/SearchActiveFilterPills";
@@ -339,6 +340,25 @@ export default function Search() {
     enabled: useSearchMode,
     retry: 1,
   });
+
+  // Count searches that settle, as "found" or "empty". The search text is never sent.
+  // Filtered searches are skipped, and the delay ignores half-typed queries.
+  const reportedSearchRef = useRef("");
+  const searchOutcome =
+    useSearchMode && !hasFilters && searchQuery.isSuccess && people
+      ? searchQuery.data.pages[0]?.results.length || people.results.length
+        ? "found"
+        : "empty"
+      : null;
+
+  useEffect(() => {
+    if (!searchOutcome || reportedSearchRef.current === normalizedQuery) return;
+    const timer = window.setTimeout(() => {
+      reportedSearchRef.current = normalizedQuery;
+      trackProductEvent("search_outcome", { outcome: searchOutcome });
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [normalizedQuery, searchOutcome]);
 
   // Discover query (combined movies + TV when needed)
   const discoverQuery = useInfiniteQuery<PagedDiscoverMedia>({

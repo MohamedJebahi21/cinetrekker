@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Media } from "@/types/media";
-import { Bookmark, CheckCircle2, Flame, Search, Sparkles } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HeroSection } from "@/components/HeroSection";
 import { MediaCardSkeleton } from "@/components/MediaCard";
@@ -18,7 +18,7 @@ import { HomeWatchlistSkeleton } from "@/components/home/HomeWatchlistSkeleton";
 import { ContinueWatching } from "@/components/ContinueWatching";
 import { TonightsPick } from "@/components/home/TonightsPick";
 import { ActivationJourney } from "@/components/home/ActivationJourney";
-import { OnboardingQuickStart } from "@/components/OnboardingQuickStart";
+import { SeenAnyRow } from "@/components/SeenAnyRow";
 import { MotionRevealSection } from "@/components/motion/MotionRevealSection";
 import { DeferredSection } from "@/components/DeferredSection";
 import { PaginationDots, PaginationDotStatic } from "@/components/ui/pagination-dots";
@@ -36,6 +36,11 @@ const BecauseYouLiked = lazy(() =>
   })),
 );
 
+const ComingUpRow = lazy(() =>
+  import("@/components/home/ComingUpRow").then((mod) => ({
+    default: mod.ComingUpRow,
+  })),
+);
 const DailyCheckInCard = lazy(() =>
   import("@/components/home/DailyCheckInCard").then((mod) => ({
     default: mod.DailyCheckInCard,
@@ -293,123 +298,35 @@ export default function Index() {
       }}
       skeleton={<TrendingSectionSkeleton />}
     >
-      {shouldGateRecommendations ? (
-        <section className="ct-panel flex min-h-[180px] flex-col items-center justify-center p-6 text-center">
-          <h2 className="text-xl font-semibold text-foreground">
-            {t("home.personalizedGateTitle", "Personalized picks start after your first saves")}
-          </h2>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            {t(
-              "home.personalizedGateDesc",
-              "Add a few movies or series to your watchlist so CineTrekker can put your next best watch ahead of the global feed.",
+      <div className="space-y-6 md:space-y-8">
+        <Suspense fallback={<TrendingSectionSkeleton />}>
+          <BecauseYouLiked />
+        </Suspense>
+
+        {lastGenreId ? (
+          <MediaSection
+            title={t("home.moreInGenre", {
+              genre: lastGenreName || t("home.thisGenre", "this genre"),
+              defaultValue: `More in ${lastGenreName || "this genre"}`,
+            })}
+            items={filteredGenreItems}
+            loading={moreInGenreQuery.isLoading}
+            emptyMessage={t(
+              "home.moreInGenreEmpty",
+              "We need a bit more watch history before this row fills in.",
             )}
-          </p>
-          <Button asChild className="btn-primary-glow mt-4">
-            <Link to="/watchlist">{t("home.buildWatchlist", "Build My Watchlist")}</Link>
-          </Button>
-        </section>
-      ) : (
-        <div className="space-y-6 md:space-y-8">
-          <Suspense fallback={<TrendingSectionSkeleton />}>
-            <BecauseYouLiked />
-          </Suspense>
-
-          {lastGenreId ? (
-            <MediaSection
-              title={t("home.moreInGenre", {
-                genre: lastGenreName || t("home.thisGenre", "this genre"),
-                defaultValue: `More in ${lastGenreName || "this genre"}`,
-              })}
-              items={filteredGenreItems}
-              loading={moreInGenreQuery.isLoading}
-              emptyMessage={t(
-                "home.moreInGenreEmpty",
-                "We need a bit more watch history before this row fills in.",
-              )}
-            />
-          ) : null}
-        </div>
-      )}
-    </HomeSectionState>
-  );
-
-  const discoveryHubSection = (
-    <section className="border-y border-border py-6 md:py-8">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-2xl">
-          <p className="mb-2 text-sm font-semibold text-muted-foreground">
-            {t("home.discoveryHubLabel", "Discovery Hub")}
-          </p>
-          <h2 className="section-title mb-1">
-            {t("home.discoveryHubTitle", "Find your next favorite")}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {t(
-              "home.discoveryHubDesc",
-              "Search, save, and track movies and series in one focused place — from your first idea to the moment you press play.",
-            )}
-          </p>
-
-        </div>
-
-        <div className="grid gap-2 sm:grid-cols-2 lg:min-w-[320px] lg:grid-cols-1 xl:min-w-[360px] xl:grid-cols-2">
-          {[
-            {
-              href: "/search",
-              label: t("nav.search", "Search"),
-              desc: t("home.discoveryHubSearchDesc", "Find a movie, series, or person without the noise."),
-              icon: Search,
-            },
-            {
-              href: "/trending",
-              label: t("nav.trending", "Trending"),
-              desc: t("home.discoveryHubTrendingDesc", "See the movies and series people are talking about right now."),
-              icon: Flame,
-            },
-            {
-              href: "/watchlist",
-              label: t("nav.watchlist", "Watchlist"),
-              desc: t("home.discoveryHubWatchlistDesc", "Keep your next great watches ready when you need them."),
-              icon: Bookmark,
-            },
-            {
-              href: user ? "/recommendations" : "/signup",
-              label: user
-                ? t("nav.recommendations", "Recommendations")
-                : t("nav.signUp", "Get Started"),
-              desc: user
-                ? t("home.discoveryHubRecsDesc", "Open your taste-matched picks.")
-                : t("home.discoveryHubSignupDesc", "Create a free account to keep every save and watch in sync."),
-              icon: Sparkles,
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                className="group rounded-xl border border-transparent p-3 transition-colors duration-150 hover:bg-muted"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">{item.label}</p>
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.desc}</p>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+          />
+        ) : null}
       </div>
-    </section>
+    </HomeSectionState>
   );
 
   // Guests see posters first. The weekly query is shared with HeroSection, so
   // this row reads its cache and adds no request.
-  const guestTrendingItems = trendingWeekQuery.data?.results || [];
+  const weeklyResults = trendingWeekQuery.data?.results || [];
+  // The hero shows the first five weekly titles with a backdrop, so skip those.
+  const heroItems = new Set(weeklyResults.filter((item) => item.backdrop_path).slice(0, 5));
+  const guestTrendingItems = weeklyResults.filter((item) => !heroItems.has(item));
   const guestTrendingRow = trendingWeekQuery.isPending ? (
     <TrendingSectionSkeleton />
   ) : guestTrendingItems.length > 0 ? (
@@ -438,7 +355,7 @@ export default function Index() {
               { key: "trending-day", label: t("home.trendingToday", "Trending Today") },
               { key: "trending-week", label: t("home.trendingWeek", "Trending This Week") },
               { key: "new-releases", label: t("home.newReleases", "New Releases") },
-            ].filter((tab) => user || tab.key !== "trending-week").map((tab) => (
+            ].filter((tab) => user || hasLibraryActivity || tab.key !== "trending-week").map((tab) => (
               <button
                 key={tab.key}
                 type="button"
@@ -477,6 +394,7 @@ export default function Index() {
         <div key={discoverTab} className="animate-fade-in">
           {discoverTab === "trending-day" ? (
             <MediaCarouselEnhanced
+              hideTitle
               title={t("home.trendingToday", "Trending Today")}
               items={trendingDayQuery.data?.results || []}
               showMoreLink="/discover?tab=today"
@@ -485,6 +403,7 @@ export default function Index() {
           ) : null}
           {discoverTab === "trending-week" ? (
             <MediaCarouselEnhanced
+              hideTitle
               title={t("home.trendingWeek", "Trending This Week")}
               items={trendingWeekQuery.data?.results || []}
               showMoreLink="/discover?tab=week"
@@ -493,6 +412,7 @@ export default function Index() {
           ) : null}
           {discoverTab === "new-releases" ? (
             <MediaCarouselEnhanced
+              hideTitle
               title={t("home.newReleases", "New Releases")}
               items={newReleasesQuery.data?.results || []}
               showMoreLink="/discover?tab=new"
@@ -517,46 +437,57 @@ export default function Index() {
         ]}
       />
 
-      <HeroSection />
-      <OnboardingQuickStart />
+      {hasLibraryActivity ? (
+        <h1 className="sr-only">{t("home.mobilePageTitle", "CineTrekker movie and TV tracker")}</h1>
+      ) : (
+        <HeroSection />
+      )}
 
       <section className="page-container space-y-5 pb-24 pt-6 sm:pt-7 md:space-y-8 md:pb-0 md:pt-8">
         {authLoading ? (
           <AuthHomeSkeleton />
         ) : user ? (
           <>
-            <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-22">
-              <ContinueWatching />
-            </MotionRevealSection>
-            <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
-              <TonightsPick />
-            </MotionRevealSection>
-              {!hasLibraryActivity ? (
-                <MotionRevealSection tone="soft" delayClassName="delay-150">
-                  <ActivationJourney />
+            {!hasLibraryActivity ? (
+              <MotionRevealSection tone="soft" delayClassName="delay-150">
+                <ActivationJourney />
+              </MotionRevealSection>
+            ) : null}
+            {/* Tableau de bord « À suivre » : deux colonnes sur grand écran, une seule sinon. */}
+            <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:items-start">
+              <div className="min-w-0 space-y-5 md:space-y-8">
+                <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-22">
+                  <ContinueWatching />
                 </MotionRevealSection>
-              ) : null}
+                {watchlistSection ? (
+                  <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-25">
+                    {watchlistSection}
+                  </MotionRevealSection>
+                ) : null}
+              </div>
+              <aside className="min-w-0 space-y-5 md:space-y-8">
+                <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
+                  <TonightsPick compact />
+                </MotionRevealSection>
+                <Suspense fallback={null}>
+                  <ComingUpRow />
+                </Suspense>
+                <DeferredSection>
+                  <Suspense fallback={null}>
+                    <DailyCheckInCard compact />
+                  </Suspense>
+                </DeferredSection>
+              </aside>
+            </div>
             <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-16">
               {freshDiscoverySection}
             </MotionRevealSection>
-            {watchlistSection ? (
-              <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-25">
-                {watchlistSection}
-              </MotionRevealSection>
-            ) : null}
+            <SeenAnyRow />
             {!shouldGateRecommendations && (
               <MotionRevealSection tone="bold" delayClassName="delay-200" accentOpacityClassName="opacity-28">
                 {personalizedSection}
               </MotionRevealSection>
             )}
-
-            <MotionRevealSection tone="bold" delayClassName="delay-150" accentOpacityClassName="opacity-16">
-              <DeferredSection>
-                <Suspense fallback={null}>
-                  <DailyCheckInCard />
-                </Suspense>
-              </DeferredSection>
-            </MotionRevealSection>
 
             <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-20">
               <DeferredSection>
@@ -573,6 +504,29 @@ export default function Index() {
               </DeferredSection>
             </MotionRevealSection>
 
+          </>
+        ) : hasLibraryActivity ? (
+          <>
+            {/* Returning guest: their saves lead, with no hero or introduction. */}
+            {watchlist.length > 0 ? (
+              <MotionRevealSection tone="soft" delayClassName="delay-75" accentOpacityClassName="opacity-22">
+                {watchlistSection}
+              </MotionRevealSection>
+            ) : null}
+            <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
+              <TonightsPick />
+            </MotionRevealSection>
+            <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-16">
+              <GuestSyncBanner />
+            </MotionRevealSection>
+            <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-22">
+              {freshDiscoverySection}
+            </MotionRevealSection>
+            {!shouldGateRecommendations && (
+              <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-26">
+                {personalizedSection}
+              </MotionRevealSection>
+            )}
           </>
         ) : (
           <>
@@ -591,9 +545,7 @@ export default function Index() {
             <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-22">
               {freshDiscoverySection}
             </MotionRevealSection>
-            <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-20">
-              {discoveryHubSection}
-            </MotionRevealSection>
+            <SeenAnyRow />
             {watchlistSection ? (
               <MotionRevealSection tone="soft" delayClassName="delay-250" accentOpacityClassName="opacity-22">
                 {watchlistSection}

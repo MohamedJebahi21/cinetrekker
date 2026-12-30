@@ -67,6 +67,8 @@ async function loadCommunityActivity(userId: string, language: string): Promise<
 
   const candidates = profileActivity
     .flat()
+    // On n'affiche que les commentaires des 30 derniers jours.
+    .filter((item) => Date.now() - Date.parse(item.comment.created_at) < 30 * 86_400_000)
     .sort(
       (left, right) =>
         new Date(right.comment.created_at).getTime() -

@@ -7,19 +7,18 @@ const source = await readFile(
   "utf8",
 );
 
-const freshDiscoveryWidthContract =
-  "w-[calc(50vw-1.5rem)] shrink-0 snap-start overflow-hidden";
-const responsiveRailWidths = "sm:w-[180px] md:w-[200px] lg:w-[220px] xl:w-[240px]";
+const freshDiscoveryWidthContract = "w-[78vw] shrink-0 snap-start";
+const responsiveRailWidths = "sm:w-[260px]";
 
-test("Continue Watching matches the Fresh Discovery desktop rail width contract", () => {
+test("Continue Watching keeps a fixed card width that fits the dashboard column", () => {
   assert.match(source, new RegExp(freshDiscoveryWidthContract.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(source, new RegExp(responsiveRailWidths.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.doesNotMatch(source, /sm:w-\[390px\]|lg:w-\[420px\]|lg:w-\[460px\]/);
 });
 
-test("Continue Watching keeps the Details and Mark Next Episode actions", () => {
-  assert.match(source, /t\("common\.details", "Details"\)/);
-  assert.match(source, /t\("home\.markNextEpisode", "Mark Next Episode"\)/);
+test("Continue Watching keeps the card link and the Mark Watched action", () => {
+  assert.match(source, /to=\{display\.href\}/);
+  assert.match(source, /t\("episodes\.markWatched", "Mark Watched"\)/);
   assert.match(source, /onMarkEpisode\(\{/);
 });
 

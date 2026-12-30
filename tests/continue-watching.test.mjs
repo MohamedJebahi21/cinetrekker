@@ -59,6 +59,26 @@ test("getNextEpisode transitions to next season when current season is complete"
   assert.equal(result?.episode.name, "S2E1");
 });
 
+test("getNextEpisode revient à un trou d'une saison antérieure quand rien ne suit", () => {
+  const result = getNextEpisode({
+    lastWatched: { season: 2, episode: 1 },
+    watchedSet: new Set(["1-1", "2-1"]),
+    seasons: [
+      { season_number: 1, episode_count: 2, air_date: "2019-01-01" },
+      { season_number: 2, episode_count: 1, air_date: "2019-06-01" },
+    ],
+    episodesBySeason: {
+      1: [{ season_number: 1, episode_number: 2, air_date: "2019-01-08" }],
+      2: [{ season_number: 2, episode_number: 1, air_date: "2019-06-01" }],
+    },
+    details: {},
+    now: PAST,
+  });
+
+  assert.equal(result?.episode.season_number, 1);
+  assert.equal(result?.episode.episode_number, 2);
+});
+
 test("getPublishedEpisodeTotal respects last_episode_to_air for airing seasons", () => {
   const total = getPublishedEpisodeTotal({
     number_of_episodes: 20,
@@ -172,6 +192,30 @@ test("getShowsToReopen finds completed shows with new episodes", () => {
   );
 
   assert.deepEqual(reopen, [2]);
+});
+
+test("getShowsToReopen ne modifie rien sans total connu ou sans nouvel épisode", () => {
+  const show = {
+    showId: 2,
+    showName: "Test",
+    posterPath: null,
+    status: "completed",
+    watchedEpisodes: new Set(),
+    lastWatchedEpisode: null,
+    lastActivityAt: "2020-01-01",
+    isFollowed: true,
+    watchedEpisodeCount: 10,
+    totalEpisodes: 12,
+    totalSeasons: 2,
+    lastAiredDate: "2024-03-01",
+  };
+  const ids = new Set([2]);
+  const reopen = (override, completedOn) =>
+    getShowsToReopen([{ ...show, ...override }], ids, new Map([[2, completedOn]]));
+
+  assert.deepEqual(reopen({ totalEpisodes: null }, "2024-01-01"), []);
+  assert.deepEqual(reopen({}, "2024-05-01T10:00:00Z"), []);
+  assert.deepEqual(reopen({}, "2024-01-01T10:00:00Z"), [2]);
 });
 
 test("getPublishedEpisodeTotal excludes special season 0 and unreleased future seasons", () => {

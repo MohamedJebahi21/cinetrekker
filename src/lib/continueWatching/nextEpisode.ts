@@ -90,6 +90,25 @@ function findInSeason(
 }
 
 /**
+ * Première saison antérieure à la dernière vue où il manque des épisodes.
+ */
+export function findGapSeason(
+  watchedSet: Set<EpisodeKey>,
+  seasons: ReadonlyArray<{ season_number: number; episode_count?: number }>,
+  lastSeason: number,
+): number | null {
+  const gap = [...seasons]
+    .sort((a, b) => a.season_number - b.season_number)
+    .find((season) => {
+      if (season.season_number <= 0 || season.season_number >= lastSeason) return false;
+      const prefix = `${season.season_number}-`;
+      const watched = [...watchedSet].filter((key) => key.startsWith(prefix)).length;
+      return watched < (season.episode_count ?? 0);
+    });
+  return gap?.season_number ?? null;
+}
+
+/**
  * Pure function: compute the next episode the user should watch.
  *
  * Algorithm:
@@ -130,6 +149,16 @@ export function getNextEpisode(input: NextEpisodeInput): NextEpisodeResult | nul
         isUpcoming: false,
         fromSeason: season.season_number,
       };
+    }
+  }
+
+  // Rien devant : reprendre un trou laissé dans une saison antérieure.
+  for (const season of validSeasons
+    .filter((s) => s.season_number < candidateStartSeason)
+    .sort((a, b) => a.season_number - b.season_number)) {
+    const found = findInSeason(season.season_number, episodesBySeason[season.season_number] ?? [], watchedSet, now);
+    if (found) {
+      return { episode: found, isUpcoming: false, fromSeason: season.season_number };
     }
   }
 

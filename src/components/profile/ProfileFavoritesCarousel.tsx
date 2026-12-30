@@ -121,7 +121,7 @@ export function ProfileFavoritesCarousel({
             onClick={() => onScroll(carouselRef, "left")}
             disabled={!carouselState.canScrollLeft}
             type="button"
-            className="absolute left-2 top-[40%] z-10 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all duration-200 disabled:invisible md:left-3 md:opacity-0 md:group-hover/scroll:opacity-100"
+            className="absolute left-2 top-[40%] z-10 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-all duration-200 disabled:invisible md:left-3 md:opacity-0 md:group-hover/scroll:opacity-100"
             aria-label={previousLabel}
           >
             <ChevronLeft className="h-5 w-5" />
@@ -130,7 +130,7 @@ export function ProfileFavoritesCarousel({
             onClick={() => onScroll(carouselRef, "right")}
             disabled={!carouselState.canScrollRight}
             type="button"
-            className="absolute right-2 top-[40%] z-10 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur-sm transition-all duration-200 disabled:invisible md:right-3 md:opacity-0 md:group-hover/scroll:opacity-100"
+            className="absolute right-2 top-[40%] z-10 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-all duration-200 disabled:invisible md:right-3 md:opacity-0 md:group-hover/scroll:opacity-100"
             aria-label={nextLabel}
           >
             <ChevronRight className="h-5 w-5" />
@@ -192,10 +192,8 @@ export function ProfileFavoritesCarousel({
                 className="group flex aspect-[2/3] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/40 text-muted-foreground transition-colors hover:border-border-hover hover:bg-accent"
                 onClick={onOpenPicker}
               >
-                <div className="rounded-full border border-border bg-background p-3 shadow-sm group-hover:bg-accent">
-                  <Plus className="h-5 w-5" />
-                </div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider opacity-60 group-hover:opacity-100">
+                <Plus className="h-5 w-5" aria-hidden="true" />
+                <span className="text-xs font-medium">
                   {addTileLabel}
                 </span>
               </button>

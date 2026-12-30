@@ -1,21 +1,17 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Sparkles,
+  Loader2,
   Play,
   Shuffle,
   Bookmark,
   Check,
   Info,
-  Film,
-  Tv,
   Star,
   RotateCcw,
-  ChevronRight,
   ChevronLeft,
-  SlidersHorizontal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +30,8 @@ import {
   getImageUrl,
   getMediaTitle,
   getMediaYear,
+  getMovieDetails,
+  getTVDetails,
 } from "@/services/tmdb";
 import { useUserLists } from "@/contexts/UserListsContext";
 import { useContentPolicy } from "@/contexts/content-policy-context";
@@ -103,7 +101,6 @@ type FormatKey = "quick" | "standard" | "epic" | "series";
 interface FormatOption {
   key: FormatKey;
   label: string;
-  hint: string;
   isTv: boolean;
   runtimeGte?: string;
   runtimeLte?: string;
@@ -113,14 +110,12 @@ const FORMAT_OPTIONS: FormatOption[] = [
   {
     key: "quick",
     label: "Under 95 min",
-    hint: "Short & punchy film",
     isTv: false,
     runtimeLte: "95",
   },
   {
     key: "standard",
     label: "95–130 min",
-    hint: "Standard feature film",
     isTv: false,
     runtimeGte: "95",
     runtimeLte: "130",
@@ -128,14 +123,12 @@ const FORMAT_OPTIONS: FormatOption[] = [
   {
     key: "epic",
     label: "130+ min",
-    hint: "Deep cinematic epic",
     isTv: false,
     runtimeGte: "130",
   },
   {
     key: "series",
     label: "TV Series",
-    hint: "Episodic season binge",
     isTv: true,
   },
 ];
@@ -180,7 +173,18 @@ const ERA_OPTIONS: EraOption[] = [
 
 type ModalStep = 1 | 2 | 3 | "result";
 
-export function TonightsPick() {
+const CHOICES_KEY = "cinetrekker_tonights_pick_v1";
+
+// Derniers choix mémorisés ; une valeur inconnue retombe sur le défaut plus bas.
+function readChoices(): { vibe?: VibeKey; format?: FormatKey; era?: EraKey } {
+  try {
+    return JSON.parse(window.localStorage.getItem(CHOICES_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export function TonightsPick({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language || "en";
   const { strictFiltering, moderateFiltering } = useContentPolicy();
@@ -201,9 +205,20 @@ export function TonightsPick() {
 
   // Mode and form selections
   const [useWatchlistMode, setUseWatchlistMode] = useState(false);
-  const [selectedVibe, setSelectedVibe] = useState<VibeKey>("action");
-  const [selectedFormat, setSelectedFormat] = useState<FormatKey>("standard");
-  const [selectedEra, setSelectedEra] = useState<EraKey>("any");
+  const [selectedVibe, setSelectedVibe] = useState<VibeKey>(() => readChoices().vibe ?? "action");
+  const [selectedFormat, setSelectedFormat] = useState<FormatKey>(() => readChoices().format ?? "standard");
+  const [selectedEra, setSelectedEra] = useState<EraKey>(() => readChoices().era ?? "any");
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CHOICES_KEY,
+        JSON.stringify({ vibe: selectedVibe, format: selectedFormat, era: selectedEra }),
+      );
+    } catch {
+      // Stockage indisponible : les choix ne sont simplement pas mémorisés.
+    }
+  }, [selectedVibe, selectedFormat, selectedEra]);
 
   // Modal dialog and step states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -233,7 +248,6 @@ export function TonightsPick() {
   // Discover query for "Tonight's Pick"
   const {
     data: discoverData,
-    isLoading: isDiscoverLoading,
     isFetching: isDiscoverFetching,
     refetch,
   } = useQuery({
@@ -277,9 +291,44 @@ export function TonightsPick() {
     staleTime: 1000 * 60 * 15,
   });
 
+  // Mode « Ma liste » : on part de la liste réelle, pas des titres populaires.
+  const watchlistQuery = useQuery({
+    queryKey: ["tonights-pick-watchlist", language, watchlist.map((w) => `${w.mediaType}-${w.mediaId}`).join(",")],
+    enabled: useWatchlistMode && isModalOpen,
+    staleTime: 1000 * 60 * 15,
+    queryFn: async () => {
+      const results = await Promise.allSettled(
+        watchlist.slice(0, 40).map(async (w) => ({
+          ...(w.mediaType === "tv"
+            ? await getTVDetails(w.mediaId, language)
+            : await getMovieDetails(w.mediaId, language)),
+          media_type: w.mediaType,
+        })),
+      );
+      return results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    },
+  });
+
+  const watchlistMatches = useMemo(() => {
+    const genres = (activeFormat.isTv ? activeVibe.tvGenre : activeVibe.movieGenre).split(",").map(Number);
+    return (watchlistQuery.data ?? []).filter((item) => {
+      if ((item.media_type === "tv") !== activeFormat.isTv) return false;
+      if (!item.genres?.some((genre) => genres.includes(genre.id))) return false;
+      const date = item.release_date || item.first_air_date || "";
+      if (activeEra.dateGte && date < activeEra.dateGte) return false;
+      if (activeEra.dateLte && date > activeEra.dateLte) return false;
+      if (activeFormat.isTv) return true;
+      const runtime = item.runtime ?? 0;
+      return runtime >= Number(activeFormat.runtimeGte ?? 0) && runtime <= Number(activeFormat.runtimeLte ?? 9999);
+    });
+  }, [watchlistQuery.data, activeVibe, activeFormat, activeEra]);
+
+  const isPicking = useWatchlistMode ? watchlistQuery.isFetching : isDiscoverFetching;
+  const vibeLabel = t(`home.tonightMoods.${activeVibe.key}`, activeVibe.label);
+
   // Filter pool by removing already watched titles and honoring watchlist mode when chosen
   const candidates: Media[] = useMemo(() => {
-    const rawList = discoverData || [];
+    const rawList: Media[] = useWatchlistMode ? watchlistMatches : discoverData || [];
     const pool = rawList.filter(
       (item) => {
         const type = item.media_type === "tv" ? "tv" : "movie";
@@ -288,16 +337,8 @@ export function TonightsPick() {
       },
     );
 
-    if (useWatchlistMode && watchlist.length > 0) {
-      const watchlistIds = new Set(watchlist.map((w) => `${w.mediaType}-${w.mediaId}`));
-      const watchlistFiltered = pool.filter((item) => watchlistIds.has(`${item.media_type === "tv" ? "tv" : "movie"}-${item.id}`));
-      if (watchlistFiltered.length > 0) {
-        return watchlistFiltered;
-      }
-    }
-
     return pool;
-  }, [discoverData, watchedIds, useWatchlistMode, watchlist, isHiddenFromRecommendations]);
+  }, [discoverData, watchlistMatches, watchedIds, useWatchlistMode, isHiddenFromRecommendations]);
 
   // Active Pick item
   const currentPick = candidates[activeCandidateIndex % Math.max(candidates.length, 1)];
@@ -354,7 +395,8 @@ export function TonightsPick() {
       className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6"
       aria-labelledby="tonights-pick-title"
     >
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      {/* En mode compact (barre latérale), les boutons restent sous le texte. */}
+      <div className={cn("flex flex-col gap-4", !compact && "md:flex-row md:items-center md:justify-between")}>
         <div className="min-w-0">
           <h2
             id="tonights-pick-title"
@@ -362,12 +404,14 @@ export function TonightsPick() {
           >
             {t("home.tonightsPickTitle", "Tonight's Pick")}
           </h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-            {t(
-              "home.tonightsPickDescription",
-              "Stop endless scrolling. Pick a vibe and your available time tonight to get one confident title recommendation.",
-            )}
-          </p>
+          {!compact && (
+            <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+              {t(
+                "home.tonightsPickDescription",
+                "Get one recommendation based on your mood and available time.",
+              )}
+            </p>
+          )}
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-3">
@@ -409,7 +453,6 @@ export function TonightsPick() {
             onClick={handleOpenModal}
             className="min-h-10 gap-2 rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("home.decideWhatToWatch", "Decide What to Watch")}</span>
           </Button>
 
@@ -429,16 +472,13 @@ export function TonightsPick() {
           {/* Modal Header & Minimalist Stepper */}
           <DialogHeader className="border-b border-border/50 bg-card/40 px-5 py-4 sm:px-6">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-border/60 bg-secondary/50 text-foreground">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              </div>
               <div className="text-left">
                 <DialogTitle className="text-base font-bold text-foreground">
                   {t("home.tonightsPickTitle", "Tonight's Pick")}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
                   {modalStep === "result"
-                    ? t("home.yourTailoredPick", "Your tailored recommendation for tonight")
+                    ? t("home.yourTailoredPick", "Your recommendation")
                     : t("home.modalStepCounter", "Step {{current}} of 3", {
                         current: modalStep,
                       })}
@@ -446,29 +486,6 @@ export function TonightsPick() {
               </div>
             </div>
 
-            {/* Clean 3-step progress bar */}
-            {modalStep !== "result" && (
-              <div className="mt-3 flex items-center gap-1.5" aria-hidden="true">
-                <div
-                  className={cn(
-                    "h-1 flex-1 rounded-full transition-colors duration-200",
-                    modalStep >= 1 ? "bg-primary" : "bg-muted/60",
-                  )}
-                />
-                <div
-                  className={cn(
-                    "h-1 flex-1 rounded-full transition-colors duration-200",
-                    modalStep >= 2 ? "bg-primary" : "bg-muted/60",
-                  )}
-                />
-                <div
-                  className={cn(
-                    "h-1 flex-1 rounded-full transition-colors duration-200",
-                    modalStep >= 3 ? "bg-primary" : "bg-muted/60",
-                  )}
-                />
-              </div>
-            )}
           </DialogHeader>
 
           {/* Modal Body: One Step at a Time */}
@@ -476,14 +493,9 @@ export function TonightsPick() {
             {/* ── STEP 1: VIBE ── */}
             {modalStep === 1 && (
               <div className="space-y-4 animate-in fade-in-50 duration-150">
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t("home.pickVibeLabel", "Pick Your Vibe")}
-                  </h3>
-                  <p className="mt-0.5 text-sm font-medium text-foreground">
-                    {t("home.vibePrompt", "What kind of energy or mood are you craving tonight?")}
-                  </p>
-                </div>
+                <h3 className="text-sm font-semibold text-foreground">
+                  {t("home.tonightQuestion", "What are you in the mood for?")}
+                </h3>
 
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {VIBE_OPTIONS.map((vibe) => {
@@ -492,36 +504,19 @@ export function TonightsPick() {
                       <button
                         key={vibe.key}
                         type="button"
-                        onClick={() => setSelectedVibe(vibe.key)}
+                        onClick={() => {
+                          setSelectedVibe(vibe.key);
+                          handleNextStep();
+                        }}
                         aria-pressed={isSelected}
                         className={cn(
-                          "group relative flex flex-col items-start rounded-xl border p-3 text-start transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "min-h-14 rounded-xl border p-3 text-start text-sm font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                           isSelected
-                            ? "border-primary/80 bg-primary/[0.04] text-foreground ring-1 ring-primary/20"
-                            : "border-border/60 bg-secondary/20 text-muted-foreground hover:border-border hover:bg-secondary/40 hover:text-foreground",
+                            ? "border-primary bg-primary/10"
+                            : "border-border/60 bg-secondary/20 hover:border-border hover:bg-secondary/40",
                         )}
                       >
-                        <div className="flex w-full items-center justify-between gap-1">
-                          <span
-                            className={cn(
-                              "text-xs font-semibold leading-tight",
-                              isSelected
-                                ? "text-foreground"
-                                : "text-foreground/90 group-hover:text-foreground",
-                            )}
-                          >
-                            {t(`home.vibes.${vibe.key}.label`, vibe.label)}
-                          </span>
-                          {isSelected && (
-                            <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-                        <span className="mt-1 line-clamp-2 text-[11px] leading-4 text-muted-foreground">
-                          {t(`home.vibes.${vibe.key}.description`, vibe.description)}
-                        </span>
+                        {t(`home.tonightMoods.${vibe.key}`, vibe.label)}
                       </button>
                     );
                   })}
@@ -532,17 +527,12 @@ export function TonightsPick() {
             {/* ── STEP 2: TIME & FORMAT ── */}
             {modalStep === 2 && (
               <div className="space-y-4 animate-in fade-in-50 duration-150">
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t("home.availableTimeLabel", "Available Time & Format")}
-                  </h3>
-                  <p className="mt-0.5 text-sm font-medium text-foreground">
-                    {t(
-                      "home.timePrompt",
-                      "How much time do you want to invest in tonight's watch?",
-                    )}
-                  </p>
-                </div>
+                <h3 className="text-sm font-semibold text-foreground">
+                  {t(
+                    "home.timePrompt",
+                    "How much time do you have?",
+                  )}
+                </h3>
 
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   {FORMAT_OPTIONS.map((format) => {
@@ -551,45 +541,19 @@ export function TonightsPick() {
                       <button
                         key={format.key}
                         type="button"
-                        onClick={() => setSelectedFormat(format.key)}
+                        onClick={() => {
+                          setSelectedFormat(format.key);
+                          handleNextStep();
+                        }}
                         aria-pressed={isSelected}
                         className={cn(
-                          "group relative flex flex-col items-start gap-2 rounded-xl border p-3 text-start transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "min-h-14 rounded-xl border p-3 text-start text-sm font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                           isSelected
-                            ? "border-primary/80 bg-primary/[0.04] text-foreground ring-1 ring-primary/20"
-                            : "border-border/60 bg-secondary/20 text-muted-foreground hover:border-border hover:bg-secondary/40 hover:text-foreground",
+                            ? "border-primary bg-primary/10"
+                            : "border-border/60 bg-secondary/20 hover:border-border hover:bg-secondary/40",
                         )}
                       >
-                        <div className="flex w-full items-center justify-between">
-                          <div
-                            className={cn(
-                              "flex h-7 w-7 items-center justify-center rounded-lg border transition-colors",
-                              isSelected
-                                ? "border-primary/30 bg-primary/10 text-primary"
-                                : "border-border/50 bg-background/50 text-muted-foreground group-hover:text-foreground",
-                            )}
-                          >
-                            {format.isTv ? (
-                              <Tv className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
-                              <Film className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                          </div>
-                          {isSelected && (
-                            <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-                        <div>
-                          <p className="text-xs font-semibold leading-tight text-foreground">
-                            {t(`home.formats.${format.key}.label`, format.label)}
-                          </p>
-                          <p className="mt-0.5 text-[11px] leading-3 text-muted-foreground">
-                            {t(`home.formats.${format.key}.hint`, format.hint)}
-                          </p>
-                        </div>
+                        {t(`home.formats.${format.key}.label`, format.label)}
                       </button>
                     );
                   })}
@@ -600,17 +564,12 @@ export function TonightsPick() {
             {/* ── STEP 3: ERA & FOCUS ── */}
             {modalStep === 3 && (
               <div className="space-y-4 animate-in fade-in-50 duration-150">
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t("home.eraFilterLabel", "Era & Focus")}
-                  </h3>
-                  <p className="mt-0.5 text-sm font-medium text-foreground">
-                    {t(
-                      "home.eraPrompt",
-                      "Filter by release period or open it up to all-time top-rated classics.",
-                    )}
-                  </p>
-                </div>
+                <h3 className="text-sm font-semibold text-foreground">
+                  {t(
+                    "home.eraPrompt",
+                    "When was it released?",
+                  )}
+                </h3>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {ERA_OPTIONS.map((era) => {
@@ -619,29 +578,19 @@ export function TonightsPick() {
                       <button
                         key={era.key}
                         type="button"
-                        onClick={() => setSelectedEra(era.key)}
+                        onClick={() => {
+                          setSelectedEra(era.key);
+                          handleDecide();
+                        }}
                         aria-pressed={isSelected}
                         className={cn(
-                          "group flex items-center justify-between rounded-xl border p-3 text-start transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "min-h-14 rounded-xl border p-3 text-start text-sm font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                           isSelected
-                            ? "border-primary/80 bg-primary/[0.04] text-foreground ring-1 ring-primary/20"
-                            : "border-border/60 bg-secondary/20 text-muted-foreground hover:border-border hover:bg-secondary/40 hover:text-foreground",
+                            ? "border-primary bg-primary/10"
+                            : "border-border/60 bg-secondary/20 hover:border-border hover:bg-secondary/40",
                         )}
                       >
-                        <div className="flex items-center gap-2">
-                          {isSelected && (
-                            <span
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="text-xs font-semibold text-foreground">
-                            {t(`home.eras.${era.key}.label`, era.label)}
-                          </span>
-                        </div>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          ★ {era.minRating}+
-                        </span>
+                        {t(`home.eras.${era.key}.label`, era.label)}
                       </button>
                     );
                   })}
@@ -652,16 +601,11 @@ export function TonightsPick() {
             {/* ── STEP "RESULT": DECISIVE PICK CARD ── */}
             {modalStep === "result" && (
               <div className="space-y-4 animate-in fade-in-50 duration-150">
-                {isDiscoverFetching && !currentPick ? (
+                {isPicking && !currentPick ? (
                   <div className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-xl border border-border/60 bg-card/40 p-6 text-center">
-                    <Sparkles className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
                     <p className="text-sm font-semibold text-foreground">
-                      {t("home.findingBestPick", "Finding your decisive pick tonight...")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("home.filteringByVibe", "Matching {{vibe}} with top community ratings", {
-                        vibe: activeVibe.label,
-                      })}
+                      {t("home.findingBestPick", "Finding a title...")}
                     </p>
                   </div>
                 ) : currentPick ? (
@@ -692,15 +636,9 @@ export function TonightsPick() {
                         <div className="flex items-center gap-1.5">
                           <Badge
                             variant="outline"
-                            className="border-primary/40 bg-background/80 text-xs font-semibold text-primary"
-                          >
-                            {activeVibe.label}
-                          </Badge>
-                          <Badge
-                            variant="outline"
                             className="border-border/60 bg-background/80 text-xs text-muted-foreground"
                           >
-                            {currentMediaType === "tv" ? "TV Series" : "Movie"}
+                            {currentMediaType === "tv" ? t("common.tvShow", "TV Show") : t("common.movie", "Movie")}
                           </Badge>
                           {currentYear && (
                             <span className="text-xs font-medium text-white/80">{currentYear}</span>
@@ -736,7 +674,7 @@ export function TonightsPick() {
                     </div>
 
                     <p className="px-4 pt-3 text-sm text-muted-foreground">
-                      {t("auditRemediation.pickReason", "Selected for your {{vibe}} mood and chosen viewing time.", { vibe: activeVibe.label })}
+                      {t("auditRemediation.pickReason", "Selected for your {{vibe}} mood and chosen viewing time.", { vibe: vibeLabel })}
                     </p>
                     {/* Primary Decision Action Bar */}
                     <div className="border-t border-border/50 bg-card/40 p-3.5 sm:p-4">
@@ -802,7 +740,7 @@ export function TonightsPick() {
                             }}
                             className={cn(
                               "h-9 rounded-lg border-border/60 bg-background/50 gap-1.5 text-xs font-medium",
-                              inWatched && "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+                              inWatched && "border-primary/40 bg-primary/10 text-primary",
                             )}
                           >
                             <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -843,18 +781,7 @@ export function TonightsPick() {
                             className="h-9 rounded-lg border-border/60 bg-background/50 gap-1.5 text-xs font-medium text-foreground hover:bg-secondary/60"
                           >
                             <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{t("home.rollAnotherPick", "Roll Another")}</span>
-                          </Button>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => setModalStep(1)}
-                            className="h-9 rounded-lg gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-                          >
-                            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{t("home.changeVibe", "Change Vibe")}</span>
+                            <span>{t("home.rollAnotherPick", "Show another")}</span>
                           </Button>
                         </div>
                       </div>
@@ -866,13 +793,13 @@ export function TonightsPick() {
                     <p className="text-sm font-semibold text-foreground">
                       {t(
                         "home.noTonightsPickFound",
-                        "No exact match found for this specific combination.",
+                        "No titles match these choices.",
                       )}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {t(
                         "home.tryBroadeningFilters",
-                        "Try broadening your era or switching to 'Any Era' to find top-rated titles.",
+                        "Choose “Any Era” or change your other choices.",
                       )}
                     </p>
                     <Button
@@ -892,80 +819,24 @@ export function TonightsPick() {
           </div>
 
           {/* Modal Footer Controls */}
-          <div className="flex items-center justify-between border-t border-border/50 bg-card/40 px-5 py-3 sm:px-6">
-            {modalStep === "result" ? (
-              <div className="flex w-full items-center justify-between">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={handlePrevStep}
-                  className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
-                  <span>{t("home.adjustCriteria", "Adjust Criteria")}</span>
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsModalOpen(false)}
-                  className="h-8 rounded-lg border-border/60 text-xs font-medium"
-                >
-                  <span>{t("common.done", "Done")}</span>
-                </Button>
-              </div>
-            ) : (
-              <div className="flex w-full items-center justify-between">
-                {modalStep > 1 ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handlePrevStep}
-                    className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
-                    <span>{t("common.back", "Back")}</span>
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsModalOpen(false)}
-                    className="h-8 text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    <span>{t("common.cancel", "Cancel")}</span>
-                  </Button>
-                )}
-
-                {modalStep < 3 ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleNextStep}
-                    className="h-8 gap-1 rounded-lg bg-secondary text-foreground hover:bg-secondary/80 text-xs font-medium shadow-xs"
-                  >
-                    <span>{t("common.next", "Next")}</span>
-                    <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleDecide}
-                    disabled={isDiscoverLoading && !candidates.length}
-                    className="h-8 gap-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground px-4 text-xs font-semibold shadow-xs"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t("home.decideWhatToWatch", "Decide What to Watch")}</span>
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
+          {modalStep !== 1 && (
+            <div className="border-t border-border/50 bg-card/40 px-5 py-3 sm:px-6">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handlePrevStep}
+                className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+                <span>
+                  {modalStep === "result"
+                    ? t("home.adjustCriteria", "Adjust Criteria")
+                    : t("common.back", "Back")}
+                </span>
+              </Button>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 

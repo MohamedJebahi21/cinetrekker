@@ -16,8 +16,8 @@ test("DEF-01: Footer uses local TMDB attribution asset instead of external hotli
   assert.match(svgContent, /<svg[\s>]/i);
 });
 
-test("DEF-02: OnboardingQuickStart uses valid TMDB poster paths and onError fallback", () => {
-  const src = fs.readFileSync(path.join(ROOT, "src/components/OnboardingQuickStart.tsx"), "utf8");
+test("DEF-02: SeenAnyRow uses TMDB poster paths and onError fallback", () => {
+  const src = fs.readFileSync(path.join(ROOT, "src/components/SeenAnyRow.tsx"), "utf8");
   assert.doesNotMatch(src, /uKvVjK1q1NVx4G2Z378L1Rkm164\.jpg/);
   assert.doesNotMatch(src, /39wmItIWsg5sZMyRUHLkWBcuVqa\.jpg/);
   assert.doesNotMatch(src, /cuV2O52338nmyi2UQ5nYuP5oW5x\.jpg/);
@@ -26,18 +26,17 @@ test("DEF-02: OnboardingQuickStart uses valid TMDB poster paths and onError fall
   assert.match(src, /failedPosters/);
 });
 
-test("DEF-03: QuickStart and TonightsPick keys exist in en and ar locales with RTL support", () => {
+test("DEF-03: SeenAnyRow and TonightsPick keys exist in en and ar locales with RTL support", () => {
   const en = JSON.parse(fs.readFileSync(path.join(ROOT, "src/locales/en.json"), "utf8"));
   const ar = JSON.parse(fs.readFileSync(path.join(ROOT, "src/locales/ar.json"), "utf8"));
 
   const requiredKeys = [
-    "common.skip",
-    "common.done",
-    "onboarding.quickstartEyebrow",
-    "onboarding.quickstartTitle",
-    "onboarding.quickstartDesc",
-    "onboarding.pickFavorites",
-    "onboarding.selectedCount",
+    "common.error",
+    "onboarding.seenTitle",
+    "onboarding.seenDesc",
+    "onboarding.seenSave",
+    "onboarding.seenDismiss",
+    "onboarding.seenSaved",
     "home.tonightsPickKicker",
     "home.tonightsPickTitle",
     "home.decideWhatToWatch",

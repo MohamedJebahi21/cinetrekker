@@ -1,5 +1,5 @@
 import type { ContinueWatchingVM, EpisodeKey } from "@/types/continueWatching";
-import { getNextEpisode } from "./nextEpisode";
+import { findGapSeason, getNextEpisode } from "./nextEpisode";
 import { batchResolveSeasons, batchResolveTVDetails } from "./tmdbResolver";
 
 function baseHrefFromItem(item: ContinueWatchingVM): string {
@@ -23,6 +23,8 @@ export async function enrichContinueWatchingCard(
 
   const maxSeason = details.number_of_seasons ?? startSeason + 1;
   const seasonRequests = [{ showId: item.showId, seasonNumber: startSeason }];
+  const gapSeason = findGapSeason(watchedEpisodeKeys, details.seasons ?? [], startSeason);
+  if (gapSeason != null) seasonRequests.push({ showId: item.showId, seasonNumber: gapSeason });
   const nextSeason = startSeason + 1;
   if (nextSeason > 0 && nextSeason <= maxSeason) {
     seasonRequests.push({ showId: item.showId, seasonNumber: nextSeason });

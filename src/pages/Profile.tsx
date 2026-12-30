@@ -57,6 +57,7 @@ import type {
   ProfileMediaPreview,
 } from "@/components/profile/profileTypes";
 import { useCountUp } from "@/hooks/useCountUp";
+import { useWatchTime } from "@/hooks/useWatchTime";
 import { humanizeUiText } from "@/lib/humanize-ui-text";
 import { useTheme } from "@/contexts/ThemeContext";
 import { usePinnedFavorites } from "@/hooks/usePinnedFavorites";
@@ -1118,17 +1119,16 @@ export default function Profile() {
     (milestone) => moviesWatched < milestone.target,
   );
 
-  const totalWatchHours = useMemo(() => {
-    const runtimeMinutes = watchedInsights.reduce(
-      (total, item) => total + item.runtimeMinutes,
-      0,
-    );
+  const { entries: watchTimeEntries } = useWatchTime();
+  const watchMinutes = useMemo(
+    () => watchTimeEntries.reduce((total, entry) => total + entry.minutes, 0),
+    [watchTimeEntries],
+  );
+  const totalWatchHours = Math.round(watchMinutes / 60);
 
-    return Math.round(runtimeMinutes / 60);
-  }, [watchedInsights]);
-
-  const averageMovieHours = moviesWatched
-    ? (totalWatchHours / moviesWatched).toFixed(1)
+  const movieEntries = watchTimeEntries.filter((entry) => entry.mediaType === "movie");
+  const averageMovieHours = movieEntries.length
+    ? (movieEntries.reduce((total, entry) => total + entry.minutes, 0) / movieEntries.length / 60).toFixed(1)
     : "0.0";
 
   const genreWatchCounts = useMemo(() => {
@@ -1195,14 +1195,9 @@ export default function Profile() {
   }, [moviesWatched, text]);
 
   const totalWatchDaysHoursMinutes = useMemo(() => {
-    const runtimeMinutes = watchedInsights.reduce(
-      (total, item) => total + item.runtimeMinutes,
-      0,
-    );
-
-    const days = Math.floor(runtimeMinutes / (24 * 60));
-    const hours = Math.floor((runtimeMinutes % (24 * 60)) / 60);
-    const minutes = runtimeMinutes % 60;
+    const days = Math.floor(watchMinutes / (24 * 60));
+    const hours = Math.floor((watchMinutes % (24 * 60)) / 60);
+    const minutes = watchMinutes % 60;
 
     const parts = [];
     if (days > 0) parts.push(`${days}d`);
@@ -1210,7 +1205,7 @@ export default function Profile() {
     parts.push(`${minutes}m`);
 
     return parts.length > 0 ? parts.join(" ") : "0m";
-  }, [watchedInsights]);
+  }, [watchMinutes]);
 
   const cinephilePersona = useMemo(() => {
     if (watchedInsights.length === 0) {
@@ -1545,11 +1540,7 @@ export default function Profile() {
 
   const recentViewingSummary = useMemo(() => {
     const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const insightByKey = new Map(
-      watchedInsights.map((item) => [item.key, item]),
-    );
     const activeDays = new Set<string>();
-    let runtimeMinutes = 0;
     let titlesLogged = 0;
 
     uniqueWatchedEntries.forEach((item) => {
@@ -1558,15 +1549,18 @@ export default function Profile() {
 
       titlesLogged += 1;
       activeDays.add(watchedAt.toISOString().slice(0, 10));
-      runtimeMinutes += insightByKey.get(`${item.mediaType}-${item.mediaId}`)?.runtimeMinutes || 0;
     });
+
+    const runtimeMinutes = watchTimeEntries
+      .filter((entry) => entry.date && new Date(entry.date).getTime() >= sevenDaysAgo)
+      .reduce((total, entry) => total + entry.minutes, 0);
 
     return {
       titlesLogged,
       activeDays: activeDays.size,
       hours: Math.round(runtimeMinutes / 60),
     };
-  }, [uniqueWatchedEntries, watchedInsights]);
+  }, [uniqueWatchedEntries, watchTimeEntries]);
 
   const latestRatedDateLabel = useMemo(() => {
     const rated = watched

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Compass, MessageSquare, User, UserCheck, UserPlus, Users } from "lucide-react";
+import { MessageSquare, User, UserCheck, UserPlus, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { socialService, type DirectoryProfile } from "@/services/social";
@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 
 function SuggestedAvatar({ profile }: { profile: DirectoryProfile }) {
   return (
-    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-primary/30 to-primary/10 ring-2 ring-background">
+    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-muted">
       {profile.avatar_url ? (
         <Image
           src={profile.avatar_url}
@@ -67,7 +67,7 @@ function SuggestedPersonCard({ profile }: { profile: DirectoryProfile }) {
   });
 
   return (
-    <article className="group flex min-w-[min(82vw,300px)] snap-start flex-col rounded-2xl border border-border/60 bg-background/35 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-background/55 sm:min-w-[300px]">
+    <article className="group flex min-w-[min(82vw,300px)] snap-start flex-col rounded-2xl border border-border/60 bg-background/35 p-4 transition-colors hover:border-primary/30 sm:min-w-[300px]">
       <div className="flex items-start gap-3">
         <Link
           to={`/user/${profile.user_id}`}
@@ -86,7 +86,7 @@ function SuggestedPersonCard({ profile }: { profile: DirectoryProfile }) {
             {profile.display_name ?? t("social.cineTrekkerUser", "CineTrekker User")}
           </Link>
           <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-muted-foreground">
-            {profile.bio || t("home.suggestedPersonBio", "Sharing a watchlist worth exploring.")}
+            {profile.bio}
           </p>
         </div>
       </div>
@@ -168,11 +168,7 @@ export function SuggestedPeopleRail() {
     <section className="ct-panel overflow-hidden p-5 md:p-6" aria-labelledby="suggested-people-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary/80">
-            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("home.communityLabel", "Cinephile community")}
-          </div>
-          <h2 id="suggested-people-title" className="section-title mb-1">
+          <h2 id="suggested-people-title" className="heading-cinematic mb-1 text-xl font-semibold text-foreground md:text-2xl">
             {t("home.suggestedPeopleTitle", "Suggested for You")}
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -182,7 +178,6 @@ export function SuggestedPeopleRail() {
         <Button asChild variant="ghost" size="sm" className="w-fit rounded-xl">
           <Link to="/people">
             {t("home.seeAllPeople", "See all people")}
-            <Users className="ml-2 h-4 w-4" aria-hidden="true" />
           </Link>
         </Button>
       </div>

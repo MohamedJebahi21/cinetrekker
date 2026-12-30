@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { getBackdropUrl, getImageUrl, getMediaTitle, getTrending } from "@/services/tmdb";
 import { useContentPolicy } from "@/contexts/content-policy-context";
 import { useUserLists } from "@/contexts/UserListsContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { trackProductEvent } from "@/lib/analytics";
 import { buildMediaPath } from "@/lib/seo";
 
 const SWIPE_THRESHOLD = 42;
@@ -61,6 +63,26 @@ function HeroSectionSkeleton({ isMobileViewport }: { isMobileViewport: boolean }
         </div>
       </div>
     </section>
+  );
+}
+
+function HeroPitch() {
+  const { t } = useTranslation();
+  const { user, loading } = useAuth();
+
+  return (
+    <div className="page-container flex min-h-[68px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+      <p className="max-w-xl text-sm leading-6 text-muted-foreground">
+        {t("home.heroValueProp", "Track what you watch, save what is next, and discover your next favorite in one place.")}
+      </p>
+      {!loading && !user ? (
+        <Button asChild size="sm" className="min-h-11 rounded-lg">
+          <Link to="/signup" onClick={() => trackProductEvent("signup_intent", { entry_surface: "home" })}>
+            {t("home.createFreeAccount", "Create Free Account")}
+          </Link>
+        </Button>
+      ) : null}
+    </div>
   );
 }
 
@@ -149,7 +171,7 @@ export function HeroSection() {
   }, [activeIndex, topWeekly.length, goToSlide]);
 
   if (topWeekly.length === 0) {
-    if (isLoading) return <HeroSectionSkeleton isMobileViewport={isMobileViewport} />;
+    if (isLoading) return <><HeroPitch /><HeroSectionSkeleton isMobileViewport={isMobileViewport} /></>;
     return (
       <section className="page-container border-b border-border/60 py-8" aria-label={t("home.spotlight", "Weekly spotlight")}>
         <h2 className="section-title">{t("home.spotlight", "Weekly spotlight")}</h2>
@@ -200,6 +222,7 @@ export function HeroSection() {
       onTouchEnd={handleTouchEnd}
       onTouchCancel={() => setTouchStart(null)}
     >
+      <HeroPitch />
       {/* ── Desktop layout: full-width backdrop with floating elements ── */}
       {!isMobileViewport && (
       <div className="relative min-h-[440px] lg:min-h-[520px] w-full overflow-hidden">
@@ -235,7 +258,7 @@ export function HeroSection() {
             </p>
 
             {/* Title */}
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-white drop-shadow-md lg:text-4xl xl:text-5xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white lg:text-4xl xl:text-5xl">
               {activeTitle}
             </h1>
 
@@ -276,7 +299,7 @@ export function HeroSection() {
                 variant="outline"
                 className={cn(
                   "h-11 rounded-lg border-white/15 bg-transparent px-3 font-medium text-white/75 hover:bg-white/10 hover:text-white",
-                  inWatched && "border-green-400/40 bg-green-900/20 text-green-300"
+                  inWatched && "border-primary/60 bg-primary/20 text-white"
                 )}
                 onClick={() => { void (inWatched ? removeFromWatched(activeItem.id, activeMediaType) : addToWatched(activeItem.id, activeMediaType, undefined, undefined, "completed")); }}
               >
@@ -305,7 +328,7 @@ export function HeroSection() {
                 aria-pressed={isActive}
                 title={getMediaTitle(item)}
                 className={cn(
-                  "relative h-16 w-12 lg:h-20 lg:w-14 flex-shrink-0 overflow-hidden rounded-md border transition-[border-color,opacity,transform] duration-150 hover:-translate-y-0.5",
+                  "relative h-16 w-12 lg:h-20 lg:w-14 flex-shrink-0 overflow-hidden rounded-md border transition-[border-color,opacity] duration-150",
                   isActive
                     ? "border-primary opacity-100 z-10"
                     : "border-white/15 opacity-55 hover:opacity-90"
@@ -348,7 +371,7 @@ export function HeroSection() {
                 !prefersReducedMotion && "animate-fade-in",
               )}
             />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(214,39,52,0.14),transparent_36%),linear-gradient(180deg,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.4)_45%,rgba(8,8,10,0.94)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.4)_45%,rgba(8,8,10,0.94)_100%)]" />
 
             <div className="absolute inset-x-4 top-4 flex items-center justify-between">
               <span className="text-xs font-semibold text-white/75">
@@ -395,7 +418,7 @@ export function HeroSection() {
                   )}
                   {activeItem.vote_average > 0 && (
                     <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-muted-foreground">
-                      <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                      <Star className="h-3 w-3 fill-primary text-primary" aria-hidden="true" />
                       {activeItem.vote_average.toFixed(1)}
                     </span>
                   )}
@@ -433,7 +456,7 @@ export function HeroSection() {
                 </Button>
                 <Button
                   variant="outline"
-                  className={cn("h-11 gap-1.5 rounded-lg border-border/50 bg-foreground/5 text-foreground hover:bg-foreground/10", inWatched && "border-green-500/40 bg-green-500/10 text-green-700 dark:text-green-300")}
+                  className={cn("h-11 gap-1.5 rounded-lg border-border/50 bg-foreground/5 text-foreground hover:bg-foreground/10", inWatched && "border-primary/40 bg-primary/10 text-primary")}
                   onClick={() => { void (inWatched ? removeFromWatched(activeItem.id, activeMediaType) : addToWatched(activeItem.id, activeMediaType, undefined, undefined, "completed")); }}
                   aria-label={
                     inWatched

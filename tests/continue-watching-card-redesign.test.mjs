@@ -7,20 +7,17 @@ const source = await readFile(
   "utf8",
 );
 
-const nextEpisodeOccurrences = [...source.matchAll(/t\("home\.nextEpisode"/g)].length;
-
-test("Continue Watching cards present one concise next-episode cue without duplicated status badges", () => {
-  assert.equal(nextEpisodeOccurrences, 1);
+test("Continue Watching cards use a wide image without duplicated status cues", () => {
+  assert.match(source, /aspect-video/);
+  assert.match(source, /display\.backdropPath \?\? display\.posterPath/);
   assert.doesNotMatch(source, /t\("home\.continueWatchingEyebrow", "In progress"\)/);
-  assert.doesNotMatch(source, /bg-gradient-to-br from-background\/85 to-muted\/30/);
-  assert.match(source, /border-l-2 border-primary\/70 pl-3/);
-  assert.match(source, /aspect-\[3\/2\]/);
+  assert.doesNotMatch(source, /\{display\.progressPercent\}%/);
 });
 
-test("Continue Watching cards retain progress and explicitly labelled resume actions", () => {
+test("Continue Watching cards retain progress and one explicitly labelled action", () => {
   assert.match(source, /home\.seriesProgress/);
-  assert.match(source, /h-1\.5 bg-muted\/70/);
-  assert.match(source, /t\("common\.details", "Details"\)/);
-  assert.match(source, /aria-label=\{t\("home\.markNextEpisode", "Mark Next Episode"\)\}/);
+  assert.match(source, /h-1\.5 flex-1 bg-muted\/70/);
+  assert.match(source, /t\("episodes\.markWatched", "Mark Watched"\)/);
+  assert.doesNotMatch(source, /t\("common\.details", "Details"\)/);
   assert.match(source, /onMarkEpisode\(\{/);
 });

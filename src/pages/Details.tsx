@@ -1,13 +1,12 @@
 import { useParams, Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { mapWithConcurrency } from "@/lib/mapWithConcurrency";
 import { LogViewingDialog } from "@/components/LogViewingDialog";
 import {
   Star,
   Clock,
-  Calendar,
   Bookmark,
   Check,
   Plus,
@@ -16,10 +15,7 @@ import {
   PlayCircle,
   Loader2,
   Share2,
-  Globe,
   Film,
-  Tv,
-  TrendingUp,
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
@@ -30,7 +26,6 @@ import {
   getBackdropUrl,
   getTVSeasonDetails,
   getWatchProviders,
-  getSimilar,
 } from "@/services/tmdb";
 import { Media, Provider, MediaVideoResult, Keyword } from "@/types/media";
 import { getProviderUrlFromData } from "@/lib/providerMap";
@@ -94,7 +89,7 @@ import { DetailsEpisodesDialog } from "@/components/details/DetailsEpisodesDialo
 import { DetailsSidebar } from "@/components/details/DetailsSidebar";
 import { VideoCard } from "@/components/details/VideoCard";
 import { DeferredBlock } from "@/components/details/DeferredBlock";
-import { Reveal } from "@/components/details/Reveal";
+import { getViewerRegion } from "@/lib/viewerRegion";
 import {
   getPolicyRatingTag,
   getStatusConfig,
@@ -111,8 +106,7 @@ export default function Details() {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const language = i18n.language;
-  const castScrollRef = useRef<HTMLDivElement>(null);
-  const castPreviewScrollRef = useRef<HTMLDivElement>(null);
+  const castScrollRef = useRef<HTMLDivElement | null>(null);
   const videoScrollRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Record<string, HTMLElement>>({});
@@ -150,6 +144,12 @@ export default function Details() {
   const [showFullOverview, setShowFullOverview] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [trailerVideoKey, setTrailerVideoKey] = useState<string | undefined>(undefined);
+  const [castElement, setCastElement] = useState<HTMLDivElement | null>(null);
+  // Stable callback: the cast row mounts late, and paging needs to know when it does.
+  const attachCastRow = useCallback((el: HTMLDivElement | null) => {
+    castScrollRef.current = el;
+    setCastElement(el);
+  }, []);
   const [activeCastPage, setActiveCastPage] = useState(0);
   const [castPageCount, setCastPageCount] = useState(1);
   const [isStickyNavVisible, setIsStickyNavVisible] = useState(false);
@@ -191,23 +191,6 @@ export default function Details() {
     window.addEventListener("app:escape", fn as EventListener);
     return () => window.removeEventListener("app:escape", fn as EventListener);
   }, [episodesDialogOpen, statusDialogOpen, trailerOpen]);
-
-  // ── Sticky nav ──
-  useEffect(() => {
-    const el = heroRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([e]) => setIsStickyNavVisible(!e.isIntersecting), { threshold: 0 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  // ── Active section ──
-  useEffect(() => {
-    const sections = ["overview", "videos", "cast", "episodes", "similar", "reviews"];
-    const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) setActiveSection(e.target.id.replace("section-", "")); }); }, { threshold: 0.15 });
-    sections.forEach(s => { const el = sectionRefs.current[s]; if (el) obs.observe(el); });
-    return () => obs.disconnect();
-  }, []);
 
   // Scroll to comments section if navigated with #comments hash
   useEffect(() => {
@@ -267,14 +250,6 @@ export default function Details() {
     retry: 3,
   });
 
-  const { data: similarTitles } = useQuery({
-    queryKey: ["similar-titles", mediaType, mediaId, language],
-    queryFn: () => getSimilar(mediaType, mediaId, language),
-    enabled: !!mediaId,
-    staleTime: 1000 * 60 * 60, // 1 hour — similar list is stable
-    retry: 3,
-  });
-
   const currentImdbId = details?.imdb_id ?? details?.external_ids?.imdb_id;
   const { data: enrichedRatings } = useEnrichedRatings(currentImdbId);
   const { data: tvSchedule } = useTVSchedule(currentImdbId, mediaType === "tv");
@@ -307,6 +282,24 @@ export default function Details() {
     }
   }, [details, isBlockedByPolicy, mediaId, mediaType, saveLastViewed]);
 
+  // The hero and sections only exist once the title has loaded, so observe them then.
+  const loadedId = details?.id;
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([e]) => setIsStickyNavVisible(!e.isIntersecting), { threshold: 0 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [loadedId, isBlockedByPolicy]);
+
+  useEffect(() => {
+    const sections = ["overview", "videos", "cast", "episodes", "similar", "reviews"];
+    const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) setActiveSection(e.target.id.replace("section-", "")); }); }, { threshold: 0.15 });
+    sections.forEach(s => { const el = sectionRefs.current[s]; if (el) obs.observe(el); });
+    return () => obs.disconnect();
+  }, [loadedId, isBlockedByPolicy]);
+
   const personalStats = useMemo(() => {
     if (!user || mediaType === "movie" || !details) return null;
     const watchedKeys = new Set(
@@ -321,23 +314,16 @@ export default function Details() {
       publishedEpisodesCount > 0
         ? Math.min(100, Math.round((watchedCount / publishedEpisodesCount) * 100))
         : 0;
-    let totalMinutes = 0;
-    watchedEpisodes.forEach(ep => {
-      const episode = seasonDetails?.episodes?.find(e => e.season_number === ep.season_number && e.episode_number === ep.episode_number);
-      if (episode?.runtime) totalMinutes += episode.runtime;
-    });
     return {
       episodesWatched: watchedCount,
-      totalHours: (totalMinutes / 60).toFixed(1),
       percentageComplete,
-      dateAdded: watchedItem ? new Date(watchedItem.addedAt || Date.now()).toLocaleDateString() : null,
     };
-  }, [user, mediaType, watchedEpisodes, details, seasonDetails?.episodes, watchedItem]);
+  }, [user, mediaType, watchedEpisodes, details]);
 
   // Cast scroll paging
   useEffect(() => {
-    const container = castScrollRef.current;
-    if (!container || !(details?.credits?.cast?.length ?? 0)) return;
+    const container = castElement;
+    if (!container) return;
     const update = () => {
       const hasScroll = container.scrollWidth > container.clientWidth;
       const totalPages = hasScroll ? Math.max(1, Math.ceil(container.scrollWidth / container.clientWidth)) : 1;
@@ -352,7 +338,7 @@ export default function Details() {
     ro.observe(container);
     container.addEventListener("scroll", update, { passive: true });
     return () => { ro.disconnect(); container.removeEventListener("scroll", update); };
-  }, [details?.credits?.cast?.length]);
+  }, [castElement, details?.credits?.cast?.length]);
 
   // SEO title
   const _title = details ? details.title || details.name || "" : "";
@@ -507,7 +493,9 @@ export default function Details() {
   const imdbId = details.imdb_id ?? details.external_ids?.imdb_id;
   const homepage = details.homepage;
 
-  const providerData = watchProviders?.results?.["US"] || null;
+  const viewerRegion = getViewerRegion();
+  const providerData = watchProviders?.results?.[viewerRegion] || null;
+  const regionName = new Intl.DisplayNames([language], { type: "region" }).of(viewerRegion) ?? viewerRegion;
   const dedup = (arr: Provider[] = []) => { const s = new Set<number>(); return arr.filter(p => { if (s.has(p.provider_id)) return false; s.add(p.provider_id); return true; }); };
   const flatrateProviders = dedup(providerData?.flatrate || []);
   const rentProviders = dedup(providerData?.rent || []);
@@ -541,54 +529,9 @@ export default function Details() {
   const seoCanonical = buildCanonicalUrl(detailPath);
   const seoKeywords = [title, ...(details.genres?.map((g: { name: string }) => g.name) || []), mediaType === "movie" ? "movie" : "TV show", year?.toString(), "streaming", "watch online"].filter(Boolean).join(", ");
 
-  const heroFacts = (() => {
-    const facts: Array<{ label: string; value: string; icon: typeof Clock; tone?: string }> = [];
-
-    if (mediaType === "movie") {
-      if (runtime) {
-        facts.push({ label: t("details.runtime", "Runtime"), value: `${runtime} ${t("details.minutes", "min")}`, icon: Clock });
-      }
-      if (releaseDate) {
-        facts.push({
-          label: t("details.releaseDate", "Release"),
-          value: new Date(releaseDate).toLocaleDateString(language, { year: "numeric", month: "short", day: "numeric" }),
-          icon: Calendar,
-        });
-      }
-    } else {
-      if (details.number_of_seasons) {
-        facts.push({
-          label: t("details.seasons", "Seasons"),
-          value: `${details.number_of_seasons}`,
-          icon: Tv,
-        });
-      }
-      if (details.number_of_episodes) {
-        facts.push({
-          label: t("details.episodes", "Episodes"),
-          value: `${details.number_of_episodes}`,
-          icon: Film,
-        });
-      }
-      if (personalStats) {
-        facts.push({
-          label: t("details.progress", "Progress"),
-          value: `${personalStats.percentageComplete}%`,
-          icon: TrendingUp,
-        });
-      }
-    }
-
-    if (details.original_language) {
-      facts.push({
-        label: t("details.language", "Language"),
-        value: details.original_language.toUpperCase(),
-        icon: Globe,
-      });
-    }
-
-    return facts.slice(0, 4);
-  })();
+  const heroFacts = mediaType === "movie" && runtime
+    ? [{ label: t("details.runtime", "Runtime"), value: `${runtime} ${t("details.minutes", "min")}`, icon: Clock }]
+    : [];
 
   // ── Handlers ──
   const handleAddToWatchlist = async () => {
@@ -655,10 +598,10 @@ export default function Details() {
 
   const navItems = [
     { id: "overview", label: t("details.overview", "Overview"), show: true },
-    { id: "videos",   label: "Videos",                           show: orderedVideos.length > 0 },
+    { id: "videos",   label: t("titlePage.videos"),             show: orderedVideos.length > 0 },
     { id: "cast",     label: t("details.cast", "Cast"),          show: (details.credits?.cast?.length ?? 0) > 0 },
     { id: "episodes", label: t("details.episodes", "Episodes"),  show: mediaType === "tv" && seasons.length > 0 },
-    { id: "similar",  label: "More Like This",                   show: (similarTitles?.results?.length ?? 0) > 0 || recItems.length > 0 },
+    { id: "similar",  label: t("titlePage.moreLikeThis"),        show: recItems.length > 0 },
     { id: "reviews",  label: t("details.reviews", "Reviews"),   show: true },
   ].filter(n => n.show);
 
@@ -671,12 +614,12 @@ export default function Details() {
     );
     const inner = (
       <div className="flex flex-col items-center gap-1.5 group/p">
-        <div className="rounded-xl border border-white/10 p-1 group-hover/p:border-primary/50 group-hover/p:shadow-[0_0_12px_rgba(var(--primary)/0.3)] transition-all">{logo}</div>
+        <div className="rounded-xl border border-border p-1 group-hover/p:border-primary transition-colors">{logo}</div>
         <span className="text-[10px] text-muted-foreground group-hover/p:text-foreground transition-colors max-w-[56px] text-center leading-tight">{p.provider_name}</span>
       </div>
     );
     return href ? (
-      <a key={p.provider_id} href={href} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105 active:scale-95" aria-label={`Watch on ${p.provider_name}`}>{inner}</a>
+      <a key={p.provider_id} href={href} target="_blank" rel="noopener noreferrer" aria-label={t("titlePage.watchOn", { name: p.provider_name })}>{inner}</a>
     ) : (
       <div key={p.provider_id} className="opacity-50 cursor-not-allowed">{inner}</div>
     );
@@ -720,8 +663,6 @@ export default function Details() {
         tagline={details.tagline}
         numberOfSeasons={details.number_of_seasons}
         numberOfEpisodes={details.number_of_episodes}
-        directors={directors}
-        creators={creators}
         networks={details.networks}
         genres={details.genres}
         rating={rating}
@@ -745,7 +686,7 @@ export default function Details() {
 
               <Button
                 variant="outline"
-                className={cn("min-h-11 gap-2 rounded-xl border-white/30 bg-black/55 text-white font-semibold hover:bg-black/70", optimisticWatched ? "border-emerald-500/50 bg-emerald-600 text-white hover:bg-emerald-700" : "")}
+                className={cn("min-h-11 gap-2 rounded-xl border-white/30 bg-black/55 text-white font-semibold hover:bg-black/70", optimisticWatched ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "")}
                 onClick={handleMarkAsWatched}
                 disabled={isWatchedPending}
               >
@@ -799,7 +740,7 @@ export default function Details() {
               <FollowUpdatesButton mediaId={mediaId} mediaType={mediaType} title={title} posterPath={details.poster_path} details={details} />
 
               <Button variant={isPinnedFavorite ? "secondary" : "outline"} className="gap-2" onClick={handleTogglePinnedFavorite}>
-                <Pin className="w-4 h-4" />{isPinnedFavorite ? "Pinned" : "Pin"}
+                <Pin className="w-4 h-4" />{isPinnedFavorite ? t("titlePage.pinned") : t("titlePage.pin")}
               </Button>
 
               <Button variant="outline" className="gap-2" onClick={handleShare}>
@@ -842,14 +783,13 @@ export default function Details() {
           className="mt-8 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,1fr)]"
         >
           {/* Overview + Keywords */}
-              <Reveal>
-            <div className="details-panel min-w-0 self-start rounded-2xl border border-white/8 bg-card/40 p-5 backdrop-blur-sm sm:p-6">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground mb-4">{t("details.overview", "Overview")}</p>
+            <div className="details-panel min-w-0 self-start rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <h2 className="mb-4 text-base font-bold text-foreground">{t("details.overview", "Overview")}</h2>
 
               {/* Director/Creator quick line */}
               {(directors.length > 0 || creators.length > 0) && (
                 <div className="flex items-center gap-2 text-sm mb-4">
-                  <span className="text-muted-foreground font-medium">{directors.length > 0 ? "Directed by" : "Created by"}</span>
+                  <span className="text-muted-foreground font-medium">{directors.length > 0 ? t("titlePage.directedBy") : t("titlePage.createdBy")}</span>
                   <div className="flex flex-wrap gap-x-1">
                     {(directors.length > 0 ? directors : creators).slice(0, 3).map((p: { id: number; name: string }, i: number, arr: { id: number; name: string }[]) => (
                       <Link key={p.id} to={buildPersonPath(p.id, p.name)} className="font-semibold text-foreground hover:text-primary transition-colors">
@@ -883,7 +823,7 @@ export default function Details() {
               {keywords.length > 0 && (
                 <div className="mt-4 border-t border-white/6 pt-4">
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Tags</p>
+                    <p className="text-sm font-semibold text-muted-foreground">{t("titlePage.tags")}</p>
                     {keywords.length > 8 ? (
                       <button
                         type="button"
@@ -892,13 +832,13 @@ export default function Details() {
                         aria-controls="details-tags"
                         onClick={() => setShowAllKeywords(s => !s)}
                       >
-                        {showAllKeywords ? "Show less" : `+${keywords.length - 8} more`}
+                        {showAllKeywords ? t("titlePage.fewerTags") : t("titlePage.moreTags", { count: keywords.length - 8 })}
                       </button>
                     ) : null}
                   </div>
                   <div id="details-tags" className="flex max-w-full flex-wrap gap-1.5">
                     {(showAllKeywords ? keywords : keywords.slice(0, 8)).map(kw => (
-                      <span key={kw.id} className="max-w-full break-words rounded-full border border-white/8 bg-white/5 px-2 py-0.5 text-[11px] text-foreground/65 transition-colors hover:border-primary/30 hover:text-foreground">
+                      <span key={kw.id} className="max-w-full break-words rounded-full border border-white/8 bg-white/5 px-2 py-0.5 text-xs text-muted-foreground">
                         {kw.name}
                       </span>
                     ))}
@@ -991,7 +931,7 @@ export default function Details() {
                                       <span className={cn(
                                         "ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums border",
                                         isComplete
-                                          ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                                          ? "bg-primary/15 border-primary/30 text-primary"
                                           : "bg-white/10 border-white/10 text-muted-foreground"
                                       )}>
                                         {prog.watched}/{prog.total}
@@ -1039,14 +979,14 @@ export default function Details() {
                                             <div
                                               className={cn(
                                                 "h-full rounded-full transition-all duration-300",
-                                                isComplete ? "bg-emerald-400" : "bg-primary"
+                                                "bg-primary"
                                               )}
                                               style={{ width: `${Math.round((prog.watched / prog.total) * 100)}%` }}
                                             />
                                           </div>
                                           <span className={cn(
                                             "text-[10px] font-medium tabular-nums shrink-0",
-                                            isComplete ? "text-emerald-400" : "text-muted-foreground"
+                                            isComplete ? "text-primary" : "text-muted-foreground"
                                           )}>
                                             {prog.watched}/{prog.total}
                                           </span>
@@ -1058,8 +998,8 @@ export default function Details() {
                                       ) : null}
                                     </span>
                                     {isComplete && (
-                                      <span className="ml-auto shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/30">
-                                        Done
+                                      <span className="ml-auto shrink-0 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary border border-primary/30">
+                                        {t("titlePage.done")}
                                       </span>
                                     )}
                                   </span>
@@ -1119,7 +1059,7 @@ export default function Details() {
                                 <button
                                   type="button"
                                   onClick={() => handleEpisodeToggle(episode.season_number, episode.episode_number, episode.name, episode.air_date)}
-                                  className={cn("order-last flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background", ew ? "bg-emerald-500 text-white shadow-[0_0_8px_rgba(34,197,94,0.4)]" : "bg-white/8 text-muted-foreground hover:bg-white/15")}
+                                  className={cn("order-last flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background", ew ? "bg-primary text-primary-foreground" : "bg-white/8 text-muted-foreground hover:bg-white/15")}
                                   aria-pressed={ew}
                                   aria-label={ew ? t("details.markEpisodeUnwatched", "Mark {{episode}} as unwatched", { episode: episode.name }) : t("details.markEpisodeWatched", "Mark {{episode}} as watched", { episode: episode.name })}
                                 >
@@ -1129,9 +1069,9 @@ export default function Details() {
                                   <AccordionPrimitive.Trigger className="flex min-w-0 flex-1 items-center justify-between gap-2 py-0 text-left font-normal md:hover:no-underline [&[data-state=open]>svg]:rotate-180">
                                     <div className="min-w-0 flex-1">
                                       <div className="flex flex-wrap items-center gap-2">
-                                        <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">S{episode.season_number}E{episode.episode_number}</span>
+                                        <span className="text-xs text-muted-foreground">S{episode.season_number}E{episode.episode_number}</span>
                                         {isNext && <Badge variant="outline" className="px-1.5 py-0 text-[10px]">{t("home.upNext", "Up next")}</Badge>}
-                                        {episode.vote_average && episode.vote_average > 0 && <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground"><Star className="h-2.5 w-2.5 fill-yellow-400 text-yellow-400" />{episode.vote_average.toFixed(1)}</span>}
+                                        {(episode.vote_average ?? 0) > 0 && <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground"><Star className="h-2.5 w-2.5 fill-primary text-primary" />{episode.vote_average!.toFixed(1)}</span>}
                                       </div>
                                       <p className="mt-0.5 text-sm font-semibold text-foreground">{episode.name}</p>
                                       <p className="mt-0.5 text-xs text-muted-foreground">{episode.air_date ? `${new Date(episode.air_date).toLocaleDateString(language)}${airTime ? ` · ${airTime}` : ""}` : t("details.toBeAnnounced", "To be announced")}{effectiveRuntime ? ` · ${effectiveRuntime} ${t("details.minutes")}` : ""}</p>
@@ -1154,17 +1094,14 @@ export default function Details() {
                 </section>
               )}
             </div>
-          </Reveal>
 
           {/* Sidebar */}
           <DetailsSidebar
-            cast={details.credits?.cast}
-            castPreviewScrollRef={castPreviewScrollRef}
-            onScrollToCast={() => scrollTo("cast")}
             flatrateProviders={flatrateProviders}
             rentProviders={rentProviders}
             buyProviders={buyProviders}
             renderProvider={renderProvider}
+            regionName={regionName}
             status={details.status}
             statusConfig={statusConfig}
             releaseDate={releaseDate}
@@ -1185,12 +1122,10 @@ export default function Details() {
 
         {/* ─── VIDEO GALLERY ──────────────────────────────────── */}
         {orderedVideos.length > 0 && (
-          <Reveal>
             <section ref={el => { if (el) sectionRefs.current.videos = el; }} id="section-videos" className="details-media-section mt-12">
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Watch preview</p>
-                  <h2 className="section-title mt-1 mb-0">Videos & Trailers</h2>
+                  <h2 className="section-title mb-0">{t("home.videosTrailers", "Videos & Trailers")}</h2>
                 </div>
                 <div className="flex items-center gap-2" aria-label="Video carousel controls">
                   <Button type="button" variant="outline" size="icon" className="h-11 w-11 rounded-full" onClick={() => scrollCarousel(videoScrollRef, -1)} aria-label="Scroll videos left">
@@ -1209,27 +1144,25 @@ export default function Details() {
                 </div>
               </DeferredBlock>
             </section>
-          </Reveal>
         )}
 
         {/* ─── CAST & CREW ────────────────────────────────────── */}
         {details.credits?.cast && details.credits.cast.length > 0 && (
-          <Reveal>
             <section ref={el => { if (el) sectionRefs.current.cast = el; }} id="section-cast" className="mt-12">
               <h2 className="section-title">{t("details.cast")}</h2>
 
               {/* Cast scroll */}
               <DeferredBlock className="mt-4" placeholderClassName="h-64">
                 <>
-                  <div ref={castScrollRef} className="flex gap-4 overflow-x-auto pb-4 hide-scrollbar scroll-smooth snap-x snap-mandatory">
+                  <div ref={attachCastRow} className="flex gap-4 overflow-x-auto pb-4 hide-scrollbar scroll-smooth snap-x snap-mandatory">
                     {details.credits.cast.slice(0, 12).map((person: { id: number; name: string; character?: string; profile_path?: string | null }) => (
                       <Link key={person.id} to={buildPersonPath(person.id, person.name)} className="flex-shrink-0 w-28 md:w-32 group snap-start">
-                        <div className="relative rounded-2xl overflow-hidden aspect-[2/3] mb-2 border border-white/8 group-hover:border-primary/40 transition-all duration-200 group-hover:shadow-lg group-hover:shadow-primary/10">
+                        <div className="relative rounded-2xl overflow-hidden aspect-[2/3] mb-2 border border-border group-hover:border-primary transition-colors">
                           {person.profile_path ? (
                             <Image
                               src={getImageUrl(person.profile_path, "w185") || ""}
                               alt={person.name} width={185} height={278}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              className="w-full h-full object-cover"
                               showSkeleton
                             />
                           ) : (
@@ -1237,10 +1170,6 @@ export default function Details() {
                               <span className="text-3xl font-bold text-muted-foreground">{person.name.charAt(0)}</span>
                             </div>
                           )}
-                          {/* Character name overlay */}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2">
-                            {person.character && <p className="text-[10px] text-white/80 line-clamp-2 leading-tight">{person.character}</p>}
-                          </div>
                         </div>
                         <p className="text-xs font-semibold text-foreground line-clamp-2 leading-tight">{person.name}</p>
                         {person.character && <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{person.character}</p>}
@@ -1261,7 +1190,7 @@ export default function Details() {
                             cards[ti]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
                           }}
                           active={i === activeCastPage}
-                          aria-label={`Cast page ${i + 1}`}
+                          aria-label={t("titlePage.castPage", { number: i + 1 })}
                         />
                       ))}
                     </PaginationDots>
@@ -1273,21 +1202,20 @@ export default function Details() {
               {(directors.length > 0 || writers.length > 0 || cinematographers.length > 0 || composers.length > 0 || creators.length > 0) && (
                 <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-4">
                   {[
-                    ...directors.slice(0, 2).map((p: { id: number; name: string }) => ({ ...p, role: "Director" })),
-                    ...creators.slice(0, 2).map((p: { id: number; name: string }) => ({ ...p, role: "Creator" })),
-                    ...writers.slice(0, 2).map((p: { id: number; name: string }) => ({ ...p, role: "Writer" })),
-                    ...cinematographers.slice(0, 1).map((p: { id: number; name: string }) => ({ ...p, role: "Cinematography" })),
-                    ...composers.slice(0, 1).map((p: { id: number; name: string }) => ({ ...p, role: "Music" })),
-                  ].slice(0, 8).map(p => (
+                    ...directors.slice(0, 2).map((p: { id: number; name: string }) => ({ ...p, role: t("titlePage.director") })),
+                    ...creators.slice(0, 2).map((p: { id: number; name: string }) => ({ ...p, role: t("titlePage.creator") })),
+                    ...writers.slice(0, 2).map((p: { id: number; name: string }) => ({ ...p, role: t("titlePage.writer") })),
+                    ...cinematographers.slice(0, 1).map((p: { id: number; name: string }) => ({ ...p, role: t("titlePage.cinematography") })),
+                    ...composers.slice(0, 1).map((p: { id: number; name: string }) => ({ ...p, role: t("titlePage.music") })),
+                  ].filter((p, i, all) => all.findIndex(x => x.id === p.id && x.role === p.role) === i).slice(0, 8).map(p => (
                     <Link key={`crew-${p.role}-${p.id}`} to={buildPersonPath(p.id, p.name)} className="rounded-xl border border-white/8 bg-white/3 p-3 hover:border-primary/35 hover:bg-primary/5 transition-all group">
-                      <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-1">{p.role}</p>
+                      <p className="text-[11px] text-muted-foreground mb-1">{p.role}</p>
                       <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">{p.name}</p>
                     </Link>
                   ))}
                 </div>
               )}
             </section>
-          </Reveal>
         )}
 
         {/* ─── TV: NOT LOGGED IN HINT ─────────────────────────── */}
@@ -1299,9 +1227,8 @@ export default function Details() {
 
         {/* ─── MORE LIKE THIS ──────────────────────────────────── */}
         {recItems.length > 0 && (
-          <Reveal>
             <section ref={el => { if (el) sectionRefs.current.similar = el; }} id="section-similar" className="mt-12">
-              <h2 className="section-title mb-5">More Like This</h2>
+              <h2 className="section-title mb-5">{t("titlePage.moreLikeThis")}</h2>
               <DeferredBlock className="mt-4" placeholderClassName="h-[320px]">
                 <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
                   {recItems.map(item => {
@@ -1309,37 +1236,34 @@ export default function Details() {
                     const ir = item.vote_average ? item.vote_average.toFixed(1) : null;
                     return (
                       <Link key={item.id} to={buildMediaPath(mediaType, item.id, item.title || item.name)} className="group relative">
-                        <div className="relative rounded-2xl overflow-hidden aspect-[2/3] border border-white/8 group-hover:border-primary/40 transition-all duration-200 group-hover:shadow-xl group-hover:shadow-primary/10">
+                        <div className="relative rounded-2xl overflow-hidden aspect-[2/3] border border-border group-hover:border-primary transition-colors">
                           {item.poster_path ? (
-                            <Image src={getImageUrl(item.poster_path, "w342") || ""} alt={item.title || item.name || "Poster"} width={170} height={255} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" showSkeleton />
+                            <Image src={getImageUrl(item.poster_path, "w342") || ""} alt={item.title || item.name || "Poster"} width={170} height={255} className="w-full h-full object-cover" showSkeleton />
                           ) : (
                             <div className="w-full h-full bg-muted flex items-center justify-center">
                               <Film className="w-8 h-8 text-muted-foreground" />
                             </div>
                           )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-2.5">
-                            {ir && <span className="flex items-center gap-1 text-xs text-white font-bold"><Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />{ir}</span>}
-                            {iy && <span className="text-[10px] text-white/60 mt-0.5">{iy}</span>}
-                          </div>
                         </div>
                         <p className="mt-2 text-xs font-medium line-clamp-2 text-foreground/70 group-hover:text-foreground transition-colors leading-snug">{item.title || item.name}</p>
+                        <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                          {iy && <span>{iy}</span>}
+                          {ir && <span className="flex items-center gap-1"><Star className="h-3 w-3 fill-primary text-primary" aria-hidden="true" />{ir}</span>}
+                        </p>
                       </Link>
                     );
                   })}
                 </div>
               </DeferredBlock>
             </section>
-          </Reveal>
         )}
 
         {/* ─── REVIEWS ────────────────────────────────────────── */}
-        <Reveal>
-          <div ref={el => { if (el) sectionRefs.current.reviews = el; }} id="section-reviews" className="mt-12">
-            <DeferredBlock placeholderClassName="h-[560px]">
-              <MediaComments mediaId={mediaId} mediaType={mediaType} />
-            </DeferredBlock>
-          </div>
-        </Reveal>
+        <div ref={el => { if (el) sectionRefs.current.reviews = el; }} id="section-reviews" className="mt-12">
+          <DeferredBlock placeholderClassName="h-[560px]">
+            <MediaComments mediaId={mediaId} mediaType={mediaType} />
+          </DeferredBlock>
+        </div>
 
         {/* ── mobile floating bottom bar ── */}
         {isStickyNavVisible && (
@@ -1358,11 +1282,11 @@ export default function Details() {
               {optimisticInWatchlist ? t("details.listed", "Listed") : t("details.watchlist", "Watchlist")}
             </Button>
             <Button
-              className={cn("min-h-11 flex-1 gap-1.5 rounded-xl text-xs font-semibold", optimisticWatched ? "bg-emerald-600 text-white" : "border border-white/15 bg-white/5 text-foreground")}
+              className={cn("min-h-11 flex-1 gap-1.5 rounded-xl text-xs font-semibold", optimisticWatched ? "bg-primary text-primary-foreground" : "border border-white/15 bg-white/5 text-foreground")}
               onClick={handleMarkAsWatched} disabled={isWatchedPending} size="sm" variant="outline"
               aria-label={
                 optimisticWatched
-                  ? t("details.editWatchedStatus", "Edit watched status")
+                  ? t("titlePage.removeFromWatched")
                   : t("details.markAsWatched", "Mark as watched")
               }
             >

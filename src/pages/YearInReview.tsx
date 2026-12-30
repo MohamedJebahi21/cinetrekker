@@ -3,8 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUserLists } from "@/contexts/UserListsContext";
-import { getMovieDetails, getTVDetails, getTVSeasonDetails, getImageUrl } from "@/services/tmdb";
+import { getMovieDetails, getTVDetails, getImageUrl } from "@/services/tmdb";
 import { useWatchedEpisodes } from "@/hooks/useFollowedShows";
+import { useWatchTime } from "@/hooks/useWatchTime";
 import { mapWithConcurrency } from "@/lib/mapWithConcurrency";
 import { absoluteSiteUrl } from "@/lib/siteUrl";
 import SEO from "@/components/SEO";
@@ -148,26 +149,11 @@ export default function YearInReview() {
 
   const yearEpisodes = watchedEpisodes.filter((episode) =>
     new Date(episode.watched_at).getFullYear() === currentYear);
-  const episodeGroups = new Map<string, typeof yearEpisodes>();
-  for (const episode of yearEpisodes) {
-    const key = `${episode.show_id}-${episode.season_number}`;
-    episodeGroups.set(key, [...(episodeGroups.get(key) ?? []), episode]);
-  }
-  const { data: episodeMinutes } = useQuery({
-    queryKey: ["year-review-episodes", currentYear, yearEpisodes.map((ep) => `${ep.show_id}-${ep.season_number}-${ep.episode_number}`).sort()],
-    enabled: yearEpisodes.length > 0,
-    queryFn: async () => {
-      const totals = await mapWithConcurrency(Array.from(episodeGroups.values()), 5, async (group) => {
-        const first = group[0];
-        const season = await getTVSeasonDetails(first.show_id, first.season_number).catch(() => null);
-        return group.reduce((sum, episode) =>
-          sum + (season?.episodes.find((ep) => ep.episode_number === episode.episode_number)?.runtime || 0), 0);
-      });
-      return totals.reduce((sum, minutes) => sum + minutes, 0);
-    },
-  });
-  const totalRuntime = movieDetails.reduce((sum, item) => sum + (item.runtime || 0), 0) + (episodeMinutes || 0);
-  const hasRuntime = totalRuntime > 0;
+  const { entries: watchTimeEntries, isLoading: loadingWatchTime } = useWatchTime();
+  const totalRuntime = watchTimeEntries
+    .filter((entry) => entry.date && new Date(entry.date).getFullYear() === currentYear)
+    .reduce((sum, entry) => sum + entry.minutes, 0);
+  const hasRuntime = !loadingWatchTime && totalRuntime > 0;
 
   const totalHours = (totalRuntime / 60).toLocaleString(i18n.language, { maximumFractionDigits: 1 });
 

@@ -78,9 +78,12 @@ type ReliabilitySignalProps = {
   source: "client" | "server";
 };
 
+type SearchOutcomeProps = {
+  outcome: "found" | "empty";
+};
+
 type AnalyticsEvents = {
-  onboarding_quickstart_viewed: { is_authenticated: "yes" | "no" };
-  onboarding_title_picked: { media_id: string; media_type: "movie" | "tv" };
+  search_outcome: SearchOutcomeProps;
   onboarding_quickstart_completed: { titles_selected: string };
   web_vital: WebVitalProps;
   signup_intent: SignupIntentProps;
@@ -97,8 +100,6 @@ type AnalyticsEvents = {
 };
 
 const allowedEventProperties: Record<keyof AnalyticsEvents, readonly string[]> = {
-  onboarding_quickstart_viewed: ["is_authenticated"],
-  onboarding_title_picked: ["media_id", "media_type"],
   onboarding_quickstart_completed: ["titles_selected"],
   web_vital: ["metric", "route", "rating", "value_bucket"],
   signup_intent: ["entry_surface"],
@@ -112,6 +113,7 @@ const allowedEventProperties: Record<keyof AnalyticsEvents, readonly string[]> =
   feature_action: ["feature", "action"],
   notification_action: ["action", "source"],
   reliability_signal: ["signal", "source"],
+  search_outcome: ["outcome"],
 };
 
 function hasSafeAnalyticsProperties(eventName: keyof AnalyticsEvents, props: Record<string, unknown>) {

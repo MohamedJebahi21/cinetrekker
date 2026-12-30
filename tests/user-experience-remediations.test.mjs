@@ -2,14 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-test("CookieConsent coordinate with QuickStart via synchronous check and custom events", () => {
+test("CookieConsent no longer waits for an onboarding pop-up", () => {
   const cookieSource = fs.readFileSync("src/components/CookieConsent.tsx", "utf-8");
-  const quickStartSource = fs.readFileSync("src/components/OnboardingQuickStart.tsx", "utf-8");
+  const rowSource = fs.readFileSync("src/components/SeenAnyRow.tsx", "utf-8");
 
-  assert.match(cookieSource, /cinetrekker:quickstart-state/);
-  assert.match(cookieSource, /isQuickStartEligible\(\)/);
-  assert.match(quickStartSource, /cinetrekker:quickstart-state/);
-  assert.match(cookieSource, /if \(choice \|\| isQuickStartActive\) \{\s*return null;\s*\}/);
+  assert.doesNotMatch(cookieSource, /quickstart/i);
+  assert.match(cookieSource, /if \(choice\) \{\s*return null;\s*\}/);
+  assert.doesNotMatch(rowSource, /<Dialog/);
+  assert.match(rowSource, /addToWatched\(item\.id, item\.type\)/);
+  assert.doesNotMatch(rowSource, /media_id/);
 });
 
 test("Notification links include #comments hash for reply and comment notifications", () => {

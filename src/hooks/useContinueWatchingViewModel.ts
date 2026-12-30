@@ -57,6 +57,7 @@ import {
 import { syncTvCompletionStatuses } from "@/lib/continueWatching/syncTvCompletionStatus";
 import { rankShows } from "@/lib/continueWatching/ranking";
 import { buildContinueWatchingVM } from "@/lib/continueWatching/viewModel";
+import { findGapSeason } from "@/lib/continueWatching/nextEpisode";
 import {
   batchResolveTVDetails,
   batchResolveSeasons,
@@ -70,6 +71,7 @@ interface ContinueWatchingQueryResult {
   vms: ContinueWatchingVM[];
   toComplete: number[];
   toReopen: number[];
+  lastWatchedAt: Record<number, string>;
 }
 
 /**
@@ -135,6 +137,17 @@ export function useContinueWatchingViewModel(): {
     [watchedItems],
   );
 
+  // Séries abandonnées : jamais affichées dans la rangée.
+  const droppedShowIds = useMemo(
+    () =>
+      new Set(
+        watchedItems
+          .filter((item) => item.mediaType === "tv" && item.status === "dropped")
+          .map((item) => item.mediaId),
+      ),
+    [watchedItems],
+  );
+
   const allProgress = useMemo(
     () =>
       buildUserShowProgress({
@@ -152,9 +165,10 @@ export function useContinueWatchingViewModel(): {
       allProgress.filter(
         (show) =>
           show.watchedEpisodeCount > 0 &&
-          !completedShowIds.has(show.showId),
+          !completedShowIds.has(show.showId) &&
+          !droppedShowIds.has(show.showId),
       ),
-    [allProgress, completedShowIds],
+    [allProgress, completedShowIds, droppedShowIds],
   );
 
   // 2. Rank visible candidates (pure, no TMDB). Completed-status rows are
@@ -180,6 +194,7 @@ export function useContinueWatchingViewModel(): {
       watchedHash,
       followedHash,
       [...completedShowIds].sort((a, b) => a - b).join(","),
+      [...droppedShowIds].sort((a, b) => a - b).join(","),
     ],
     queryFn: async (): Promise<ContinueWatchingQueryResult> => {
       // Reconcile every show with persisted episode activity, including rows
@@ -187,7 +202,7 @@ export function useContinueWatchingViewModel(): {
       // skipped this work entirely, leaving unfinished shows hidden forever when
       // all active rows happened to carry a stale completed status.
       if (reconciliationCandidates.length === 0) {
-        return { vms: [], toComplete: [], toReopen: [] };
+        return { vms: [], toComplete: [], toReopen: [], lastWatchedAt: {} };
       }
 
       const reopenCandidates = reconciliationCandidates.filter((show) =>
@@ -207,10 +222,25 @@ export function useContinueWatchingViewModel(): {
         reconciledProgress,
         completedShowIds,
       );
+      const completedAt = new Map<number, string>();
+      for (const item of watchedItems) {
+        if (item.mediaType === "tv" && item.status === "completed" && item.watchedAt) {
+          completedAt.set(item.mediaId, item.watchedAt);
+        }
+      }
       const toReopen = getShowsToReopen(
         reconciledProgress,
         completedShowIds,
+        completedAt,
       );
+      // Date du visionnage le plus récent de chaque série à marquer terminée.
+      const lastWatchedAt: Record<number, string> = {};
+      for (const ep of watchedEpisodes) {
+        if (!toComplete.includes(ep.show_id)) continue;
+        if (!lastWatchedAt[ep.show_id] || Date.parse(ep.watched_at) > Date.parse(lastWatchedAt[ep.show_id])) {
+          lastWatchedAt[ep.show_id] = ep.watched_at;
+        }
+      }
 
       // 4b. Fetch seasons only for top-ranked cards to limit TMDB fan-out
       const seasonFetchTargets = ranked.slice(0, SEASON_FETCH_LIMIT);
@@ -221,6 +251,8 @@ export function useContinueWatchingViewModel(): {
         const lastSeason = s.lastWatchedEpisode?.season ?? 1;
         const maxSeason = d.number_of_seasons ?? lastSeason + 1;
         seasonRequests.push({ showId: s.showId, seasonNumber: lastSeason });
+        const gapSeason = findGapSeason(s.watchedEpisodes, d.seasons ?? [], lastSeason);
+        if (gapSeason != null) seasonRequests.push({ showId: s.showId, seasonNumber: gapSeason });
         const nextSeason = lastSeason + 1;
         if (nextSeason > 0 && nextSeason <= maxSeason) {
           seasonRequests.push({ showId: s.showId, seasonNumber: nextSeason });
@@ -269,11 +301,14 @@ export function useContinueWatchingViewModel(): {
             }>
           > = {};
 
-          for (
-            let seasonNum = startSeason;
-            hasSeasonData && seasonNum <= Math.min(startSeason + 1, maxSeason);
-            seasonNum++
-          ) {
+          const gapSeason = findGapSeason(p.watchedEpisodes, d?.seasons ?? [], startSeason);
+          const seasonNumbers = [
+            ...(gapSeason != null ? [gapSeason] : []),
+            startSeason,
+            ...(startSeason + 1 <= maxSeason ? [startSeason + 1] : []),
+          ];
+
+          for (const seasonNum of hasSeasonData ? seasonNumbers : []) {
             const seasonKey = `season:${p.showId}:${seasonNum}:${language}`;
             const season = seasons.get(seasonKey);
             if (!season?.episodes) continue;
@@ -323,7 +358,7 @@ export function useContinueWatchingViewModel(): {
             (vm.needsSeasonEnrichment || vm.nextEpisodeLabel != null),
         );
 
-      return { vms, toComplete, toReopen };
+      return { vms, toComplete, toReopen, lastWatchedAt };
     },
     enabled: reconciliationCandidates.length > 0 && !!user && !watchedItemsLoading,
     staleTime: 5 * 60_000,
@@ -336,7 +371,7 @@ export function useContinueWatchingViewModel(): {
   useEffect(() => {
     if (!user?.id || !query.data) return;
 
-    const { toComplete, toReopen } = query.data;
+    const { toComplete, toReopen, lastWatchedAt } = query.data;
     if (toComplete.length === 0 && toReopen.length === 0) return;
 
     const syncKey = `${toComplete.join(",")}|${toReopen.join(",")}`;
@@ -349,6 +384,7 @@ export function useContinueWatchingViewModel(): {
           userId: user.id,
           toComplete,
           toReopen,
+          lastWatchedAt,
         });
         if (cancelled) return;
         syncedCompletionKeyRef.current = syncKey;
@@ -370,9 +406,9 @@ export function useContinueWatchingViewModel(): {
   const data = useMemo(
     () =>
       query.data?.vms.filter(
-        (show) => !completedShowIds.has(show.showId) && !show.isFinished,
+        (show) => !completedShowIds.has(show.showId) && !droppedShowIds.has(show.showId) && !show.isFinished,
       ),
-    [completedShowIds, query.data?.vms],
+    [completedShowIds, droppedShowIds, query.data?.vms],
   );
 
   return {

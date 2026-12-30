@@ -88,7 +88,7 @@ function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
   return (
     <section
       aria-label={t("discover.featuredTitle")}
-      className="discover-spotlight relative isolate overflow-hidden rounded-2xl border border-white/10 shadow-2xl"
+      className="discover-spotlight relative isolate overflow-hidden rounded-2xl border border-white/10"
       style={{ minHeight: "clamp(370px, 52vh, 560px)" }}
     >
       {/* Backdrop */}
@@ -118,16 +118,16 @@ function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
         <div className="max-w-2xl space-y-4">
           {/* Badges */}
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="border border-primary/25 bg-primary/90 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground shadow-sm">
+            <Badge className="border border-primary/25 bg-primary/90 px-2.5 py-1 text-xs font-semibold text-primary-foreground">
               {view === "week" ? t("discover.weekSpotlight") : view === "new" ? t("discover.newSpotlight") : t("discover.todaySpotlight")}
             </Badge>
-            <Badge variant="outline" className="border-white/20 bg-black/35 text-[0.65rem] font-medium uppercase tracking-[0.12em] text-white/80 backdrop-blur-sm">
+            <Badge variant="outline" className="border-white/20 bg-black/35 text-xs font-medium text-white/80">
               {item.media_type === "tv" ? t("common.tvShow") : t("common.movie")}
             </Badge>
           </div>
 
           {/* Title */}
-          <p className="max-w-xl text-3xl font-semibold leading-[1.04] tracking-[-0.04em] text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
+          <p className="max-w-xl text-3xl font-semibold leading-tight text-white sm:text-4xl lg:text-5xl">
             {item.title || item.name}
           </p>
 
@@ -136,7 +136,7 @@ function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
             {releaseYear && item.vote_average > 0 && <span className="h-1 w-1 rounded-full bg-white/35" aria-hidden="true" />}
             {item.vote_average > 0 && (
               <span className="inline-flex items-center gap-1.5">
-                <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+                <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden="true" />
                 {item.vote_average.toFixed(1)}
               </span>
             )}
@@ -151,7 +151,7 @@ function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
 
           {/* CTAs */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Button asChild size="lg" className="gap-2 bg-white font-semibold text-black shadow-lg hover:bg-white/90">
+            <Button asChild size="lg" className="gap-2 bg-white font-semibold text-black hover:bg-white/90">
               <Link to={href}><Info className="w-4 h-4" />{t("common.details")}</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="gap-2 border-white/20 bg-black/20 font-medium text-white hover:bg-white/15 backdrop-blur-sm">
@@ -188,7 +188,7 @@ function SpotlightHero({ items, view }: { items: Media[]; view: string }) {
             <button
               key={it.id}
               onClick={() => cycle(i)}
-              className={cn("h-16 w-11 shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", i === active ? "border-white opacity-100 shadow-lg" : "border-white/20 opacity-55 hover:border-white/50 hover:opacity-90")}
+              className={cn("h-16 w-11 shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", i === active ? "border-white opacity-100" : "border-white/20 opacity-55 hover:border-white/50 hover:opacity-90")}
               aria-pressed={i === active}
               aria-label={it.title || it.name}
             >

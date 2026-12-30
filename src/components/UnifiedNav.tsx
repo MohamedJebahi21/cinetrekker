@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import Settings from "lucide-react/dist/esm/icons/settings";
 import SlidersHorizontal from "lucide-react/dist/esm/icons/sliders-horizontal";
 import User from "lucide-react/dist/esm/icons/user";
-import Compass from "lucide-react/dist/esm/icons/compass";
 import Bookmark from "lucide-react/dist/esm/icons/bookmark";
 import CheckSquare from "lucide-react/dist/esm/icons/check-square";
 import Check from "lucide-react/dist/esm/icons/check";
@@ -269,10 +268,22 @@ export function UnifiedNav() {
   })();
 
   const mobileNavigationGroups = useMemo(() => {
-    return user ? authenticatedBurgerGroups : guestBurgerGroups;
+    if (user) return authenticatedBurgerGroups;
+    // On phones the bottom bar already has Discover and Search.
+    return guestBurgerGroups.map((group) => ({
+      ...group,
+      links: group.links.filter((link) => link.path !== "/discover" && link.path !== "/search"),
+    }));
   }, [user]);
 
   const activeBurgerGroups = user ? authenticatedBurgerGroups : guestBurgerGroups;
+  // Desktop: the avatar menu covers the account links, and the top bar covers Discover.
+  const desktopGroups = user
+    ? activeBurgerGroups.filter((group) => group.id !== "account")
+    : activeBurgerGroups.map((group) => ({
+        ...group,
+        links: ["/calendar", "/search"].flatMap((path) => group.links.filter((link) => link.path === path)),
+      }));
 
   return (
     <Sheet open={isMobileSheetOpen} onOpenChange={setIsMobileSheetOpen}>
@@ -346,7 +357,7 @@ export function UnifiedNav() {
               <Button
                 asChild
                 variant="ghost"
-                className="h-9.5 shrink-0 gap-1.5 rounded-[0.625rem] px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 hover:text-primary"
+                className="h-9.5 shrink-0 gap-1.5 rounded-[0.625rem] px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary/10"
               >
                 <Link to="/login">
                   <User className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -379,6 +390,8 @@ export function UnifiedNav() {
                   {t("preferences.quickControlsDescription", "Tune your viewing space without leaving this page.")}
                 </p>
               </div>
+              {user && (
+              <>
               <DropdownMenuItem asChild className="min-h-[3.25rem] cursor-pointer rounded-xl px-2.5 py-2 font-medium focus:bg-accent">
                 <Link to="/settings" className="flex w-full items-center gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-primary">
@@ -391,6 +404,8 @@ export function UnifiedNav() {
                 </Link>
               </DropdownMenuItem>
               <div className="my-1.5 border-t border-border/70" />
+              </>
+              )}
               <p className="px-2.5 pb-1 pt-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                 {t("preferences.appearanceAndLanguage", "Appearance and language")}
               </p>
@@ -509,74 +524,69 @@ export function UnifiedNav() {
             >
               <button
                 type="button"
-                className="absolute inset-0 z-10 bg-transparent"
+                className="absolute inset-0 z-10 bg-black/50"
                 aria-label={t("common.close", "Close")}
                 onClick={() => setIsDesktopMenuOpen(false)}
               />
 
-              <div className="absolute end-4 top-2 z-20 max-h-[calc(100dvh-5rem)] w-[min(58rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-background p-4 shadow-xl motion-safe:animate-fade-in lg:end-[max(1rem,calc((100vw-80rem)/2))]">
+              <div className={cn(
+                "absolute end-8 top-2 z-20 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-card p-3 shadow-2xl motion-safe:animate-fade-in lg:end-[max(2.5rem,calc((100%-80rem)/2+2.5rem))]",
+                user ? "w-[35rem]" : "w-80",
+              )}>
                 <div className="desktop-menu-shell">
                   <nav aria-label={t("nav.main", "Main navigation")} className={cn(
-                    "desktop-menu-grid grid w-full gap-5",
-                    user ? "md:grid-cols-3" : "max-w-md mx-auto"
+                    "desktop-menu-grid grid w-full gap-3",
+                    user ? "grid-cols-2" : "grid-cols-1"
                   )}>
-                    {activeBurgerGroups.map((group) => (
-                      <section key={group.titleKey} className="desktop-menu-group min-w-0 self-stretch rounded-2xl border border-border/60 bg-card/75 p-5 shadow-sm backdrop-blur-md transition-all">
-                        <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-border/50 pb-2.5">
-                          <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.17em] text-primary">{t(group.titleKey, group.defaultTitle)}</h3>
-                          <span className="rounded-full bg-muted/80 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{group.links.length}</span>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
+                    {desktopGroups.map((group) => (
+                      <section key={group.titleKey} className="desktop-menu-group min-w-0">
+                        {user && (
+                          <h3 className="px-3 pb-2 pt-1 text-sm font-semibold text-muted-foreground">{t(group.titleKey, group.defaultTitle)}</h3>
+                        )}
+                        <div className="flex flex-col gap-1">
                           {group.links.map((item) => {
                             const Icon = item.icon;
                             const isActive = pathname === item.path;
                             return (
-                              <div key={item.path} className="motion-safe:animate-slide-up">
-                                <Link
-                                  to={item.path}
-                                  onClick={() => setIsDesktopMenuOpen(false)}
-                                  aria-current={isActive ? "page" : undefined}
-                                  className={cn(
-                                    "group relative flex min-h-[3.5rem] items-start gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm transition-all duration-150 hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                                    isActive && "border-primary/25 bg-primary/10 text-primary shadow-sm"
+                              <Link
+                                key={item.path}
+                                to={item.path}
+                                onClick={() => setIsDesktopMenuOpen(false)}
+                                aria-current={isActive ? "page" : undefined}
+                                className={cn(
+                                  "flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                                  user ? "min-h-12" : "min-h-14",
+                                  isActive && "bg-primary/15 hover:bg-primary/20"
+                                )}
+                              >
+                                <Icon className={cn("h-5 w-5 shrink-0", isActive ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
+                                <span className="min-w-0">
+                                  <span className="block text-sm font-semibold text-foreground">{t(item.labelKey, item.defaultLabel)}</span>
+                                  {!user && (
+                                    <span className="block text-xs leading-5 text-muted-foreground">{t(item.descKey, item.defaultDesc)}</span>
                                   )}
-                                >
-                                  <div className={cn(
-                                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-all duration-150 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-sm",
-                                    isActive && "bg-primary text-primary-foreground shadow-sm"
-                                  )}>
-                                    <Icon className="h-4 w-4" aria-hidden="true" />
-                                  </div>
-                                  <div className="min-w-0 flex-1 pt-0.5">
-                                    <p className={cn("text-sm font-semibold leading-5 text-foreground transition-colors duration-200 group-hover:text-primary", isActive && "text-primary")}>
-                                      {t(item.labelKey, item.defaultLabel)}
-                                    </p>
-                                    <p className="mt-0.5 line-clamp-1 text-xs font-normal leading-4 text-muted-foreground">{t(item.descKey, item.defaultDesc)}</p>
-                                  </div>
-                                </Link>
-                              </div>
+                                </span>
+                              </Link>
                             );
                           })}
                         </div>
                       </section>
                     ))}
                     {!user && (
-                      <section className="desktop-menu-group min-w-0 self-stretch rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-card to-card p-5 shadow-sm">
-                        <div className="mb-3 flex items-center gap-2">
-                          <User className="h-4 w-4 text-primary" />
-                          <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.17em] text-primary">{t("nav.accountOnly", "Your account")}</h3>
-                        </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                          {t("nav.accountOnlyDescription", "Sign in to unlock your watchlist, progress, collections, recommendations, and viewing stats.")}
+                      <section className="desktop-menu-group min-w-0 border-t border-border px-3 pb-1 pt-4">
+                        <p className="text-sm leading-6 text-muted-foreground">
+                          {t("nav.guestSyncDesc", "Your list is saved on this device. Create a free account to sync it everywhere.")}
                         </p>
-                        <div className="mt-4 flex gap-2">
-                          <Button asChild size="sm" className="h-9 px-4 rounded-xl font-semibold text-xs shadow-sm">
-                            <Link to="/signup" onClick={() => setIsDesktopMenuOpen(false)}>{t("home.createFreeAccount", "Register")}</Link>
-                          </Button>
-                          <Button asChild size="sm" variant="outline" className="h-9 px-4 rounded-xl font-semibold text-xs border-border/70 hover:bg-accent">
-                            <Link to="/login" onClick={() => setIsDesktopMenuOpen(false)}>{t("nav.signIn", "Sign In")}</Link>
-                          </Button>
-                        </div>
+                        <Button asChild className="mt-3 h-11 w-full rounded-xl font-semibold">
+                          <Link to="/signup" onClick={() => setIsDesktopMenuOpen(false)}>{t("home.createFreeAccount", "Register")}</Link>
+                        </Button>
+                        <Link
+                          to="/login"
+                          onClick={() => setIsDesktopMenuOpen(false)}
+                          className="mt-1 flex min-h-11 items-center justify-center rounded-xl text-sm font-semibold text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          {t("nav.signIn", "Sign In")}
+                        </Link>
                       </section>
                     )}
                   </nav>
@@ -605,9 +615,6 @@ export function UnifiedNav() {
                   />
                   <div className="min-w-0">
                     <SheetTitle className="text-lg font-bold tracking-tight">{t("nav.menu", "Menu")}</SheetTitle>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {t("nav.mobileSubtitle", "Browse tools and extra pages live here.")}
-                    </p>
                   </div>
                 </div>
                 <SheetClose asChild>
@@ -664,15 +671,15 @@ export function UnifiedNav() {
 
               {/* Guest CTA card */}
               {!user && (
-                <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-card to-card p-4 text-center shadow-sm motion-safe:animate-slide-up">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/15 text-primary mb-2.5">
-                    <Compass className="h-5 w-5" />
-                  </div>
+                <div className="rounded-2xl border border-primary/25 bg-primary/[0.07] p-4">
                   <h4 className="text-sm font-bold text-foreground">{t("home.makeEveryVisitPersonal", "Make every visit personal")}</h4>
-                  <p className="text-xs text-muted-foreground mt-1 max-w-[17rem] mx-auto leading-relaxed">{t("home.createAccountSyncDesc", "Create a free account to sync watchlist & ratings.")}</p>
-                  <div className="mt-3.5 flex justify-center">
-                    <Button asChild size="sm" className="h-9 px-4 rounded-xl font-semibold text-xs shadow-sm">
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t("nav.guestSyncDesc", "Your list is saved on this device. Create a free account to sync it everywhere.")}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Button asChild className="h-11 rounded-xl text-xs font-semibold">
                       <Link to="/signup" onClick={() => setIsMobileSheetOpen(false)}>{t("home.createFreeAccount", "Register")}</Link>
+                    </Button>
+                    <Button asChild variant="outline" className="h-11 rounded-xl text-xs font-semibold">
+                      <Link to="/login" onClick={() => setIsMobileSheetOpen(false)}>{t("nav.signIn", "Sign In")}</Link>
                     </Button>
                   </div>
                 </div>
@@ -681,28 +688,22 @@ export function UnifiedNav() {
               {/* Guest visitors see discovery essentials first; signed-in users retain their full personal workspace. */}
               {mobileNavigationGroups.map((group) => (
                 <div key={group.titleKey} className="space-y-2 border-t border-border/60 pt-4">
-                  <div className="flex items-center justify-between px-1">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                      {t(group.titleKey, group.defaultTitle)}
-                    </p>
-                    <span className="rounded-full bg-muted/60 px-2 py-0.5 text-[9px] font-semibold text-muted-foreground">
-                      {group.links.length}
-                    </span>
-                  </div>
-                  <div className="space-y-1">
+                  <h3 className="px-1 text-sm font-bold text-foreground">{t(group.titleKey, group.defaultTitle)}</h3>
+                  <div className="grid grid-cols-2 gap-2">
                     {group.links.map((item) => {
                       const Icon = item.icon;
                       const isActive = pathname === item.path;
                       return (
-                        <div key={item.path} className="motion-safe:animate-slide-up">
+                        <div key={item.path} className="odd:last:col-span-2">
                           <Link
                             to={item.path}
                             onClick={() => setIsMobileSheetOpen(false)}
+                            aria-current={isActive ? "page" : undefined}
                             className={cn(
-                              "group relative flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-semibold transition-all duration-150 hover:bg-muted/70",
+                              "group flex h-full min-h-[3.5rem] items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                               isActive
-                                ? "border-primary/25 bg-primary/10 text-primary shadow-sm"
-                                : "text-foreground hover:text-foreground",
+                                ? "border-primary/40 bg-primary/10 text-primary"
+                                : "border-border/60 bg-card text-foreground hover:bg-muted",
                             )}
                           >
                             <div
@@ -716,13 +717,10 @@ export function UnifiedNav() {
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className={cn("text-sm font-semibold truncate", isActive ? "text-primary" : "text-foreground")}>
+                              <p className={cn("text-sm font-semibold leading-tight", isActive ? "text-primary" : "text-foreground")}>
                                 {t(item.labelKey, item.defaultLabel)}
                               </p>
                             </div>
-                            {isActive && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
-                            )}
                           </Link>
                         </div>
                       );
@@ -731,22 +729,12 @@ export function UnifiedNav() {
                 </div>
               ))}
 
-              {!user && (
-                <section className="space-y-2 border-t border-border/60 pt-4" aria-label={t("nav.accountOnly", "Your account")}>
-                  <p className="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                    {t("nav.accountOnly", "Your account")}
-                  </p>
-                  <p className="px-1 text-xs leading-5 text-muted-foreground">
-                    {t("nav.accountOnlyDescription", "Sign in to unlock your watchlist, progress, collections, recommendations, and viewing stats.")}
-                  </p>
-                </section>
-              )}
 
               {/* Quick Controls, Theme, Language & Settings Section */}
               <div className="space-y-3 border-t border-border/60 pt-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground px-1">
+                <h3 className="px-1 text-sm font-bold text-foreground">
                   {t("preferences.quickControls", "Quick controls")}
-                </p>
+                </h3>
 
                 {/* Mobile Theme Switcher */}
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-2.5">
@@ -768,8 +756,9 @@ export function UnifiedNav() {
                           key={option}
                           type="button"
                           onClick={() => setTheme(option)}
+                          aria-pressed={isSelected}
                           className={cn(
-                            "flex items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 text-xs font-semibold transition-all",
+                            "flex min-h-11 items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 text-xs font-semibold transition-all",
                             isSelected
                               ? "border border-primary/30 bg-primary/15 text-primary shadow-sm"
                               : "border border-transparent bg-background/60 text-muted-foreground hover:bg-background hover:text-foreground",
@@ -783,22 +772,33 @@ export function UnifiedNav() {
                   </div>
                 </div>
 
-                <div className="motion-safe:animate-slide-up">
-                  <Link
-                    to="/settings"
-                    onClick={() => setIsMobileSheetOpen(false)}
-                    className="flex min-h-[44px] items-center gap-3 rounded-xl border border-border/60 bg-card px-3.5 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-all hover:bg-muted"
-                  >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                      <Settings className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold leading-tight">{t("nav.settings", "Settings")}</p>
-                      <p className="truncate text-[11px] font-normal text-muted-foreground mt-0.5">{t("preferences.settingsDescription", "Account, privacy, and notifications")}</p>
-                    </div>
-                  </Link>
+                <div className="rounded-xl border border-border/60 bg-muted/30 p-2.5">
+                  <p className="mb-2 px-1 text-xs font-semibold text-foreground">{t("nav.changeLanguage", "Language")}</p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {languages.map((language) => {
+                      const isSelected = language.code === activeLanguageCode;
+                      return (
+                        <button
+                          key={language.code}
+                          type="button"
+                          lang={language.code}
+                          aria-pressed={isSelected}
+                          onClick={() => void changeLanguage(language.code)}
+                          className={cn(
+                            "min-h-11 rounded-lg border px-2 text-xs font-semibold transition-colors",
+                            isSelected
+                              ? "border-primary/30 bg-primary/15 text-primary"
+                              : "border-transparent bg-background/60 text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {language.name}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                {user ? (
+
+                {user && (
                   <div className="motion-safe:animate-slide-up pt-1">
                     <button
                       type="button"
@@ -812,17 +812,6 @@ export function UnifiedNav() {
                       <User className="h-4 w-4 shrink-0" />
                       {t("nav.signOut", "Sign Out")}
                     </button>
-                  </div>
-                ) : (
-                  <div className="motion-safe:animate-slide-up pt-1">
-                    <Link
-                      to="/login"
-                      onClick={() => setIsMobileSheetOpen(false)}
-                      className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
-                    >
-                      <User className="h-4 w-4 shrink-0" />
-                      {t("nav.signIn", "Sign In")}
-                    </Link>
                   </div>
                 )}
               </div>

@@ -28,6 +28,8 @@ export interface UserShowProgress {
   totalEpisodes: number | null;
   /** Populated later from TMDB if available, null if unknown. */
   totalSeasons: number | null;
+  /** Date du dernier épisode diffusé (hors spéciaux), issue de TMDB. */
+  lastAiredDate?: string | null;
 }
 
 /**
@@ -68,6 +70,8 @@ export interface ContinueWatchingVM {
   showId: number;
   title: string;
   posterPath: string | null;
+  /** Image large pour la carte ; repli sur l'affiche si absente. */
+  backdropPath?: string | null;
   href: string; // slug-based route e.g. /tv/game-of-thrones-1399
   hrefLabel: string;
   lastWatchedEpisode: { season: number; episode: number } | null;
