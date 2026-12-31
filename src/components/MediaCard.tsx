@@ -458,21 +458,21 @@ function formatDisplayTitle(raw: string): string {
               )}
               {showInlineActions && (
                 <div className="relative z-20 flex items-center justify-between gap-2 pt-1.5">
-                  <Button type="button" size="sm" variant={optimisticInWatchlist ? "default" : "outline"}
-                    className={cn("h-9 min-h-9 flex-1 gap-1.5 rounded-lg px-2 text-xs font-medium",
+                  <Button type="button" size="icon" variant={optimisticInWatchlist ? "default" : "outline"}
+                    className={cn("h-9 min-h-9 flex-1 rounded-lg",
                       optimisticInWatchlist && "border-primary bg-primary text-primary-foreground")}
                     onClick={(event) => void handleWatchlistClick(event)}
                     disabled={isWatchlistPending} aria-pressed={optimisticInWatchlist}
+                    title={optimisticInWatchlist
+                      ? t("mediaCard.removeFromWatchlist", "Remove {{title}} from watchlist", { title })
+                      : t("mediaCard.addToWatchlist", "Add {{title}} to watchlist", { title })}
                     aria-label={optimisticInWatchlist
                       ? t("mediaCard.removeFromWatchlist", "Remove {{title}} from watchlist", { title })
                       : t("mediaCard.addToWatchlist", "Add {{title}} to watchlist", { title })}>
-                    {isWatchlistPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Bookmark className={cn("h-3.5 w-3.5", optimisticInWatchlist && "fill-current")} />}
-                    <span className="sr-only sm:not-sr-only sm:truncate">
-                      {optimisticInWatchlist ? t("actions.saved", "Saved") : t("actions.save", "Save")}
-                    </span>
+                    {isWatchlistPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bookmark className={cn("h-4 w-4", optimisticInWatchlist && "fill-current")} />}
                   </Button>
-                  <Button type="button" size="sm" variant="outline"
-                    className={cn("h-9 min-h-9 flex-1 gap-1.5 rounded-lg px-2 text-xs font-medium",
+                  <Button type="button" size="icon" variant="outline"
+                    className={cn("h-9 min-h-9 flex-1 rounded-lg",
                       optimisticWatched && "border-success bg-success text-success-foreground hover:bg-success/90")}
                     onClick={(event) => void handleWatchedClick(event)}
                     disabled={isWatchedPending} aria-pressed={optimisticWatched}
@@ -482,10 +482,7 @@ function formatDisplayTitle(raw: string): string {
                     aria-label={optimisticWatched
                       ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
                       : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}>
-                    {isWatchedPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : optimisticWatched ? <Check className="h-3.5 w-3.5" /> : <CircleCheck className="h-3.5 w-3.5" />}
-                    <span className="sr-only sm:not-sr-only sm:truncate">
-                      {optimisticWatched ? t("actions.watched", "Watched") : t("actions.markWatched", "Watched")}
-                    </span>
+                    {isWatchedPending ? <Loader2 className="h-4 w-4 animate-spin" /> : optimisticWatched ? <Check className="h-4 w-4" /> : <CircleCheck className="h-4 w-4" />}
                   </Button>
                 </div>
               )}
