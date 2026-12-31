@@ -216,10 +216,15 @@ export function MediaCarouselEnhanced({
     >
       <div className="mb-4 flex items-end justify-between gap-3">
         <div className={hideTitle ? "sr-only" : "min-w-0 flex-1"}>
-          <h2 className="heading-cinematic flex items-center gap-2 text-xl font-semibold text-foreground md:text-2xl">
-            {TitleIcon ? <TitleIcon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" /> : null}
-            {headingText}
-          </h2>
+          {/* A hidden title sits under a visible section heading, so it must not be a second <h2>. */}
+          {hideTitle ? (
+            <span>{headingText}</span>
+          ) : (
+            <h2 className="heading-cinematic flex items-center gap-2 text-xl font-semibold text-foreground md:text-2xl">
+              {TitleIcon ? <TitleIcon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" /> : null}
+              {headingText}
+            </h2>
+          )}
           {description ? (
             <p id={descriptionId} className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
               {description}
@@ -265,7 +270,7 @@ export function MediaCarouselEnhanced({
                 type="button"
                 onClick={() => handleManualScroll("left")}
                 disabled={!scrollState.canScrollLeft}
-                className="hidden sm:inline-flex absolute left-2 top-[40%] z-10 min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-all duration-200 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:left-3 md:opacity-0 md:group-hover/scroll:opacity-100 md:focus-visible:opacity-100"
+                className="hidden sm:inline-flex absolute left-2 top-[40%] z-10 min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-all duration-200 hover:bg-background disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:left-3"
                 aria-label={previousText}
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -275,7 +280,7 @@ export function MediaCarouselEnhanced({
                 type="button"
                 onClick={() => handleManualScroll("right")}
                 disabled={!scrollState.canScrollRight}
-                className="hidden sm:inline-flex absolute right-2 top-[40%] z-10 min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-all duration-200 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:right-3 md:opacity-0 md:group-hover/scroll:opacity-100 md:focus-visible:opacity-100"
+                className="hidden sm:inline-flex absolute right-2 top-[40%] z-10 min-h-[48px] min-w-[48px] -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-sm transition-all duration-200 hover:bg-background disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:right-3"
                 aria-label={nextText}
               >
                 <ChevronRight className="h-5 w-5" />

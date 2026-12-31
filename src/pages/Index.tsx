@@ -427,35 +427,37 @@ export default function Index() {
         <HeroSection />
       )}
 
-      <section className="page-container space-y-6 pb-8 pt-6 sm:pt-7 md:space-y-8 md:pb-10 md:pt-8">
+      <section className="page-container flex flex-col gap-6 pt-6 max-md:!pb-4 sm:pt-7 md:gap-8 md:pb-10 md:pt-8 [&>*]:min-w-0">
         {authLoading ? (
           <AuthHomeSkeleton />
         ) : user ? (
           <>
             {!hasLibraryActivity ? (
-              <MotionRevealSection tone="soft" delayClassName="delay-150">
+              <MotionRevealSection tone="soft" delayClassName="delay-150" className="order-1 lg:order-none">
                 <ActivationJourney />
               </MotionRevealSection>
             ) : null}
-            {/* Up next dashboard: two columns when the user has library activity, stacked otherwise. */}
+            {/* Up next dashboard. Below lg the wrappers collapse (`contents`) so a poster
+                row can be ordered above the utility cards. On desktop an empty Continue
+                Watching turns the two columns into one balanced three-card row. */}
             {hasLibraryActivity ? (
               <>
-                <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:items-start">
-                  <div className="min-w-0 space-y-5 md:space-y-8">
-                    <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-22">
+                <div className="group/upnext contents lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:items-start lg:gap-8 lg:has-[[data-cw-empty]]:grid-cols-3 lg:has-[[data-cw-empty]]:items-stretch">
+                  <div className="order-1 min-w-0 lg:order-none">
+                    <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-22" className="h-full">
                       <ContinueWatching />
                     </MotionRevealSection>
                   </div>
-                  <aside className="min-w-0 space-y-5 md:space-y-8">
-                    <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
+                  <aside className="contents min-w-0 lg:flex lg:flex-col lg:gap-8 lg:group-has-[[data-cw-empty]]/upnext:contents">
+                    <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24" className="order-4 lg:order-none [&>*]:h-full">
                       <TonightsPick compact />
                     </MotionRevealSection>
-                    <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-20">
+                    <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-20" className="order-4 empty:hidden lg:order-none lg:group-has-[[data-cw-empty]]/upnext:order-last lg:group-has-[[data-cw-empty]]/upnext:col-span-3">
                       <Suspense fallback={null}>
                         <ComingUpRow />
                       </Suspense>
                     </MotionRevealSection>
-                    <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-20">
+                    <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-20" className="order-4 lg:order-none [&>*]:h-full">
                       <Suspense fallback={null}>
                         <DailyCheckInCard compact />
                       </Suspense>
@@ -463,13 +465,13 @@ export default function Index() {
                   </aside>
                 </div>
                 {watchlistSection ? (
-                  <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-25">
+                  <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-25" className="order-2 lg:order-none">
                     {watchlistSection}
                   </MotionRevealSection>
                 ) : null}
               </>
             ) : (
-              <div className="grid gap-5 md:gap-8 lg:grid-cols-2 lg:items-stretch">
+              <div className="order-4 grid gap-5 md:gap-8 lg:order-none lg:grid-cols-2 lg:items-stretch">
                 <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
                   <TonightsPick />
                 </MotionRevealSection>
@@ -480,25 +482,25 @@ export default function Index() {
                 </MotionRevealSection>
               </div>
             )}
-            <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-16">
+            <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-16" className="order-3 lg:order-none">
               {freshDiscoverySection}
             </MotionRevealSection>
-            <SeenAnyRow />
+            <SeenAnyRow className="order-5 lg:order-none" />
             {!shouldGateRecommendations && (
-              <MotionRevealSection tone="bold" delayClassName="delay-200" accentOpacityClassName="opacity-28">
+              <MotionRevealSection tone="bold" delayClassName="delay-200" accentOpacityClassName="opacity-28" className="order-5 lg:order-none">
                 {personalizedSection}
               </MotionRevealSection>
             )}
 
-            <div className="grid gap-5 md:gap-8 lg:grid-cols-2 lg:items-start">
-              <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-20">
+            <div className="order-5 grid gap-5 md:gap-8 lg:order-none lg:grid-cols-2 lg:items-stretch">
+              <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-20" className="h-full [&>div]:h-full">
                 <DeferredSection>
                   <Suspense fallback={null}>
                     <CommunityActivityFeed />
                   </Suspense>
                 </DeferredSection>
               </MotionRevealSection>
-              <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-18">
+              <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-18" className="h-full min-w-0 [&>div]:h-full">
                 <DeferredSection>
                   <Suspense fallback={null}>
                     <SuggestedPeopleRail />

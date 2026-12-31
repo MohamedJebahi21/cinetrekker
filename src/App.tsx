@@ -100,7 +100,7 @@ const App = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { hasAcceptedConsent } = useCookieConsent();
+  const { choice: consentChoice, hasAcceptedConsent } = useCookieConsent();
   const [enableEnhancements, setEnableEnhancements] = useState(false);
   const [authPromptOpen, setAuthPromptOpen] = useState(false);
   const refreshableQueryKeys = new Set([
@@ -260,8 +260,9 @@ const App = () => {
                     tabIndex={-1}
                     ref={containerRef}
                     className={`flex-1 ${
-                      hasAcceptedConsent
-                        ? "pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-10"
+                      consentChoice
+                        // The footer already pads for the mobile bottom nav.
+                        ? "md:pb-10"
                         : "pb-[max(10rem,var(--ct-cookie-consent-offset,10rem))] md:pb-10"
                     }`}
                     {...handlers}

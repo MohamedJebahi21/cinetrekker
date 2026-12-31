@@ -111,7 +111,7 @@ function SuggestedPersonCard({ profile }: { profile: SuggestedProfile }) {
         )}
       </div>
 
-      <div className="mt-4 flex gap-2">
+      <div className="mt-auto flex gap-2 pt-4">
         <Button asChild variant="outline" size="sm" className="min-h-10 flex-1 rounded-xl">
           <Link to={`/user/${profile.user_id}`}>{t("home.viewProfile", "View profile")}</Link>
         </Button>
@@ -183,7 +183,7 @@ export function SuggestedPeopleRail() {
   if (!isLoading && suggestedProfiles.length === 0) return null;
 
   return (
-    <section className="ct-panel overflow-hidden p-5 md:p-6" aria-labelledby="suggested-people-title">
+    <section className="ct-panel flex h-full flex-col overflow-hidden p-5 md:p-6" aria-labelledby="suggested-people-title">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 id="suggested-people-title" className="heading-cinematic mb-1 text-xl font-semibold text-foreground md:text-2xl">
@@ -201,13 +201,13 @@ export function SuggestedPeopleRail() {
       </div>
 
       {isLoading ? (
-        <div className="hide-scrollbar -mx-1 mt-5 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
+        <div className="hide-scrollbar -mx-1 mt-5 flex flex-1 snap-x gap-3 overflow-x-auto px-1 pb-1">
           {Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="h-44 min-w-[min(82vw,300px)] snap-start animate-pulse rounded-2xl border border-border/50 bg-muted/25 sm:min-w-[300px]" />
           ))}
         </div>
       ) : (
-        <div className="hide-scrollbar -mx-1 mt-5 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
+        <div className="hide-scrollbar -mx-1 mt-5 flex flex-1 snap-x gap-3 overflow-x-auto px-1 pb-1">
           {suggestedProfiles.map((profile) => (
             <SuggestedPersonCard key={profile.user_id} profile={profile} />
           ))}

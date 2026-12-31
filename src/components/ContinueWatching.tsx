@@ -337,8 +337,8 @@ export function ContinueWatching() {
 
   if (!data || data.length === 0) {
     return (
-      <section className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/50 p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
-        <div className="min-w-0">
+      <section data-cw-empty className="flex h-full flex-col gap-3 rounded-2xl border border-border/60 bg-card/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:flex-wrap sm:content-center md:p-5">
+        <div className="min-w-0 sm:flex-[1_1_16rem]">
           <h2 className="heading-cinematic text-lg font-semibold leading-tight md:text-xl">
             {safeT(t, "home.continueWatching", "Continue Watching")}
           </h2>

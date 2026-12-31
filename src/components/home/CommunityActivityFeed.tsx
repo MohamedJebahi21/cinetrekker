@@ -135,10 +135,10 @@ export function CommunityActivityFeed() {
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6"
+      className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6"
       aria-labelledby="community-activity-title"
     >
-      <div className="relative">
+      <div className="relative flex flex-1 flex-col">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
@@ -190,7 +190,7 @@ export function CommunityActivityFeed() {
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col gap-4 rounded-xl border border-border/60 bg-background/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-1 flex-col justify-center gap-4 rounded-xl border border-border/60 bg-background/40 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
