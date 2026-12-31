@@ -148,10 +148,10 @@ export function ActivationJourney() {
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               {t("activation.eyebrow", "Make CineTrekker yours")}
             </div>
-            <h2 id="activation-journey-title" className="mt-1.5 text-xl font-bold tracking-tight text-foreground md:text-2xl">
+            <h2 id="activation-journey-title" className="heading-cinematic mt-1.5 text-xl font-bold tracking-tight text-foreground md:text-2xl">
               {t("activation.title", "Set up your watch home in a few easy moves.")}
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+            <p className="mt-2 max-w-2xl text-balance text-sm leading-6 text-muted-foreground">
               {t("activation.description", "Complete any time. These small choices make your watchlist, Up Next, and release radar useful much faster.")}
             </p>
           </div>

@@ -64,18 +64,6 @@ function HeroSectionSkeleton({ isMobileViewport }: { isMobileViewport: boolean }
   );
 }
 
-function HeroPitch() {
-  const { t } = useTranslation();
-
-  return (
-    <div className="page-container flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-      <p className="max-w-2xl text-sm leading-5 text-muted-foreground">
-        {t("home.heroValueProp", "Track what you watch, save what is next, and discover your next favorite in one place.")}
-      </p>
-    </div>
-  );
-}
-
 export function HeroSection() {
   const { t, i18n } = useTranslation();
   const {
@@ -161,7 +149,7 @@ export function HeroSection() {
   }, [activeIndex, topWeekly.length, goToSlide]);
 
   if (topWeekly.length === 0) {
-    if (isLoading) return <><HeroPitch /><HeroSectionSkeleton isMobileViewport={isMobileViewport} /></>;
+    if (isLoading) return <HeroSectionSkeleton isMobileViewport={isMobileViewport} />;
     return (
       <section className="page-container border-b border-border/60 py-8" aria-label={t("home.spotlight", "Weekly spotlight")}>
         <h2 className="section-title">{t("home.spotlight", "Weekly spotlight")}</h2>
@@ -212,7 +200,6 @@ export function HeroSection() {
       onTouchEnd={handleTouchEnd}
       onTouchCancel={() => setTouchStart(null)}
     >
-      <HeroPitch />
       {/* ── Desktop layout: full-width backdrop with floating elements ── */}
       {!isMobileViewport && (
       <div className="relative min-h-[440px] lg:min-h-[520px] w-full overflow-hidden">
@@ -364,7 +351,7 @@ export function HeroSection() {
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.4)_45%,rgba(8,8,10,0.94)_100%)]" />
 
             <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-              <span className="text-xs font-semibold text-white/75">
+              <span className="rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-sm">
                 {t("home.topWatchedThisWeekKicker", "Weekly Spotlight")}
               </span>
             </div>

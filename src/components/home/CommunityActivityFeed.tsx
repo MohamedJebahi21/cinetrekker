@@ -12,6 +12,7 @@ import {
 import { Link } from "react-router-dom";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { buildMediaPath } from "@/lib/seo";
 import {
   socialService,
   type PublicProfileComment,
@@ -144,7 +145,7 @@ export function CommunityActivityFeed() {
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               {t("home.communityPulseEyebrow", "Community pulse")}
             </div>
-            <h2 id="community-activity-title" className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
+            <h2 id="community-activity-title" className="heading-cinematic text-xl font-semibold tracking-tight text-foreground md:text-2xl">
               {t("home.communityPulseTitle", "Fresh from people you follow")}
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -154,13 +155,15 @@ export function CommunityActivityFeed() {
               )}
             </p>
           </div>
-          <Link
-            to="/people"
-            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-semibold text-foreground transition hover:border-primary/40 hover:bg-background/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            {t("home.explorePeople", "Explore people")}
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          {items.length > 0 && (
+            <Link
+              to="/people"
+              className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-semibold text-foreground transition hover:border-primary/40 hover:bg-background/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {t("home.explorePeople", "Explore people")}
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
         {activityQuery.isLoading ? (
@@ -216,7 +219,7 @@ export function CommunityActivityFeed() {
           <div className="grid gap-3 md:grid-cols-2">
             {items.slice(0, 6).map((item) => {
               const profileName = item.profile.display_name || t("common.user", "CineTrekker User");
-              const mediaPath = `/${item.comment.media_type}/${item.comment.media_id}`;
+              const mediaPath = buildMediaPath(item.comment.media_type, item.comment.media_id, item.title);
 
               return (
                 <article
@@ -292,7 +295,9 @@ export function CommunityActivityFeed() {
                         <>
                           <Heart className="h-3 w-3 fill-primary/20 text-primary" aria-hidden="true" />
                           <span>
-                            {t("home.commentLikes", "{{count}} likes", { count: item.comment.likes_count })}
+                            {item.comment.likes_count === 1
+                              ? t("home.commentLikeOne", "1 like")
+                              : t("home.commentLikes", "{{count}} likes", { count: item.comment.likes_count })}
                           </span>
                         </>
                       ) : (

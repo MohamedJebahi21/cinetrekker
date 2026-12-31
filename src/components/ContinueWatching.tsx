@@ -337,25 +337,21 @@ export function ContinueWatching() {
 
   if (!data || data.length === 0) {
     return (
-      <section className="relative min-h-[280px] overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:min-h-[320px] md:p-6">
-        <h2 className="heading-cinematic mb-5 text-xl font-semibold leading-tight md:text-2xl">{safeT(t, "home.continueWatching", "Continue Watching")}</h2>
-
-        <div className="flex h-[220px] items-center justify-center rounded-2xl border border-border/60 bg-background/45 p-6 text-center">
-          <div className="max-w-md space-y-3">
-            <h3 className="text-lg font-semibold text-foreground">
-              {t("home.continueWatchingEmptyTitle", "Nothing to continue yet")}
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              {t(
-                "home.continueWatchingEmptyDesc",
-                "Once you start a series, the next episode will appear here for fast access.",
-              )}
-            </p>
-            <Button asChild className="mt-2">
-              <Link to="/search">{t("home.findShowToStart", "Find a show to start")}</Link>
-            </Button>
-          </div>
+      <section className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/50 p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
+        <div className="min-w-0">
+          <h2 className="heading-cinematic text-lg font-semibold leading-tight md:text-xl">
+            {safeT(t, "home.continueWatching", "Continue Watching")}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t(
+              "home.continueWatchingEmptyDesc",
+              "Once you start a series, the next episode will appear here for fast access.",
+            )}
+          </p>
         </div>
+        <Button asChild size="sm" variant="outline" className="min-h-10 shrink-0 rounded-xl">
+          <Link to="/search">{t("home.findShowToStart", "Find a show to start")}</Link>
+        </Button>
       </section>
     );
   }

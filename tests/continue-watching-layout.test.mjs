@@ -34,8 +34,7 @@ test("Continue Watching renders every eligible show in its scrollable rail", asy
 });
 
 test("Continue Watching zero state remains compact and retains its discovery path", () => {
-  assert.match(source, /min-h-\[280px\].*md:min-h-\[320px\]/);
-  assert.match(source, /h-\[220px\]/);
+  assert.match(source, /sm:flex-row sm:items-center sm:justify-between/);
   assert.match(source, /t\("home\.findShowToStart", "Find a show to start"\)/);
   assert.doesNotMatch(source, /md:min-h-\[460px\]/);
 });

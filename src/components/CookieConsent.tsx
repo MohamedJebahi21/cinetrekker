@@ -67,7 +67,7 @@ export function CookieConsent() {
             <Button
               type="button"
               variant="outline"
-              className="h-9 min-h-9 whitespace-nowrap px-2 text-[11px] md:h-auto md:min-h-11 md:whitespace-normal md:px-3 md:text-sm"
+              className="h-10 min-h-10 whitespace-nowrap px-2 text-[11px] md:h-auto md:min-h-11 md:whitespace-normal md:px-3 md:text-sm"
               onClick={rejectNonEssential}
             >
               {t(
@@ -78,12 +78,12 @@ export function CookieConsent() {
             <Button
               type="button"
               variant="secondary"
-              className="h-9 min-h-9 whitespace-nowrap px-2 text-[11px] md:h-auto md:min-h-11 md:whitespace-normal md:px-3 md:text-sm"
+              className="h-10 min-h-10 whitespace-nowrap px-2 text-[11px] md:h-auto md:min-h-11 md:whitespace-normal md:px-3 md:text-sm"
               onClick={acceptAll}
             >
               {t("cookieConsent.acceptAll", "Accept all")}
             </Button>
-            <Button asChild type="button" variant="ghost" className="h-9 min-h-9 whitespace-nowrap px-2 text-[11px] md:h-auto md:min-h-11 md:whitespace-normal md:px-3 md:text-sm">
+            <Button asChild type="button" variant="ghost" className="h-10 min-h-10 whitespace-nowrap px-2 text-[11px] md:h-auto md:min-h-11 md:whitespace-normal md:px-3 md:text-sm">
               <Link to="/cookies">
                 {t("cookieConsent.preferences", "Preferences")}
               </Link>

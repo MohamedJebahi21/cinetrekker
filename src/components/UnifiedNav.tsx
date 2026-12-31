@@ -375,7 +375,7 @@ export function UnifiedNav() {
                 className="h-10 gap-2 rounded-xl border-border/70 bg-card/65 px-3 text-xs font-semibold text-foreground shadow-sm transition-[background-color,border-color,box-shadow] hover:border-primary/30 hover:bg-primary/5 hover:shadow-md"
                 aria-label={t("nav.preferences", "Preferences")}
               >
-                <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
+                <SlidersHorizontal className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <span className="hidden lg:inline">{t("nav.preferences", "Preferences")}</span>
               </Button>
             </DropdownMenuTrigger>
@@ -440,7 +440,7 @@ export function UnifiedNav() {
                   <p className="px-2.5 pb-1 pt-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                     {t("nav.changeTheme", "Theme")}
                   </p>
-                  <div className="space-y-1">
+                  <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value as "dark" | "light" | "oled")}>
                     {(["dark", "light", "oled"] as const).map((option) => {
                       const label =
                         option === "dark"
@@ -457,11 +457,11 @@ export function UnifiedNav() {
                       const isSelected = theme === option;
 
                       return (
-                        <DropdownMenuItem
+                        <DropdownMenuRadioItem
                           key={option}
-                          onSelect={() => setTheme(option)}
+                          value={option}
                           className={cn(
-                            "min-h-[3.5rem] cursor-pointer rounded-xl px-3 py-2 focus:bg-accent",
+                            "min-h-[3.5rem] cursor-pointer rounded-xl px-3 py-2 pl-8 focus:bg-accent",
                             isSelected && "bg-primary/10 text-foreground focus:bg-primary/12",
                           )}
                         >
@@ -475,10 +475,10 @@ export function UnifiedNav() {
                               {t("preferences.currentTheme", "Current")}
                             </span>
                           )}
-                        </DropdownMenuItem>
+                        </DropdownMenuRadioItem>
                       );
                     })}
-                  </div>
+                  </DropdownMenuRadioGroup>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             </DropdownMenuContent>

@@ -214,8 +214,8 @@ export function MediaCarouselEnhanced({
       aria-label={headingText}
       aria-describedby={description ? descriptionId : undefined}
     >
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div className={hideTitle ? "sr-only" : "min-w-0"}>
+      <div className="mb-4 flex items-end justify-between gap-3">
+        <div className={hideTitle ? "sr-only" : "min-w-0 flex-1"}>
           <h2 className="heading-cinematic flex items-center gap-2 text-xl font-semibold text-foreground md:text-2xl">
             {TitleIcon ? <TitleIcon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" /> : null}
             {headingText}
@@ -228,8 +228,8 @@ export function MediaCarouselEnhanced({
         </div>
 
         {showMoreLink ? (
-          <Link to={showMoreLink} className="sm:ml-auto">
-            <Button variant="ghost" size="sm" className="min-h-11 w-full gap-1 sm:min-h-0 sm:w-auto">
+          <Link to={showMoreLink} className="ml-auto shrink-0">
+            <Button variant="ghost" size="sm" className="min-h-10 gap-1 whitespace-nowrap px-2 sm:px-3">
               {seeAllText}
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -302,10 +302,10 @@ export function MediaCarouselEnhanced({
           </div>
 
           {scrollState.canScrollRight ? (
-            <div aria-hidden="true" className="pointer-events-none absolute bottom-8 right-3 flex items-center gap-0.5 rounded-full border border-border/60 bg-background/85 px-2 py-1 text-[10px] font-semibold text-muted-foreground shadow-sm backdrop-blur-sm md:hidden">
-              <span>Swipe</span>
-              <ChevronRight className="h-3.5 w-3.5" />
-            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden w-12 bg-gradient-to-l from-background via-background/60 to-transparent sm:block"
+            />
           ) : null}
 
           {scrollState.pageCount > 1 ? (

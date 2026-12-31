@@ -64,7 +64,7 @@ export function DailyCheckInCard({ compact = false }: { compact?: boolean }) {
     >
       <div className={cn("relative grid gap-6", !compact && "lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)] lg:items-center")}>
         <div>
-          <h2 id="daily-check-in-title" className={cn("font-semibold text-foreground", compact ? "text-base" : "text-xl md:text-2xl")}>
+          <h2 id="daily-check-in-title" className={cn("heading-cinematic font-semibold text-foreground", compact ? "text-lg" : "text-xl md:text-2xl")}>
             {t("home.dailyCheckInEyebrow", "Daily check-in")}
           </h2>
           {!compact && <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{toneCopy}</p>}
@@ -87,6 +87,28 @@ export function DailyCheckInCard({ compact = false }: { compact?: boolean }) {
               {t("home.logSomething", "Open watched list")}
             </Link>
           </div>
+
+          {compact && (
+            <div className="mt-4 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>
+                  {nextRank ? t("home.nextRank", "Next rank") : t("home.maxRank", "Top rank")}:{" "}
+                  <strong className="text-foreground">{rankName(nextRank ?? rank)}</strong>
+                </span>
+                <span>
+                  {nextRank
+                    ? t("home.daysToNextRank", "Days left: {{count}}", { count: daysToNextRank })
+                    : t("home.topRankReached", "Highest rank reached")}
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted/50">
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-300"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {!compact && (

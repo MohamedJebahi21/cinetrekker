@@ -156,7 +156,23 @@ export const MediaCard = React.memo(function MediaCard({
   const [isWatchedPending, setIsWatchedPending] = useState(false);
   const [watchStatusModalOpen, setWatchStatusModalOpen] = useState(false);
 
-  const title = useMemo(() => getMediaTitle(media), [media]);
+function formatDisplayTitle(raw: string): string {
+  if (!raw || raw.length < 12) return raw;
+  const letters = raw.replace(/[^a-zA-Z]/g, "");
+  if (letters.length < 8 || letters !== letters.toUpperCase()) return raw;
+  const words = raw.split(/\s+/);
+  if (words.length < 2) return raw;
+  const acronyms = new Set(["II", "III", "IV", "VI", "VII", "VIII", "IX", "TV", "FBI", "CIA", "USA", "UK", "NYC", "LA", "DC", "AI"]);
+  return words
+    .map((word) => {
+      const clean = word.replace(/[^A-Z]/g, "");
+      if (acronyms.has(clean)) return word;
+      return word.toLowerCase().replace(/(^|[-'"(])([a-z])/g, (_, prefix: string, char: string) => prefix + char.toUpperCase());
+    })
+    .join(" ");
+}
+
+  const title = useMemo(() => formatDisplayTitle(getMediaTitle(media)), [media]);
   const year = useMemo(() => getMediaYear(media), [media]);
   const mediaType = useMemo(
     () => mediaTypeProp ?? getMediaType(media),
@@ -365,34 +381,6 @@ export const MediaCard = React.memo(function MediaCard({
                 </Button>
               </div>
             ) : null}
-            {showInlineActions && (
-              <div className="absolute inset-x-2 bottom-2 z-20 flex items-center justify-between">
-                <Button type="button" size="icon" variant="outline"
-                  className={cn("h-11 w-11 rounded-full border-white/25 bg-black/65 text-white hover:bg-black/80",
-                    optimisticInWatchlist && "border-primary bg-primary text-primary-foreground")}
-                  onClick={(event) => void handleWatchlistClick(event)}
-                  disabled={isWatchlistPending} aria-pressed={optimisticInWatchlist}
-                  aria-label={optimisticInWatchlist
-                    ? t("mediaCard.removeFromWatchlist", "Remove {{title}} from watchlist", { title })
-                    : t("mediaCard.addToWatchlist", "Add {{title}} to watchlist", { title })}>
-                  {isWatchlistPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bookmark className={cn("h-4 w-4", optimisticInWatchlist && "fill-current")} />}
-                </Button>
-                <Button type="button" size="icon" variant="outline"
-                  className={cn("h-11 w-11 rounded-full border-white/25 bg-black/65 text-white hover:bg-black/80",
-                    optimisticWatched && "border-success bg-success text-success-foreground hover:bg-success/90")}
-                  onClick={(event) => void handleWatchedClick(event)}
-                  disabled={isWatchedPending} aria-pressed={optimisticWatched}
-                  title={optimisticWatched
-                    ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
-                    : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}
-                  aria-label={optimisticWatched
-                    ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
-                    : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}>
-                  {isWatchedPending ? <Loader2 className="h-4 w-4 animate-spin" /> : optimisticWatched ? <Check className="h-4 w-4" /> : <CircleCheck className="h-4 w-4" />}
-                </Button>
-              </div>
-            )}
-
             {/* Status Badges - positioned above gradient */}
             <div className="absolute top-2 left-2 right-2 flex justify-start items-start z-10">
               {/* Watch Status Badge */}
@@ -420,7 +408,7 @@ export const MediaCard = React.memo(function MediaCard({
                   </Badge>
                 )}
 
-              {optimisticWatched && (
+              {optimisticWatched && !showInlineActions && (
                 <span className="px-2 py-1 text-xs font-medium rounded bg-success/90 text-success-foreground flex items-center gap-1">
                   <Check className="w-3 h-3" />
                 </span>
@@ -466,6 +454,39 @@ export const MediaCard = React.memo(function MediaCard({
                       </span>
                     );
                   })}
+                </div>
+              )}
+              {showInlineActions && (
+                <div className="relative z-20 flex items-center justify-between gap-2 pt-1.5">
+                  <Button type="button" size="sm" variant={optimisticInWatchlist ? "default" : "outline"}
+                    className={cn("h-9 min-h-9 flex-1 gap-1.5 rounded-lg px-2 text-xs font-medium",
+                      optimisticInWatchlist && "border-primary bg-primary text-primary-foreground")}
+                    onClick={(event) => void handleWatchlistClick(event)}
+                    disabled={isWatchlistPending} aria-pressed={optimisticInWatchlist}
+                    aria-label={optimisticInWatchlist
+                      ? t("mediaCard.removeFromWatchlist", "Remove {{title}} from watchlist", { title })
+                      : t("mediaCard.addToWatchlist", "Add {{title}} to watchlist", { title })}>
+                    {isWatchlistPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Bookmark className={cn("h-3.5 w-3.5", optimisticInWatchlist && "fill-current")} />}
+                    <span className="sr-only sm:not-sr-only sm:truncate">
+                      {optimisticInWatchlist ? t("actions.saved", "Saved") : t("actions.save", "Save")}
+                    </span>
+                  </Button>
+                  <Button type="button" size="sm" variant="outline"
+                    className={cn("h-9 min-h-9 flex-1 gap-1.5 rounded-lg px-2 text-xs font-medium",
+                      optimisticWatched && "border-success bg-success text-success-foreground hover:bg-success/90")}
+                    onClick={(event) => void handleWatchedClick(event)}
+                    disabled={isWatchedPending} aria-pressed={optimisticWatched}
+                    title={optimisticWatched
+                      ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
+                      : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}
+                    aria-label={optimisticWatched
+                      ? t("mediaCard.markUnwatched", "Mark {{title}} as not watched", { title })
+                      : t("mediaCard.markWatched", "Mark {{title}} as watched", { title })}>
+                    {isWatchedPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : optimisticWatched ? <Check className="h-3.5 w-3.5" /> : <CircleCheck className="h-3.5 w-3.5" />}
+                    <span className="sr-only sm:not-sr-only sm:truncate">
+                      {optimisticWatched ? t("actions.watched", "Watched") : t("actions.markWatched", "Watched")}
+                    </span>
+                  </Button>
                 </div>
               )}
             </div>

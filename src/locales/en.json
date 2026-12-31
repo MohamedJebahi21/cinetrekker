@@ -635,7 +635,7 @@
     }
   },
   "search": {
-    "placeholder": "Search movies, TV shows, actors...",
+    "placeholder": "Search titles or actors...",
     "searchResults": "Search Results",
     "resultsFor": "Results for \"{{query}}\"",
     "errorTitle": "Search unavailable",

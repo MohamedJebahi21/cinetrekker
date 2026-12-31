@@ -316,21 +316,10 @@ export default function Index() {
     </HomeSectionState>
   );
 
-  // Guests see posters first. The weekly query is shared with HeroSection, so
-  // this row reads its cache and adds no request.
+  // Exclude the top 5 spotlight titles from Fresh Discovery so they don't repeat back-to-back.
   const weeklyResults = trendingWeekQuery.data?.results || [];
-  // The hero shows the first five weekly titles with a backdrop, so skip those.
-  const heroItems = new Set(weeklyResults.filter((item) => item.backdrop_path).slice(0, 5));
-  const guestTrendingItems = weeklyResults.filter((item) => !heroItems.has(item));
-  const guestTrendingRow = trendingWeekQuery.isPending ? (
-    <TrendingSectionSkeleton />
-  ) : guestTrendingItems.length > 0 ? (
-    <MediaSection
-      title={t("home.trendingWeek", "Trending This Week")}
-      items={guestTrendingItems}
-      showMoreLink="/discover?tab=week"
-    />
-  ) : null;
+  const heroIds = new Set(weeklyResults.filter((item) => item.backdrop_path).slice(0, 5).map((item) => item.id));
+  const excludeHero = (list: Media[]) => (!hasLibraryActivity ? list.filter((item) => !heroIds.has(item.id)) : list);
 
   const freshDiscoverySection = (
     <section className="border-t border-border pt-8 md:pt-10">
@@ -350,7 +339,7 @@ export default function Index() {
               { key: "trending-day", label: t("home.trendingToday", "Trending Today") },
               { key: "trending-week", label: t("home.trendingWeek", "Trending This Week") },
               { key: "new-releases", label: t("home.newReleases", "New Releases") },
-            ].filter((tab) => user || hasLibraryActivity || tab.key !== "trending-week").map((tab) => (
+            ].map((tab) => (
               <button
                 key={tab.key}
                 type="button"
@@ -391,7 +380,7 @@ export default function Index() {
             <MediaCarouselEnhanced
               hideTitle
               title={t("home.trendingToday", "Trending Today")}
-              items={trendingDayQuery.data?.results || []}
+              items={excludeHero(trendingDayQuery.data?.results || [])}
               showMoreLink="/discover?tab=today"
               showMoreLabel={t("home.seeAllTrending", "See All Trending")}
             />
@@ -400,7 +389,7 @@ export default function Index() {
             <MediaCarouselEnhanced
               hideTitle
               title={t("home.trendingWeek", "Trending This Week")}
-              items={trendingWeekQuery.data?.results || []}
+              items={excludeHero(trendingWeekQuery.data?.results || [])}
               showMoreLink="/discover?tab=week"
               showMoreLabel={t("home.seeAllTrending", "See All Trending")}
             />
@@ -409,7 +398,7 @@ export default function Index() {
             <MediaCarouselEnhanced
               hideTitle
               title={t("home.newReleases", "New Releases")}
-              items={newReleasesQuery.data?.results || []}
+              items={excludeHero(newReleasesQuery.data?.results || [])}
               showMoreLink="/discover?tab=new"
               showMoreLabel={t("home.seeAllNewMovieReleases", "See All New Movie Releases")}
             />
@@ -438,7 +427,7 @@ export default function Index() {
         <HeroSection />
       )}
 
-      <section className="page-container space-y-5 pb-24 pt-6 sm:pt-7 md:space-y-8 md:pb-0 md:pt-8">
+      <section className="page-container space-y-6 pb-8 pt-6 sm:pt-7 md:space-y-8 md:pb-10 md:pt-8">
         {authLoading ? (
           <AuthHomeSkeleton />
         ) : user ? (
@@ -480,13 +469,13 @@ export default function Index() {
                 ) : null}
               </>
             ) : (
-              <div className="space-y-5 md:space-y-8">
+              <div className="grid gap-5 md:gap-8 lg:grid-cols-2 lg:items-stretch">
                 <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
-                  <TonightsPick compact />
+                  <TonightsPick />
                 </MotionRevealSection>
                 <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-20">
                   <Suspense fallback={null}>
-                    <DailyCheckInCard compact />
+                    <DailyCheckInCard />
                   </Suspense>
                 </MotionRevealSection>
               </div>
@@ -501,20 +490,22 @@ export default function Index() {
               </MotionRevealSection>
             )}
 
-            <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-20">
-              <DeferredSection>
-                <Suspense fallback={null}>
-                  <CommunityActivityFeed />
-                </Suspense>
-              </DeferredSection>
-            </MotionRevealSection>
-            <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-18">
-              <DeferredSection>
-                <Suspense fallback={null}>
-                  <SuggestedPeopleRail />
-                </Suspense>
-              </DeferredSection>
-            </MotionRevealSection>
+            <div className="grid gap-5 md:gap-8 lg:grid-cols-2 lg:items-start">
+              <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-20">
+                <DeferredSection>
+                  <Suspense fallback={null}>
+                    <CommunityActivityFeed />
+                  </Suspense>
+                </DeferredSection>
+              </MotionRevealSection>
+              <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-18">
+                <DeferredSection>
+                  <Suspense fallback={null}>
+                    <SuggestedPeopleRail />
+                  </Suspense>
+                </DeferredSection>
+              </MotionRevealSection>
+            </div>
 
           </>
         ) : hasLibraryActivity ? (
@@ -542,19 +533,18 @@ export default function Index() {
           </>
         ) : (
           <>
-            {guestTrendingRow}
-            <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
-              <TonightsPick />
-            </MotionRevealSection>
-            {guestJourneySection ? (
-              <MotionRevealSection tone="bold" delayClassName="delay-100" accentOpacityClassName="opacity-24">
-                {guestJourneySection}
-              </MotionRevealSection>
-            ) : null}
-            <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-22">
+            <MotionRevealSection tone="soft" delayClassName="delay-75" accentOpacityClassName="opacity-22">
               {freshDiscoverySection}
             </MotionRevealSection>
             <SeenAnyRow />
+            <MotionRevealSection tone="bold" delayClassName="delay-100" accentOpacityClassName="opacity-24">
+              <TonightsPick />
+            </MotionRevealSection>
+            {guestJourneySection ? (
+              <MotionRevealSection tone="bold" delayClassName="delay-150" accentOpacityClassName="opacity-24">
+                {guestJourneySection}
+              </MotionRevealSection>
+            ) : null}
             {!shouldGateRecommendations && (
               <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-26">
                 {personalizedSection}

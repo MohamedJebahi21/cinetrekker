@@ -5,7 +5,7 @@ import { useFollowedShows } from "@/hooks/useFollowedShows";
 import { buildMediaPath } from "@/lib/seo";
 import { getImageUrl, getTVDetails } from "@/services/tmdb";
 
-const MAX_SHOWS = 20;
+const MAX_SHOWS = 8;
 const MAX_ITEMS = 5;
 // Generic episode names ("Episode 3", "97. Bölüm") that repeat the number already displayed.
 const GENERIC_NAME = /^(episode|épisode|episodio|folge|bölüm|الحلقة)\s*\d+$|^\d+\.\s*bölüm$/i;

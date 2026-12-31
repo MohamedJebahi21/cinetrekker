@@ -55,8 +55,9 @@ export function useHomePageData({
     }, null);
   }, [watched]);
   const lastGenreId = lastWatched?.genre_ids?.[0] || null;
+  const lastWatchedMediaType = lastWatched?.media_type ?? lastWatched?.mediaType;
   const lastGenreName =
-    lastWatched?.media_type === "movie"
+    lastWatchedMediaType === "movie"
       ? MOVIE_GENRES.find((genre) => genre.id === lastGenreId)?.name
       : TV_GENRES.find((genre) => genre.id === lastGenreId)?.name;
 
@@ -90,7 +91,7 @@ export function useHomePageData({
       };
 
       const response =
-        lastWatched.media_type === "movie"
+        (lastWatched.media_type ?? lastWatched.mediaType) === "movie"
           ? await discoverMovies(params, language)
           : await discoverTV(params, language);
 

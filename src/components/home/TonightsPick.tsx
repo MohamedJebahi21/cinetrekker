@@ -392,10 +392,10 @@ export function TonightsPick({ compact = false }: { compact?: boolean }) {
   return (
     <section
       id="tonights-pick"
-      className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-sm md:p-6"
+      className="relative overflow-hidden rounded-2xl border border-primary/25 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.14),transparent_60%)] bg-card/75 p-5 shadow-sm backdrop-blur-sm md:p-6"
       aria-labelledby="tonights-pick-title"
     >
-      {/* En mode compact (barre latérale), les boutons restent sous le texte. */}
+      {/* In compact mode (sidebar), buttons stack below the text. */}
       <div className={cn("flex flex-col gap-4", !compact && "md:flex-row md:items-center md:justify-between")}>
         <div className="min-w-0">
           <h2
@@ -404,14 +404,12 @@ export function TonightsPick({ compact = false }: { compact?: boolean }) {
           >
             {t("home.tonightsPickTitle", "Tonight's Pick")}
           </h2>
-          {!compact && (
-            <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-              {t(
-                "home.tonightsPickDescription",
-                "Get one recommendation based on your mood and available time.",
-              )}
-            </p>
-          )}
+          <p className={cn("max-w-xl text-sm text-muted-foreground", compact ? "mt-1 line-clamp-2 text-xs leading-5" : "mt-1")}>
+            {t(
+              "home.tonightsPickDescription",
+              "Get one recommendation based on your mood and available time.",
+            )}
+          </p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-3">

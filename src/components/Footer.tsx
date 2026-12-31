@@ -7,7 +7,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border bg-background">
-      <div className="container mx-auto max-w-[82rem] px-4 py-9 pb-[max(calc(3.5rem+env(safe-area-inset-bottom,0px)),1.5rem)] md:py-12 md:pb-10">
+      <div className="container mx-auto max-w-[82rem] px-4 py-9 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:py-12 md:pb-10">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-5 md:gap-10">
           <div className="col-span-2 min-w-0 md:col-span-2">
             <div className="mb-4 flex items-center gap-3">
@@ -32,20 +32,20 @@ export function Footer() {
             <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {t("footer.explore", "Explore")}
             </h3>
-            <nav className="flex flex-col gap-2.5" aria-label={t("footer.exploreLinks", "Explore links")}>
-              <Link to="/" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <nav className="flex flex-col gap-1.5 md:gap-2.5" aria-label={t("footer.exploreLinks", "Explore links")}>
+              <Link to="/" className="-mx-1 inline-flex min-h-10 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-8">
                 {t("nav.home", "Home")}
               </Link>
-              <Link to="/watchlist" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/watchlist" className="-mx-1 inline-flex min-h-10 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-8">
                 {t("nav.watchlist", "Watchlist")}
               </Link>
-              <Link to="/watched" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/watched" className="-mx-1 inline-flex min-h-10 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-8">
                 {t("nav.watched", "Watched")}
               </Link>
-              <Link to="/search" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/search" className="-mx-1 inline-flex min-h-10 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-8">
                 {t("nav.search", "Search")}
               </Link>
-              <Link to="/movie-tracker" className="-mx-1 inline-flex min-h-8 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link to="/movie-tracker" className="-mx-1 inline-flex min-h-10 items-center break-words rounded-md px-1 text-[0.92rem] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-8">
                 {t("footer.movieTracker", "Movie & TV Tracker")}
               </Link>
             </nav>

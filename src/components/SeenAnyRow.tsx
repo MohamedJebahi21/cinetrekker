@@ -175,7 +175,12 @@ export function SeenAnyRow({ ignoreWatchlist = false, className }: SeenAnyRowPro
         })}
       </ul>
 
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+        <span className="text-xs text-muted-foreground" aria-live="polite">
+          {selectedIds.size === 0
+            ? t("onboarding.seenSelectHint", "Select at least 1 title")
+            : t("onboarding.seenSelected", "{{count}} selected", { count: selectedIds.size })}
+        </span>
         <Button disabled={saving || selectedIds.size === 0} onClick={save} className="min-h-11">
           {t("onboarding.seenSave", "Add to Watched")}
           {selectedIds.size > 0 ? ` (${selectedIds.size})` : ""}

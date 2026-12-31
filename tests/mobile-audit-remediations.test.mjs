@@ -63,5 +63,5 @@ test("mobile audit remediations preserve navigation position, form access, and c
   assert.match(lintConfig, /test-results/);
   assert.match(chunkRecovery, /stopImmediatePropagation/);
   assert.match(details, /isStickyNavVisible && \(\s*<div className="fixed bottom-\[calc\(4\.5rem\+/);
-  assert.match(carousel, /<span>Swipe<\/span>/);
+  assert.doesNotMatch(carousel, /<span>Swipe<\/span>/);
 });

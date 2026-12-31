@@ -4,12 +4,12 @@ import { Link } from "react-router-dom";
 import { MessageSquare, User, UserCheck, UserPlus, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
-import { socialService, type DirectoryProfile } from "@/services/social";
+import { socialService, type SuggestedProfile } from "@/services/social";
 import { Image } from "@/components/ui/Image";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
-function SuggestedAvatar({ profile }: { profile: DirectoryProfile }) {
+function SuggestedAvatar({ profile }: { profile: SuggestedProfile }) {
   return (
     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-muted">
       {profile.avatar_url ? (
@@ -29,7 +29,7 @@ function SuggestedAvatar({ profile }: { profile: DirectoryProfile }) {
   );
 }
 
-function SuggestedPersonCard({ profile }: { profile: DirectoryProfile }) {
+function SuggestedPersonCard({ profile }: { profile: SuggestedProfile }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -91,7 +91,7 @@ function SuggestedPersonCard({ profile }: { profile: DirectoryProfile }) {
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <Users className="h-3.5 w-3.5" aria-hidden="true" />
           <strong className="font-semibold text-foreground">{profile.followers_count}</strong>
@@ -102,6 +102,13 @@ function SuggestedPersonCard({ profile }: { profile: DirectoryProfile }) {
           <strong className="font-semibold text-foreground">{profile.comments_count}</strong>
           {t("social.comments", "comments")}
         </span>
+        {(profile.common_watches ?? 0) > 0 && (
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+            {t("social.commonWatches", "{{count}} watched in common", {
+              count: profile.common_watches,
+            })}
+          </span>
+        )}
       </div>
 
       <div className="mt-4 flex gap-2">

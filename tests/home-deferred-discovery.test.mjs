@@ -29,6 +29,6 @@ test("Home defers non-selected discovery requests and reuses the hero weekly que
 
   assert.match(homePageSource, /loading=\{!deferredEnabled \|\| activeDiscoveryQuery\.isLoading\}/);
   assert.match(homePageSource, /void activeDiscoveryQuery\.refetch\(\)/);
-  assert.match(homePageSource, /items=\{trendingWeekQuery\.data\?\.results \|\| \[\]\}/);
-  assert.match(homePageSource, /items=\{newReleasesQuery\.data\?\.results \|\| \[\]\}/);
+  assert.match(homePageSource, /items=\{excludeHero\(trendingWeekQuery\.data\?\.results \|\| \[\]\)\}/);
+  assert.match(homePageSource, /items=\{excludeHero\(newReleasesQuery\.data\?\.results \|\| \[\]\)\}/);
 });
