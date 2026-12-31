@@ -73,7 +73,7 @@ export default function AuthCallback() {
       <SEO
         title="Auth Callback - CineTrekker"
         description="Completing your CineTrekker authentication session."
-        canonical="https://cinetrekker.vercel.app/auth/callback"
+        canonical="https://cinetrekker.pages.dev/auth/callback"
       />
       <div className="page-container pt-20 flex flex-col items-center justify-center min-h-[70vh] pb-24 md:pb-0">
         <Skeleton className="backdrop-skeleton w-48 mb-4" />

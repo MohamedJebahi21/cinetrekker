@@ -257,7 +257,7 @@ export default function Feedback() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-5 border-t border-border/60 pt-6">
           {feedbackAvailability !== 'available' && (
             <div
-              className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-100"
+              className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-foreground"
               role="status"
               aria-live="polite"
             >
@@ -269,7 +269,7 @@ export default function Feedback() {
                   )}{' '}
               <a
                 href="mailto:cinetrekker.contact@gmail.com"
-                className="font-semibold text-amber-50 underline underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="font-semibold text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 cinetrekker.contact@gmail.com
               </a>

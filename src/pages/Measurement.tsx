@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+﻿import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { BarChart3, CheckCircle2, CircleX, EyeOff, ShieldCheck } from "lucide-react";
@@ -29,9 +29,9 @@ export default function Measurement() {
       <SEO
         title={t("measurement.seoTitle", "Measurement methodology")}
         description={t("measurement.seoDescription", "How CineTrekker handles consent-gated, privacy-preserving aggregate product measurement.")}
-        canonical="https://cinetrekker.vercel.app/measurement"
+        canonical="https://cinetrekker.pages.dev/measurement"
       />
-      <main className="page-container pt-20 pb-24 md:pb-12">
+      <div className="page-container pt-20 pb-24 md:pb-12">
         <div className="mx-auto max-w-4xl space-y-6">
           <header className="ct-panel-strong p-6 md:p-8">
             <div className="flex items-start gap-4">
@@ -81,7 +81,7 @@ export default function Measurement() {
             <Button asChild variant="ghost" className="min-h-11 rounded-xl"><Link to="/trust">{t("measurement.backToTrust", "Back to Trust Center")}</Link></Button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

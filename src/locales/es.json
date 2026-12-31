@@ -1332,7 +1332,7 @@
     "sortBy": "Ordenar por"
   },
   "status": {
-    "message": "Mensaje de estado aquí",
+    "message": "La página que buscas no existe o ha sido movida.",
     "help": "Texto de ayuda aquí",
     "watching": "Mirando",
     "completed": "Terminado",

@@ -1,4 +1,4 @@
-import { DocumentContents } from "@/components/DocumentContents";
+﻿import { DocumentContents } from "@/components/DocumentContents";
 import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 import {
@@ -35,7 +35,7 @@ export default function Privacy() {
           "privacy.seoDescription",
           "CineTrekker privacy policy and data handling practices",
         )}
-        canonical="https://cinetrekker.vercel.app/privacy"
+        canonical="https://cinetrekker.pages.dev/privacy"
       />
       <div className="document-page mx-auto max-w-3xl py-6 space-y-5">
         <header className="document-header pb-4">

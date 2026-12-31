@@ -24,10 +24,13 @@ export function LogViewingDialog({ id, type, title }: { id: number; type: "movie
         try { await add.mutateAsync({ media_id: id, media_type: type, title: title.slice(0, 200), watched_on: date }); setSaved(true); } catch { /* shown below */ }
       }}>
         <Label htmlFor="viewing-date">{t("auditRemediation.viewingDate", "Viewing date")}</Label>
-        <Input id="viewing-date" type="date" required max={format(new Date(), "yyyy-MM-dd")} value={date} onChange={(event) => { setDate(event.target.value); setSaved(false); }} />
+        <Input id="viewing-date" className="h-11 focus-visible:outline-2 focus-visible:outline-offset-2 dark:[color-scheme:dark]" type="date" required max={format(new Date(), "yyyy-MM-dd")} value={date} onChange={(event) => { setDate(event.target.value); setSaved(false); }} />
         {add.isError && <p role="alert">{t("auditRemediation.diaryError", "Could not save or load the diary. Please try again.")}</p>}
         {saved ? <p role="status">{t("auditRemediation.diarySaved", "Viewing saved.")} <Link className="underline" to="/diary" onClick={() => setOpen(false)}>{t("auditRemediation.viewDiary", "View diary")}</Link></p>
-          : <Button type="submit" disabled={add.isPending}>{t("common.save", "Save")}</Button>}
+          : <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t("common.cancel", "Cancel")}</Button>
+            <Button type="submit" disabled={add.isPending}>{t("common.save", "Save")}</Button>
+          </div>}
       </form>
     </DialogContent>
   </Dialog>;

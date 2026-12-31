@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+﻿import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   Accessibility,
@@ -100,9 +100,9 @@ export default function TrustCenter() {
           "trustCenter.seoDescription",
           "CineTrekker privacy, account controls, accessibility, service status, and support information.",
         )}
-        canonical="https://cinetrekker.vercel.app/trust"
+        canonical="https://cinetrekker.pages.dev/trust"
       />
-      <main className="page-container pt-20 pb-24 md:pb-12">
+      <div className="page-container pt-20 pb-24 md:pb-12">
         <div className="mx-auto max-w-5xl space-y-7">
           <header className="ct-panel-strong overflow-hidden p-6 md:p-8">
             <div className="max-w-3xl space-y-4">
@@ -186,7 +186,7 @@ export default function TrustCenter() {
             ))}
           </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

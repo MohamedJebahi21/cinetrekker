@@ -6,6 +6,7 @@ import { reportOperationalEvent } from "./_lib/operationalMonitor.js";
 
 const REQUIRED_DEPENDENCIES = [
   "SUPABASE_URL",
+  "SUPABASE_ANON_KEY",
   "SUPABASE_SERVICE_ROLE_KEY",
   "TMDB_API_KEY",
   "CRON_SECRET",
@@ -43,7 +44,10 @@ export function resetDatabaseProbeForTests() {
 
 async function buildDependencies() {
   const missing = new Set(getMissingServerEnv(REQUIRED_DEPENDENCIES));
-  const dbConfigured = !missing.has("SUPABASE_URL") && !missing.has("SUPABASE_SERVICE_ROLE_KEY");
+  const dbConfigured =
+    !missing.has("SUPABASE_URL") &&
+    !missing.has("SUPABASE_ANON_KEY") &&
+    !missing.has("SUPABASE_SERVICE_ROLE_KEY");
   const database = dbConfigured
     ? await databaseProbe(getServerEnv("SUPABASE_URL"), getServerEnv("SUPABASE_SERVICE_ROLE_KEY"))
     : false;

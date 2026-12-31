@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import {
@@ -122,7 +122,7 @@ export default function AccessibilitySettings() {
       <SEO
         title={t("accessibility.seoTitle", "Accessibility Settings - CineTrekker")}
         description={t("accessibility.seoDescription", "Customize your viewing experience with font size, theme, and motion settings")}
-        canonical="https://cinetrekker.vercel.app/accessibility"
+        canonical="https://cinetrekker.pages.dev/accessibility"
       />
 
       <motion.div

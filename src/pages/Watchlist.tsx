@@ -1,4 +1,4 @@
-import { LibraryTabs } from "@/components/LibraryTabs";
+﻿import { LibraryTabs } from "@/components/LibraryTabs";
 import { useMemo, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -396,7 +396,7 @@ export default function Watchlist() {
             ? "A shared CineTrekker watchlist"
             : "Movies and TV shows you plan to watch"
         }
-        canonical="https://cinetrekker.vercel.app/watchlist"
+        canonical="https://cinetrekker.pages.dev/watchlist"
       />
 
       <div className={isContentLoading || filteredMedia.length > 0 ? "ct-page-shell min-h-screen" : "ct-page-shell min-h-0 md:min-h-screen"}>

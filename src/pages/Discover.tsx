@@ -431,7 +431,7 @@ export default function Discover() {
               <p className="ct-kicker">{t("discover.browse")}</p>
               <p className="hidden text-xs text-muted-foreground sm:block">{t("discover.startCategory")}</p>
             </div>
-            <div className="hide-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" aria-label={t("discover.categories")}>
+            <div className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 md:grid-cols-4" aria-label={t("discover.categories")}>
               {CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 return (

@@ -24,6 +24,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -138,6 +148,7 @@ function CollectionFormDialog({
 function CollectionCard({ collection }: { collection: Collection }) {
   const { t } = useTranslation();
   const deleteCollection = useDeleteCollection();
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const { i18n } = useTranslation();
   const [coverRef, coverInView] = useInView<HTMLSpanElement>({ rootMargin: "200px" });
   const { data: coverItems = [] } = useCollectionItems(coverInView ? collection.id : undefined);
@@ -190,17 +201,32 @@ function CollectionCard({ collection }: { collection: Collection }) {
             />
             <DropdownMenuItem
               className="text-destructive focus:text-destructive"
-              onSelect={() => {
-                if (window.confirm(t("collections.deleteConfirm", "Delete this collection?"))) {
-                  deleteCollection.mutate(collection.id);
-                }
-              }}
+              onSelect={() => setConfirmDeleteOpen(true)}
             >
               <Trash2 className="mr-2 h-4 w-4" />
               {t("common.delete", "Delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("common.delete", "Delete")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("collections.deleteConfirm", "Delete this collection?")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={() => deleteCollection.mutate(collection.id)}
+              >
+                {t("common.delete", "Delete")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
       <Link to={`/collections/${collection.id}`} className="relative mt-5 flex items-center justify-between border-t border-border/50 pt-4 text-xs font-semibold text-muted-foreground transition hover:text-primary">
         <span>{t("collections.itemCount", "{{count}} titles", { count: itemCount })}</span>

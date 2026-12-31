@@ -5,8 +5,6 @@
  * - Resolves suggestions via TMDB search and filters out adult content
  * - Uses bounded concurrency and request timeouts to prevent Vercel timeouts.
  */
-import fs from "node:fs";
-import path from "node:path";
 import { json, parseBody } from "./_lib/http.js";
 import { requireAuthenticatedUser } from "./_lib/requestSecurity.js";
 import { getMissingServerEnv, getServerEnv } from "./_lib/env.js";
@@ -295,31 +293,9 @@ export default async function handler(req, res) {
     }
 
     if (resolved.length === 0) {
-      try {
-        const fallbackPath = path.join(
-          process.cwd(),
-          "public",
-          "api",
-          "recommend.json",
-        );
-        if (fs.existsSync(fallbackPath)) {
-          const raw = fs.readFileSync(fallbackPath, "utf8");
-          const data = JSON.parse(raw || "[]");
-          for (const item of data || []) {
-            if (resolved.length >= normalizedLimit) break;
-            pushIfNew({
-              id: item.id,
-              media_type: item.media_type || "movie",
-              title: item.title || item.name || "",
-              poster_path: item.poster_path || null,
-              overview: item.overview || "",
-              vote_average: item.vote_average ?? 0,
-            });
-          }
-        }
-      } catch {
-        // Still allow an empty result payload.
-      }
+      // Static filesystem fallbacks are not available on Cloudflare Workers.
+      // Return an empty result list when neither AI suggestions nor TMDB search match.
+      logger.warn("No recommendation candidates resolved from AI or TMDB fallback.");
     }
 
     if (process.env.ENABLE_PROVIDER_METRICS === "true") {

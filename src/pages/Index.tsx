@@ -56,15 +56,10 @@ const SuggestedPeopleRail = lazy(() =>
     default: mod.SuggestedPeopleRail,
   })),
 );
-const HomeStatsSnapshot = lazy(() =>
-  import("@/components/home/HomeStatsSnapshot").then((mod) => ({
-    default: mod.HomeStatsSnapshot,
-  })),
-);
 
 function TrendingSectionSkeleton() {
   return (
-    <section className="ct-panel min-h-[420px] p-4 md:min-h-[520px] md:p-6">
+    <section className="min-h-[420px] border-t border-border pt-8 md:min-h-[520px] md:pt-10">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <div className="h-6 w-48 rounded-md skeleton-shimmer" />
@@ -453,32 +448,49 @@ export default function Index() {
                 <ActivationJourney />
               </MotionRevealSection>
             ) : null}
-            {/* Tableau de bord « À suivre » : deux colonnes sur grand écran, une seule sinon. */}
-            <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:items-start">
-              <div className="min-w-0 space-y-5 md:space-y-8">
-                <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-22">
-                  <ContinueWatching />
-                </MotionRevealSection>
+            {/* Up next dashboard: two columns when the user has library activity, stacked otherwise. */}
+            {hasLibraryActivity ? (
+              <>
+                <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:items-start">
+                  <div className="min-w-0 space-y-5 md:space-y-8">
+                    <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-22">
+                      <ContinueWatching />
+                    </MotionRevealSection>
+                  </div>
+                  <aside className="min-w-0 space-y-5 md:space-y-8">
+                    <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
+                      <TonightsPick compact />
+                    </MotionRevealSection>
+                    <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-20">
+                      <Suspense fallback={null}>
+                        <ComingUpRow />
+                      </Suspense>
+                    </MotionRevealSection>
+                    <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-20">
+                      <Suspense fallback={null}>
+                        <DailyCheckInCard compact />
+                      </Suspense>
+                    </MotionRevealSection>
+                  </aside>
+                </div>
                 {watchlistSection ? (
                   <MotionRevealSection tone="soft" delayClassName="delay-150" accentOpacityClassName="opacity-25">
                     {watchlistSection}
                   </MotionRevealSection>
                 ) : null}
-              </div>
-              <aside className="min-w-0 space-y-5 md:space-y-8">
+              </>
+            ) : (
+              <div className="space-y-5 md:space-y-8">
                 <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
                   <TonightsPick compact />
                 </MotionRevealSection>
-                <Suspense fallback={null}>
-                  <ComingUpRow />
-                </Suspense>
-                <DeferredSection>
+                <MotionRevealSection tone="soft" delayClassName="delay-100" accentOpacityClassName="opacity-20">
                   <Suspense fallback={null}>
                     <DailyCheckInCard compact />
                   </Suspense>
-                </DeferredSection>
-              </aside>
-            </div>
+                </MotionRevealSection>
+              </div>
+            )}
             <MotionRevealSection tone="soft" delayClassName="delay-300" accentOpacityClassName="opacity-16">
               {freshDiscoverySection}
             </MotionRevealSection>
@@ -534,9 +546,6 @@ export default function Index() {
             <MotionRevealSection tone="bold" delayClassName="delay-75" accentOpacityClassName="opacity-24">
               <TonightsPick />
             </MotionRevealSection>
-            <MotionRevealSection tone="soft" delayClassName="delay-75" accentOpacityClassName="opacity-16">
-              <GuestSyncBanner />
-            </MotionRevealSection>
             {guestJourneySection ? (
               <MotionRevealSection tone="bold" delayClassName="delay-100" accentOpacityClassName="opacity-24">
                 {guestJourneySection}
@@ -546,11 +555,6 @@ export default function Index() {
               {freshDiscoverySection}
             </MotionRevealSection>
             <SeenAnyRow />
-            {watchlistSection ? (
-              <MotionRevealSection tone="soft" delayClassName="delay-250" accentOpacityClassName="opacity-22">
-                {watchlistSection}
-              </MotionRevealSection>
-            ) : null}
             {!shouldGateRecommendations && (
               <MotionRevealSection tone="bold" delayClassName="delay-300" accentOpacityClassName="opacity-26">
                 {personalizedSection}

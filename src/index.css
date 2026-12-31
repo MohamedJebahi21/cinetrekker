@@ -1979,13 +1979,13 @@ select:focus {
 }
 
 
-/* Theme-aware Home hero: dark scrims preserve cinematic media contrast,
-   while Light mode receives an intentional warm landing instead of a dark card. */
+/* Home hero: the text over the backdrop is white in every theme,
+   so Light mode also needs a dark scrim behind it. */
 .ct-hero-bottom-scrim {
   background: linear-gradient(to top, hsl(var(--background)) 0%, hsl(var(--background) / 0.76) 18%, transparent 52%, hsl(var(--background) / 0.14) 100%);
 }
 [data-theme="light"] .ct-hero-bottom-scrim {
-  background: linear-gradient(to top, hsl(var(--background)) 0%, hsl(var(--background) / 0.9) 14%, hsl(var(--background) / 0.48) 34%, transparent 62%);
+  background: linear-gradient(to top, rgb(0 0 0 / 0.82) 0%, rgb(0 0 0 / 0.62) 36%, transparent 75%);
 }
 .ct-hero-mobile-card {
   background: hsl(var(--card) / 0.96);

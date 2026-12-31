@@ -1,4 +1,4 @@
-import type { CrewMember, Creator, CastMember } from "@/types/media";
+﻿import type { CrewMember, Creator, CastMember } from "@/types/media";
 import { useTranslation } from "react-i18next";
 import {
   useEffect,
@@ -1821,7 +1821,7 @@ export default function Profile() {
       <SEO
         title={t("profile.seoTitle", "My Profile - CineTrekker")}
         description={t("profile.seoDescription", "View your watching statistics and preferences")}
-        canonical="https://cinetrekker.vercel.app/profile"
+        canonical="https://cinetrekker.pages.dev/profile"
       />
       <motion.div
         className="profile-page page-container ct-page-shell relative mx-auto max-w-6xl overflow-x-hidden px-4 sm:px-6 lg:px-8 pb-24 pt-20 md:pb-12"

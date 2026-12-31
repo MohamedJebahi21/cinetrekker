@@ -186,7 +186,7 @@ async function fetchFromTVmaze<T>(
       const response = await fetch(url, {
         signal: controller.signal,
         headers: {
-          "User-Agent": "CineTrekker/1.0 (https://cinetrekker.vercel.app)",
+          "User-Agent": "CineTrekker/1.0 (https://cinetrekker.pages.dev)",
           Accept: "application/json",
         },
       });

@@ -40,13 +40,13 @@ const TitleStatus = () => {
             404 Error
           </div>
           <h1 className="mb-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {t("status.heading", "Page not found")}
+            {t("notFound.heading", "Page not found")}
           </h1>
           <p className="mx-auto mb-2 max-w-md text-base text-muted-foreground">
-            {t("status.message", "The page you are looking for doesn't exist or has been moved.")}
+            {t("notFound.message", "The page you are looking for doesn't exist or has been moved.")}
           </p>
           <p className="mx-auto mb-8 max-w-md text-xs text-muted-foreground/70">
-            {t("status.help", "Try returning home, browsing Discover, or using search.")}
+            {t("notFound.help", "Try returning home, browsing Discover, or using search.")}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">

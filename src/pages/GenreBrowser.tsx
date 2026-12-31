@@ -316,7 +316,7 @@ export default function GenreBrowser() {
 
           {/* Genre card local search box */}
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               value={genreSearch}
               onChange={(e) => setGenreSearch(e.target.value)}
@@ -334,7 +334,7 @@ export default function GenreBrowser() {
           </p>
 
           <div className="flex flex-wrap gap-2">
-            {displayedGenres.map((genre) => {
+            {displayedGenres.length > 0 ? displayedGenres.map((genre) => {
               const isActive = selectedGenre === genre.id.toString();
               const Icon = GENRE_ICONS[genre.id] || Film;
 
@@ -362,7 +362,11 @@ export default function GenreBrowser() {
                   </span>
                 </button>
               );
-            })}
+            }) : (
+              <div className="w-full py-6 text-center text-sm text-muted-foreground" role="status">
+                {t("genres.noMatches", "No genres match your search.")}
+              </div>
+            )}
           </div>
 
           {/* Expand/Collapse Selector Grid */}
@@ -532,8 +536,8 @@ export default function GenreBrowser() {
             )}
           </div>
         ) : (
-          <div className="ct-panel py-24 text-center border-dashed border-border/80">
-            <Compass className="mx-auto h-12 w-12 text-muted-foreground/30 mb-4 animate-pulse" />
+          <div className="ct-panel py-8 text-center border-dashed border-border/80">
+            <Compass className="mx-auto h-8 w-8 text-muted-foreground/50 mb-3" />
             <h3 className="text-base font-bold">{t("genres.discoverCollections", "Discover collections")}</h3>
             <p className="text-xs text-muted-foreground mt-1">
               {t("genres.selectPrompt", "Select a genre above to browse content")}

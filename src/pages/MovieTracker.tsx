@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Bookmark,
@@ -118,7 +118,7 @@ export default function MovieTracker() {
         ]}
       />
 
-      <main className="page-container pb-24 pt-20 md:pb-14">
+      <div className="page-container pb-24 pt-20 md:pb-14">
         <section className="relative overflow-hidden rounded-[1.25rem] border border-border/80 bg-card px-6 py-7 shadow-[var(--shadow-card)] sm:px-8 lg:px-12 lg:py-9">
           <div
             className="pointer-events-none absolute inset-0 opacity-70"
@@ -263,7 +263,7 @@ export default function MovieTracker() {
             },
           ]}
         />
-      </main>
+      </div>
     </div>
   );
 }

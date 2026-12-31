@@ -927,7 +927,7 @@ export default function Details() {
                                     <span className="min-w-0 truncate text-sm font-semibold text-foreground">
                                       {t("episodes.season")} {selectedSeason}
                                     </span>
-                                    {prog && prog.total > 0 && (
+                                    {prog && prog.watched > 0 && (
                                       <span className={cn(
                                         "ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums border",
                                         isComplete
@@ -973,27 +973,10 @@ export default function Details() {
                                       <span className="text-sm font-semibold leading-tight text-foreground truncate">
                                         {t("episodes.season")} {n}
                                       </span>
-                                      {prog && prog.total > 0 ? (
-                                        <div className="flex items-center gap-2 mt-1">
-                                          <div className="h-1.5 w-16 overflow-hidden rounded-full bg-white/10 shrink-0">
-                                            <div
-                                              className={cn(
-                                                "h-full rounded-full transition-all duration-300",
-                                                "bg-primary"
-                                              )}
-                                              style={{ width: `${Math.round((prog.watched / prog.total) * 100)}%` }}
-                                            />
-                                          </div>
-                                          <span className={cn(
-                                            "text-[10px] font-medium tabular-nums shrink-0",
-                                            isComplete ? "text-primary" : "text-muted-foreground"
-                                          )}>
-                                            {prog.watched}/{prog.total}
-                                          </span>
-                                        </div>
-                                      ) : seasonInfo?.episode_count ? (
+                                      {seasonInfo?.episode_count ? (
                                         <span className="text-[11px] text-muted-foreground mt-0.5">
                                           {seasonInfo.episode_count} {t("details.episodes", "episodes")}
+                                          {prog && prog.watched > 0 ? ` · ${prog.watched}/${prog.total}` : ""}
                                         </span>
                                       ) : null}
                                     </span>

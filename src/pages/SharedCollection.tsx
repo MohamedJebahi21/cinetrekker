@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+﻿import { useMemo } from "react";
 import { useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -22,11 +22,11 @@ export default function SharedCollection() {
       } catch { return null; }
     }),
   });
-  if (!collection) return <main className="page-container pt-24">
+  if (!collection) return <div className="page-container pt-24">
     <h1 className="text-xl font-bold">{t("auditRemediation.invalidShare", "This collection link is invalid.")}</h1>
     <Link to="/collections">{t("collections.backToCollections", "Back to collections")}</Link>
-  </main>;
-  return <main className="page-container min-h-screen pb-24 pt-24">
+  </div>;
+  return <div className="page-container min-h-screen pb-24 pt-24">
     <p className="text-sm text-muted-foreground">{t("auditRemediation.sharedSnapshot", "Shared collection snapshot")}</p>
     <h1 className="text-3xl font-bold">{collection.name}</h1>
     <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{collection.description}</p>
@@ -36,5 +36,5 @@ export default function SharedCollection() {
         <Link className="text-primary underline" to={buildMediaPath(item.mediaType, item.mediaId, title)}>{title}</Link>
       </li>;
     })}</ul>
-  </main>;
+  </div>;
 }

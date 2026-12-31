@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+﻿import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -730,7 +730,7 @@ Track your cinematic journey on CineTrekker!`;
           "achievements.seoDescription",
           "Track your cinematic milestones and achievement progress",
         )}
-        canonical="https://cinetrekker.vercel.app/achievements"
+        canonical="https://cinetrekker.pages.dev/achievements"
       />
 
       <div className="ct-page-shell min-h-screen px-4 pb-24 pt-20 sm:pb-10">

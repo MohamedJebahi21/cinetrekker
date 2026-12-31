@@ -38,6 +38,7 @@ const STATIC_REDIRECTS = new Map([
   ["/upcoming", "/calendar"],
   ["/watch-history", "/watched"],
   ["/enhanced-stats", "/stats"],
+  ["/statistics", "/stats"],
 ]);
 
 let cachedSpaShell = null;
@@ -378,7 +379,9 @@ export default {
     const knownPage = /^\/(?:|search|trending|privacy|about|feedback|terms|cookies|auth(?:\/callback)?|login|signup|discover|movie-tracker|profile|user\/[^/]+|people|settings|watchlist|collections(?:\/[^/]+)?|shared-collection|diary|watched|following|notifications|recommendations|calendar|upcoming|movies|tv|stats|enhanced-stats|statistics|achievements|quests|print-watchlist|genres|decades|awards|year-in-review|watch-history|accessibility|status|trust|partnerships|measurement|\d+)\/?$/;
     if (["GET", "HEAD"].includes(request.method) && !knownPage.test(pathname) && !/\.[a-z0-9]+$/i.test(pathname)) {
       const shell = await env.ASSETS.fetch(new Request(new URL("/", url)));
-      return new Response(request.method === "HEAD" ? null : shell.body, { status: 404, headers: { ...Object.fromEntries(shell.headers), ...SECURITY_HEADERS } });
+      const headers = new Headers(shell.headers);
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+      return new Response(request.method === "HEAD" ? null : shell.body, { status: 404, headers });
     }
     const asset = await env.ASSETS.fetch(request);
     if (!asset.headers.get("content-type")?.includes("text/html")) return asset;

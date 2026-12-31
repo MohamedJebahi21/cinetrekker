@@ -8,8 +8,6 @@ import { cn } from "@/lib/utils";
 import { getBackdropUrl, getImageUrl, getMediaTitle, getTrending } from "@/services/tmdb";
 import { useContentPolicy } from "@/contexts/content-policy-context";
 import { useUserLists } from "@/contexts/UserListsContext";
-import { useAuth } from "@/contexts/AuthContext";
-import { trackProductEvent } from "@/lib/analytics";
 import { buildMediaPath } from "@/lib/seo";
 
 const SWIPE_THRESHOLD = 42;
@@ -68,20 +66,12 @@ function HeroSectionSkeleton({ isMobileViewport }: { isMobileViewport: boolean }
 
 function HeroPitch() {
   const { t } = useTranslation();
-  const { user, loading } = useAuth();
 
   return (
-    <div className="page-container flex min-h-[68px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-      <p className="max-w-xl text-sm leading-6 text-muted-foreground">
+    <div className="page-container flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+      <p className="max-w-2xl text-sm leading-5 text-muted-foreground">
         {t("home.heroValueProp", "Track what you watch, save what is next, and discover your next favorite in one place.")}
       </p>
-      {!loading && !user ? (
-        <Button asChild size="sm" className="min-h-11 rounded-lg">
-          <Link to="/signup" onClick={() => trackProductEvent("signup_intent", { entry_surface: "home" })}>
-            {t("home.createFreeAccount", "Create Free Account")}
-          </Link>
-        </Button>
-      ) : null}
     </div>
   );
 }
@@ -268,13 +258,13 @@ export function HeroSection() {
               {activeYear && <span aria-hidden="true">•</span>}
               {activeYear && <span>{activeYear}</span>}
               {activeItem.vote_average > 0 && (
-                <><span aria-hidden="true">•</span><span className="inline-flex items-center text-primary"><Star className="mr-1 h-3 w-3 fill-primary text-primary" aria-hidden="true" />{activeItem.vote_average.toFixed(1)}</span></>
+                <><span aria-hidden="true">•</span><span className="inline-flex items-center font-semibold text-white"><Star className="mr-1 h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />{activeItem.vote_average.toFixed(1)}</span></>
               )}
             </div>
 
             {/* Description */}
             {activeItem.overview && (
-              <p className="mt-4 shrink-0 line-clamp-3 text-sm leading-relaxed text-white/70 lg:text-base">
+              <p className="mt-4 shrink-0 line-clamp-3 text-sm leading-relaxed text-white/90 lg:text-base">
                 {activeItem.overview}
               </p>
             )}
@@ -298,7 +288,7 @@ export function HeroSection() {
               <Button
                 variant="outline"
                 className={cn(
-                  "h-11 rounded-lg border-white/15 bg-transparent px-3 font-medium text-white/75 hover:bg-white/10 hover:text-white",
+                  "h-11 rounded-lg border-white/25 bg-black/55 px-3 font-medium text-white hover:bg-white/10 hover:text-white",
                   inWatched && "border-primary/60 bg-primary/20 text-white"
                 )}
                 onClick={() => { void (inWatched ? removeFromWatched(activeItem.id, activeMediaType) : addToWatched(activeItem.id, activeMediaType, undefined, undefined, "completed")); }}

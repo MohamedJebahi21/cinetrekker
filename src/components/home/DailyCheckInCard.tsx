@@ -73,7 +73,7 @@ export function DailyCheckInCard({ compact = false }: { compact?: boolean }) {
             <span className="rounded-xl border border-primary/20 px-3 py-1.5 text-xs font-medium text-muted-foreground">
               {t("home.currentStreak", "Current streak")}:{" "}
               <span className="font-semibold text-foreground">
-                {/* Intl accorde l'unité : « 1 jour », « 2 jours ». */}
+                {/* Intl handles singular/plural units ("1 day", "2 days"). */}
                 {new Intl.NumberFormat(i18n.language, { style: "unit", unit: "day", unitDisplay: "long" }).format(streakDays)}
               </span>
             </span>
@@ -96,7 +96,7 @@ export function DailyCheckInCard({ compact = false }: { compact?: boolean }) {
               {nextRank ? t("home.nextRank", "Next rank") : t("home.maxRank", "Top rank")}:{" "}
               <strong className="text-foreground">{rankName(nextRank ?? rank)}</strong>
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {nextRank
                 ? t("home.daysToNextRank", "Days left: {{count}}", { count: daysToNextRank })
                 : t("home.topRankReached", "Highest rank reached")}
@@ -116,7 +116,7 @@ export function DailyCheckInCard({ compact = false }: { compact?: boolean }) {
               const isFilled = checkedInToday && index >= Math.max(0, 7 - Math.min(streakDays, 7));
               return (
                 <div key={format(day, "yyyy-MM-dd")} className="flex flex-col items-center gap-1">
-                  <span className="text-[9px] font-medium text-muted-foreground">{new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" }).format(day)}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" }).format(day)}</span>
                   <span
                     className={cn(
                       "inline-flex h-6 w-6 items-center justify-center rounded-lg border text-[10px] font-semibold transition-colors",

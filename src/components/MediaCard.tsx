@@ -472,6 +472,7 @@ export const MediaCard = React.memo(function MediaCard({
           </div>
           <Link
             to={buildMediaPath(mediaType, media.id, title)}
+            aria-label={title}
             className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span className="sr-only">{title}</span>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+﻿import React, { useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -548,7 +548,7 @@ export default function Calendar() {
       <SEO
         title={t('calendar.title')}
         description={t('calendar.subtitle')}
-        canonical="https://cinetrekker.vercel.app/calendar"
+        canonical="https://cinetrekker.pages.dev/calendar"
       />
 
       <div className="ct-page-shell min-h-screen">

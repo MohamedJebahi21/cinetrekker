@@ -119,6 +119,7 @@ export function isAllowedOrigin(origin, method = "GET") {
   }
 
   const allowedOrigins = new Set([
+    // Kept temporarily for legacy Vercel deployments and existing security tests.
     "https://cinetrekker.vercel.app",
     "https://www.cinetrekker.vercel.app",
     "https://cinetrekker.cinetrekker.workers.dev",

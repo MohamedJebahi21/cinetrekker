@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, Link } from "react-router-dom";
@@ -348,7 +348,7 @@ export default function UserProfile() {
           description="This CineTrekker member keeps their profile private."
           canonical={buildCanonicalUrl(`/user/${userId}`)}
         />
-        <main className="page-container flex min-h-[65vh] items-center justify-center pt-24 pb-24 md:pb-12">
+        <div className="page-container flex min-h-[65vh] items-center justify-center pt-24 pb-24 md:pb-12">
           <section className="w-full max-w-lg rounded-2xl border border-border/60 bg-card/70 p-8 text-center shadow-sm">
             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <EyeOff className="h-7 w-7" />
@@ -364,7 +364,7 @@ export default function UserProfile() {
               <Link to="/people">Find other people</Link>
             </Button>
           </section>
-        </main>
+        </div>
       </>
     );
   }

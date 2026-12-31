@@ -237,10 +237,10 @@ export function UserProfileDropdown({
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+                    <p className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
                       {userName}
                     </p>
-                    <p className="text-xs text-muted-foreground line-clamp-1">
+                    <p className="truncate text-xs text-muted-foreground">
                       {userEmail}
                     </p>
                   </div>

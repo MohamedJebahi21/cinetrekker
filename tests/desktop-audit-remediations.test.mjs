@@ -10,14 +10,13 @@ test("desktop audit remediations keep consent controls out of primary content an
     source("src/pages/Auth.tsx"),
   ]);
 
-  assert.match(cookieConsent, /lg:inset-x-auto/);
-  assert.match(cookieConsent, /lg:bottom-6/);
-  assert.match(cookieConsent, /lg:right-6/);
-  assert.match(cookieConsent, /lg:w-\[min\(28rem,calc\(100vw-3rem\)\)\]/);
-  assert.doesNotMatch(cookieConsent, /lg:flex-row/);
+  assert.match(cookieConsent, /inset-x-0/);
+  assert.match(cookieConsent, /md:bottom-0/);
+  assert.match(cookieConsent, /--ct-cookie-consent-offset/);
+  assert.match(cookieConsent, /md:flex-row/);
 
   assert.match(auth, /min-h-8 min-w-8/);
   assert.match(auth, /aria-label=\{t\("auth\.passwordRules"/);
   assert.match(auth, /label htmlFor="remember-me" className="flex min-h-11/);
-  assert.match(auth, /<Checkbox\s+id="remember-me"\s+className="h-5 w-5"/);
+  assert.match(auth, /<Checkbox\s+id="remember-me"\s+aria-label=\{t\("auth\.rememberMe"[^}]+\}\s+className="h-5 w-5"/);
 });

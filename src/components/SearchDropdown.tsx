@@ -363,7 +363,7 @@ function SearchDropdownComponent({ className, onNavigate }: SearchDropdownProps)
       if (item.person_role === "actor") return "actor";
       return "person";
     }
-    return item.media_type;
+    return item.media_type === "tv" ? "TV" : item.media_type;
   };
 
   const getItemImage = (item: SearchResult): string | null => {
@@ -554,8 +554,8 @@ function SearchDropdownComponent({ className, onNavigate }: SearchDropdownProps)
                             </p>
                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
                               {getItemIcon(item)}
-                              <span className="capitalize">
-                                {getItemTypeLabel(item)}
+                              <span>
+                                {getItemTypeLabel(item) === "TV" ? "TV" : getItemTypeLabel(item).charAt(0).toUpperCase() + getItemTypeLabel(item).slice(1)}
                               </span>
                               {item.media_type !== "person" &&
                                 item.media_type !== "user" &&
@@ -577,12 +577,12 @@ function SearchDropdownComponent({ className, onNavigate }: SearchDropdownProps)
                 <button
                   type="button"
                   onClick={() => submitSearch(inputRef.current?.value ?? query)}
-                  className="flex min-h-11 w-full items-center justify-between border-t border-border/50 px-4 py-3 text-left text-sm text-primary transition-colors hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                  className="flex min-h-11 w-full items-center justify-between border-t border-border/50 px-4 py-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                 >
                   <span>
                     {t("common.seeAll")} results for "{query}"
                   </span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 text-primary brightness-125" />
                 </button>
               </>
             ) : (

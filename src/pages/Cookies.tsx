@@ -21,7 +21,7 @@ export default function Cookies() {
           "cookies.seoDescription",
           "How CineTrekker uses cookies and local storage to keep the app functional and personalized.",
         )}
-        canonical="https://cinetrekker.vercel.app/cookies"
+        canonical="https://cinetrekker.pages.dev/cookies"
       />
       <div className="document-page mx-auto max-w-3xl py-6 space-y-5">
         <header className="document-header pb-4">

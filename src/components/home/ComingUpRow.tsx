@@ -7,7 +7,7 @@ import { getImageUrl, getTVDetails } from "@/services/tmdb";
 
 const MAX_SHOWS = 20;
 const MAX_ITEMS = 5;
-// Titres génériques (« Episode 3 », « 97. Bölüm ») qui répètent le numéro déjà affiché.
+// Generic episode names ("Episode 3", "97. Bölüm") that repeat the number already displayed.
 const GENERIC_NAME = /^(episode|épisode|episodio|folge|bölüm|الحلقة)\s*\d+$|^\d+\.\s*bölüm$/i;
 
 export function ComingUpRow() {
@@ -22,7 +22,7 @@ export function ComingUpRow() {
     })),
   });
 
-  // en-CA formate en AAAA-MM-JJ, comme les dates de diffusion TMDB.
+  // en-CA formats dates as YYYY-MM-DD, matching TMDB air_date strings.
   const today = new Date().toLocaleDateString("en-CA");
   const items = results
     .flatMap(({ data }) => {

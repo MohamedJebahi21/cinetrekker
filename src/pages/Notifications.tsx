@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import {
   Bell,
   CheckCheck,
@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { ar, de, es, fr, tr } from "date-fns/locale";
 import { useNotifications } from "@/hooks/useNotifications";
+import { useAuth } from "@/contexts/AuthContext";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyStates";
@@ -63,11 +64,14 @@ export default function Notifications() {
     archiveNotification,
   } = useNotifications();
 
+  const { user } = useAuth();
   const readCount = notifications.length - unreadCount;
   const dateLocale = dateLocales[i18n.language.split('-')[0] as keyof typeof dateLocales];
   const currentState = isLoading
     ? t("notifications.currentStateLoading", "Checking your inbox…")
-    : unreadCount > 0
+    : !user
+      ? t("notifications.currentStateSignedOut", "Sign in to get release and episode updates.")
+      : unreadCount > 0
       ? t("notifications.currentStateUnread", "{{count}} update needs your attention.", { count: unreadCount })
       : t("notifications.currentStateClear", "You are all caught up.");
 
@@ -129,7 +133,7 @@ export default function Notifications() {
       <SEO
         title="Notifications - CineTrekker"
         description="Your CineTrekker notifications"
-        canonical="https://cinetrekker.vercel.app/notifications"
+        canonical="https://cinetrekker.pages.dev/notifications"
       />
       <div className="page-container mx-auto max-w-5xl pt-20 pb-28 md:pb-0">
         <div className="mb-8 overflow-hidden rounded-[2rem] border border-border/70 bg-gradient-to-br from-card via-card/95 to-primary/[0.03] p-5 shadow-[0_20px_70px_hsl(var(--background)/0.35)] backdrop-blur-xl ring-1 ring-white/5 md:p-7">
@@ -247,6 +251,18 @@ export default function Notifications() {
               </div>
             ))}
           </div>
+        ) : !user ? (
+          <EmptyState
+            icon={Bell}
+            title={t("notifications.signInTitle", "Sign in to view notifications")}
+            description={t("notifications.signInDescription", "Sign in to track followed titles and receive updates about new episodes, releases, and replies.")}
+            action={{
+              label: t("auth.signIn", "Sign In"),
+              onClick: () => {
+                navigate("/login");
+              },
+            }}
+          />
         ) : notifications.length === 0 ? (
           <EmptyState
             icon={Inbox}

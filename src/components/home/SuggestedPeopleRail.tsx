@@ -86,12 +86,12 @@ function SuggestedPersonCard({ profile }: { profile: DirectoryProfile }) {
             {profile.display_name ?? t("social.cineTrekkerUser", "CineTrekker User")}
           </Link>
           <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-muted-foreground">
-            {profile.bio}
+            {profile.bio || t("social.memberFallbackBio", "CineTrekker member")}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-4 text-[11px] text-muted-foreground">
+      <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <Users className="h-3.5 w-3.5" aria-hidden="true" />
           <strong className="font-semibold text-foreground">{profile.followers_count}</strong>
@@ -100,6 +100,7 @@ function SuggestedPersonCard({ profile }: { profile: DirectoryProfile }) {
         <span className="flex items-center gap-1">
           <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
           <strong className="font-semibold text-foreground">{profile.comments_count}</strong>
+          {t("social.comments", "comments")}
         </span>
       </div>
 
@@ -152,13 +153,23 @@ export function SuggestedPeopleRail() {
     staleTime: 1000 * 60,
   });
 
+  const { data: followingIds = [] } = useQuery({
+    queryKey: ["following-ids", user?.id],
+    queryFn: () => socialService.getFollowingIds(user!.id),
+    enabled: Boolean(user?.id),
+    staleTime: 1000 * 60,
+  });
+
+  const followingSet = useMemo(() => new Set(followingIds), [followingIds]);
+
   const suggestedProfiles = useMemo(
     () =>
       profiles
         .filter((profile) => profile.user_id !== user?.id)
+        .filter((profile) => !followingSet.has(profile.user_id))
         .filter((profile) => (profile.common_watches ?? 0) > 0)
         .slice(0, 6),
-    [profiles, user?.id],
+    [profiles, user?.id, followingSet],
   );
 
   if (!user) return null;

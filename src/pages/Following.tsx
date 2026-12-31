@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+﻿import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, Link, useNavigate } from "react-router-dom";
@@ -161,7 +161,7 @@ export default function Following() {
       <SEO
         title={t("following.seoTitle", "Following - CineTrekker")}
         description={t("following.seoDescription", "Titles you are currently following")}
-        canonical="https://cinetrekker.vercel.app/following"
+        canonical="https://cinetrekker.pages.dev/following"
       />
       <div className="page-container min-h-screen pt-24 pb-24 md:pb-12">
         <header className="mb-6">

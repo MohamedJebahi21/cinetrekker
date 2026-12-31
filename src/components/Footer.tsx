@@ -119,6 +119,7 @@ export function Footer() {
                 href="https://www.themoviedb.org/"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={t("footer.tmdbLink", "The Movie Database (TMDB)")}
                 className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md px-1 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <img

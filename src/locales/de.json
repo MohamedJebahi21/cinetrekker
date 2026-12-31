@@ -1336,7 +1336,7 @@
     "completed": "Abgeschlossen",
     "dropped": "Abgebrochen",
     "planToWatch": "Geplant",
-    "message": "Status nicht verfügbar.",
+    "message": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "help": "Versuchen Sie, nach Hause zurückzukehren oder die Suche zu verwenden."
   },
   "footer": {

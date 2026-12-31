@@ -21,7 +21,7 @@ export default function Terms() {
           "terms.seoDescription",
           "Terms governing use of CineTrekker, including acceptable use and account responsibilities.",
         )}
-        canonical="https://cinetrekker.vercel.app/terms"
+        canonical="https://cinetrekker.pages.dev/terms"
       />
       <div className="document-page mx-auto max-w-3xl py-6 space-y-5">
         <header className="document-header pb-4">

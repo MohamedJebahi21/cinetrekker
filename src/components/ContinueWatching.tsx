@@ -410,19 +410,25 @@ export function ContinueWatching() {
       </div>
 
       {hasOverflow && pageCount > 1 ? (
-        <PaginationDots className="mt-2 justify-center gap-1">
-          {Array.from({ length: pageCount }).map((_, index) => (
-            <PaginationDotButton
-              key={`continue-watching-page-${index}`}
-              onClick={() => scrollToCard(index)}
-              active={index === activePage}
-              aria-label={t("home.goToContinueWatchingItem", {
-                index: index + 1,
-                defaultValue: "Go to continue watching item {{index}}",
-              })}
-            />
-          ))}
-        </PaginationDots>
+        pageCount > 7 ? (
+          <p className="mt-2 text-center text-xs font-medium text-muted-foreground" aria-live="polite">
+            {activePage + 1} / {pageCount}
+          </p>
+        ) : (
+          <PaginationDots className="mt-2 justify-center gap-1">
+            {Array.from({ length: pageCount }).map((_, index) => (
+              <PaginationDotButton
+                key={`continue-watching-page-${index}`}
+                onClick={() => scrollToCard(index)}
+                active={index === activePage}
+                aria-label={t("home.goToContinueWatchingItem", {
+                  index: index + 1,
+                  defaultValue: "Go to continue watching item {{index}}",
+                })}
+              />
+            ))}
+          </PaginationDots>
+        )
       ) : null}
     </section>
   );

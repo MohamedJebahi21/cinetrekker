@@ -1,4 +1,4 @@
-import React, { useDeferredValue, useMemo, useState } from "react";
+﻿import React, { useDeferredValue, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Search, User, Users, UserCheck, UserPlus, MessageSquare, Compass } from "lucide-react";
@@ -103,13 +103,11 @@ function ProfileDirectoryCard({ profile }: { profile: DirectoryProfile }) {
           </span>
           <span className="flex items-center gap-1">
             <MessageSquare className="h-3.5 w-3.5" />
-            <strong className="font-semibold text-foreground">{profile.comments_count}</strong>
+            <strong className="font-semibold text-foreground">{profile.comments_count}</strong> comments
           </span>
-          {favoriteCount > 0 && (
-            <span className="ml-auto text-[10px] uppercase tracking-wide">
-              {favoriteCount} favorites
-            </span>
-          )}
+          <span className="ml-auto text-xs text-muted-foreground">
+            <strong className="font-semibold text-foreground">{favoriteCount}</strong> favorites
+          </span>
         </div>
       )}
 
@@ -169,7 +167,7 @@ export default function People() {
         description="Find CineTrekker members by name, explore public profiles, and follow fellow cinephiles."
         canonical={buildCanonicalUrl("/people")}
       />
-      <main className="page-container pt-24 pb-24 md:pb-12 max-w-6xl">
+      <div className="page-container pt-24 pb-24 md:pb-12 max-w-6xl">
         <header className="max-w-2xl mb-5">
           <h1 className="section-title mb-0 flex items-center gap-2"><Compass className="h-5 w-5 text-primary" />People</h1>
           <p className="mt-3 text-muted-foreground leading-relaxed">
@@ -218,7 +216,7 @@ export default function People() {
             )}
           </div>
         )}
-      </main>
+      </div>
     </>
   );
 }

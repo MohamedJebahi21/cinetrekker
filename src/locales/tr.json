@@ -1343,7 +1343,7 @@
     "completed": "Tamamlandı",
     "dropped": "Bırakıldı",
     "planToWatch": "İzlenecek",
-    "message": "Durum kullanılamıyor.",
+    "message": "Aradığınız sayfa mevcut değil veya taşınmış.",
     "help": "Eve dönmeyi veya aramayı kullanmayı deneyin."
   },
   "footer": {

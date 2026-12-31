@@ -40,3 +40,49 @@ Source [design audit](docs/design-audit-2026-12-25.md). Checked items indicate t
 - Browser coverage includes mobile Library navigation, calendar view selection, policy anchors, tablet menu focus and bounds, RTL navigation, and a delayed failed spotlight request followed by retry.
 - Theme tests measure semantic text and focus contrast for light, dark and OLED themes.
 - Authenticated production data, large real-world libraries and assistive technology sessions still require a manual review with an authorized account. No production deployment was performed in this change.
+
+## Live design audit, 31 December 2026
+
+From a guest audit of https://cinetrekker.pages.dev (desktop, 390×844, Light and Dark). Findings are as reported and have not yet been reproduced in the code. D01–D30 above are unchanged.
+
+### High priority
+
+- [ ] **D31 — Cookie banner, `src/components/CookieConsent.tsx:43`** Compact or reposition it. It covers Sign In and Continue with Google on desktop `/login`, and the whole spotlight title, rating, synopsis and actions on mobile Home.
+- [ ] **D32 — Mobile menu** With the menu open, the fixed header stays visible above it, showing two logos and two stacked close buttons.
+- [ ] **D33 — Light mode Home hero** The bottom fade washes out Mark as Watched and the description. Use dark text or a solid surface, and a stronger scrim.
+- [ ] **D34 — Header search dropdown** Brighten the low-contrast "See All results" link.
+
+### Popups and dialogs
+
+- [ ] **D35 — Search dropdown label** Change "Tv" to "TV".
+- [ ] **D36 — Log viewing dialog** Style the raw date input and its tight red focus ring. Add Cancel beside Save in a balanced footer.
+- [ ] **D37 — TV season selector** Use one subtitle format (the selected season shows `0/16`, others show an episode count).
+- [ ] **D38 — TV detail sticky tabs** Stop the tab bar clipping the Follow Updates, Pin and Share row on scroll.
+- [ ] **D39 — Trailer modal** Label the Share icon and reduce the side margins in the player frame.
+- [ ] **D40 — Preferences popover** Fix the single word "page." wrapping alone in the subtitle.
+- [ ] **D41 — Desktop guest menu** It is sparse: Calendar and Search only, with Search duplicating the top bar. Decide whether to add Discover, Trending, Genres, Decades, Awards and People.
+
+### Pages
+
+- [ ] **D42 — Home** Remove the large empty gap around the guest sign-up banner on desktop and mobile.
+- [ ] **D43 — Discover** Keep "Award Winners" from wrapping alone onto a second row.
+- [ ] **D44 — TV detail** Show the network badge (AMC) once, not in both the metadata and schedule rows.
+- [ ] **D45 — Login** Give the Remember Me checkbox an accessible name. The cookie banner blocking the form is covered by D31.
+- [ ] **D46 — Genres** Fix the extra left padding and faint icon in the category search, and shorten the empty prompt box below Show All 19 Genres.
+- [ ] **D47 — People** Label the comment/list count icon and make card contents consistent (9 FAVORITES appears on only one card).
+- [ ] **D48 — Accessibility** Give the unnamed toggle switch an accessible name.
+- [ ] **D49 — Notifications** Do not tell signed-out guests "You are all caught up."
+- [ ] **D50 — Feedback** The production form is disabled (`available: false`). Restore it or offer another route.
+- [ ] **D51 — 404 page** Replace "Status unavailable." under Page not found.
+
+### Still to audit (needs a signed-in test account)
+
+- [ ] **D52 — Protected pages** `/profile`, `/settings`, `/stats`, `/recommendations`, `/following`, `/achievements`, `/quests`, `/year-in-review`, `/collections`, `/print-watchlist`.
+- [ ] **D53 — Protected popups** `ProfileFavoritesPickerDialog`, `ProfileFavoriteRemovalDialog`, `ShareCollectionDialog`, `LibraryImporterDialog`, `AgeVerificationDialog`, `NotificationBell` popover, `TVWatchStatusModal`, `WatchedStatusDialog`, `CalendarDayDialog`, `CommandPalette`.
+
+## D31–D51 code changes, 31 December 2026 (not yet built, tested or checked in a browser)
+
+- Code changed, needs verification: D31, D32, D33, D34, D35, D36, D37, D40, D42, D43, D44, D45, D46, D47, D49, D51.
+- Partly done: D39 (player margins reduced; no Share button found in `TrailerModal.tsx`, likely YouTube’s own), D50 (email fallback made readable; the form still needs server configuration).
+- Not started: D38 (reproduce in a browser first), D41 (product decision), D48 (which toggle is unnamed?).
+- D52–D53 need a signed-in test account.

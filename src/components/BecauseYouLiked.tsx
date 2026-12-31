@@ -191,7 +191,7 @@ export function BecauseYouLiked() {
       description={sectionDescription}
       items={filteredResults.map((item) => ({ ...item, media_type: seed.mediaType }))}
       loading={isLoading}
-      showMoreLink={`/${seed.mediaType}/${seed.id}`}
+      showMoreLink="/recommendations"
     />
   );
 }

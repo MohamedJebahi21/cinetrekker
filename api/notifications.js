@@ -1,5 +1,5 @@
 import { json, parseBody } from "./_lib/http.js";
-import { getSupabaseAdminClient } from "./_lib/supabaseAdmin.js";
+import { getSupabaseCallerClient } from "./_lib/supabaseAdmin.js";
 import { requireAuthenticatedUser } from "./_lib/requestSecurity.js";
 import { createServerLogger } from "./_lib/logger.js";
 
@@ -49,7 +49,7 @@ async function listNotifications(req, res) {
   const from = (page - 1) * limit;
 
   try {
-    const supabase = getSupabaseAdminClient();
+    const supabase = getSupabaseCallerClient(req);
 
     // Fetch limit + 1 rows to compute hasMore without expensive count queries.
     const { data, error } = await supabase
@@ -90,7 +90,7 @@ async function getUnreadCount(req, res) {
   if (!auth) return undefined;
 
   try {
-    const supabase = getSupabaseAdminClient();
+    const supabase = getSupabaseCallerClient(req);
 
     // Head query returns only count metadata for an efficient unread counter endpoint.
     const { count, error } = await supabase
@@ -133,7 +133,7 @@ async function markNotificationRead(req, res) {
   }
 
   try {
-    const supabase = getSupabaseAdminClient();
+    const supabase = getSupabaseCallerClient(req);
 
     const { data, error } = await supabase
       .from("notifications")

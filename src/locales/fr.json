@@ -1336,7 +1336,7 @@
     "completed": "Terminé",
     "dropped": "Abandonné",
     "planToWatch": "À voir",
-    "message": "Statut indisponible.",
+    "message": "La page que vous recherchez n'existe pas ou a été déplacée.",
     "help": "Essayez de rentrer chez vous ou d'utiliser la recherche."
   },
   "footer": {

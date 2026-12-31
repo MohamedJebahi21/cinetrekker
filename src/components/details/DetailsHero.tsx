@@ -176,7 +176,7 @@ export function DetailsHero({
                 {numberOfEpisodes ? (
                   <span>{numberOfEpisodes} {t("details.episodes")}</span>
                 ) : null}
-                {networks && networks.length > 0 && (
+                {networks && networks.length > 0 && !tvSchedule?.network && (
                   <span className="inline-flex items-center gap-1.5">
                     <Tv className="w-3.5 h-3.5" />
                     {networks.slice(0, 2).map((n) => n.name).join(", ")}

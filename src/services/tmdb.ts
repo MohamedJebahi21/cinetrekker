@@ -400,7 +400,11 @@ function mergeCatalogTitleResponses(
       const scoreDifference =
         getTitleMatchScore(b, rankingQuery) - getTitleMatchScore(a, rankingQuery);
       if (scoreDifference !== 0) return scoreDifference;
-      return (b.popularity || 0) - (a.popularity || 0);
+      const aVotes = a.vote_count || 0;
+      const bVotes = b.vote_count || 0;
+      const aRank = (a.popularity || 0) + Math.log10(aVotes + 1) * 5;
+      const bRank = (b.popularity || 0) + Math.log10(bVotes + 1) * 5;
+      return bRank - aRank;
     });
 
   return {

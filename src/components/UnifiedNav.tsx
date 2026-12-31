@@ -386,7 +386,7 @@ export function UnifiedNav() {
             >
               <div className="px-2.5 pb-2 pt-1.5">
                 <p className="text-sm font-bold tracking-tight text-foreground">{t("preferences.quickControls", "Quick controls")}</p>
-                <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+                <p className="mt-0.5 text-balance text-xs leading-5 text-muted-foreground">
                   {t("preferences.quickControlsDescription", "Tune your viewing space without leaving this page.")}
                 </p>
               </div>
@@ -601,8 +601,8 @@ export function UnifiedNav() {
           id="mobile-menu-panel"
           side="right"
           showCloseButton={false}
-          overlayClassName="top-[calc(4rem+env(safe-area-inset-top,0px))]"
-          className="safe-area-insets top-[calc(4rem+env(safe-area-inset-top,0px))] h-[calc(100dvh-4rem-env(safe-area-inset-top,0px))] w-full max-w-none overflow-y-auto border-l-0 bg-background px-0 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-4 sm:w-[24rem] sm:border-l sm:pt-[max(1rem,env(safe-area-inset-top,0px))]"
+          overlayClassName="z-[100]"
+          className="safe-area-insets z-[100] h-[100dvh] w-full max-w-none overflow-y-auto border-l-0 bg-background px-0 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-[max(1rem,env(safe-area-inset-top,0px))] sm:w-[24rem] sm:border-l"
         >
           <div className="relative z-10 px-4 pb-8 motion-safe:animate-fade-in sm:px-5">
             <SheetHeader className="border-b border-border/60 px-1 pb-4 text-left">
@@ -689,12 +689,12 @@ export function UnifiedNav() {
               {mobileNavigationGroups.map((group) => (
                 <div key={group.titleKey} className="space-y-2 border-t border-border/60 pt-4">
                   <h3 className="px-1 text-sm font-bold text-foreground">{t(group.titleKey, group.defaultTitle)}</h3>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {group.links.map((item) => {
                       const Icon = item.icon;
                       const isActive = pathname === item.path;
                       return (
-                        <div key={item.path} className="odd:last:col-span-2">
+                        <div key={item.path} className="min-w-0 sm:odd:last:col-span-2">
                           <Link
                             to={item.path}
                             onClick={() => setIsMobileSheetOpen(false)}
