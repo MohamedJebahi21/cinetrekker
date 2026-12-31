@@ -51,7 +51,7 @@ test("homepage route stays lazy-loaded behind the accessible route fallback", ()
 });
 
 test("hero keeps one primary content composition and accessible spotlight controls", () => {
-  assert.match(heroSource, /home\.heroValueProp/);
+  assert.doesNotMatch(heroSource, /home\.heroValueProp/);
   assert.match(heroSource, /<Link to=\{activeMediaPath\}>/);
   assert.match(heroSource, /topWeekly\.map/);
   assert.match(heroSource, /aria-pressed=\{isActive\}/);
@@ -84,7 +84,7 @@ test("media cards expose focused actions and preserve visible-title semantics", 
     /<Link\s+[\s\S]*?to=\{buildMediaPath\(mediaType, media\.id, title\)\}[\s\S]*?>/,
   )?.[0];
   assert.ok(detailLink, "expected the MediaCard detail Link");
-  assert.doesNotMatch(detailLink, /aria-label=/);
+  assert.match(detailLink, /aria-label=\{title\}/);
   assert.match(mediaCardSource, /aria-pressed=\{optimisticInWatchlist\}/);
   assert.match(mediaCardSource, /aria-pressed=\{optimisticWatched\}/);
   assert.match(mediaCardSource, /onClick=\{\(event\) => void handleWatchedClick\(event\)\}/);
